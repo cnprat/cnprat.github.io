@@ -1,8 +1,10 @@
 /* =====================================================================
    NOTÍCIES
    Mostra les notícies de noticies/noticies.js, que es genera a partir
-   dels fitxers noticies/AAAAMMDD-titol.json. No cal tocar aquest fitxer per publicar:
+   dels fitxers noticies/AAAAMMDD-titol.json (es publiquen des de Pages CMS
+   i una GitHub Action regenera noticies.js). No cal tocar aquest fitxer per publicar:
    instruccions a noticies/COM-PUBLICAR.md.
+   El camp contenido pot ser HTML (editor de Pages CMS) o text pla.
    Traduccions: camps opcionals titulo_es, contenido_es, titulo_en, contenido_en.
    ===================================================================== */
 (function () {
@@ -29,23 +31,46 @@
   // Les imatges poden ser un enllaç complet (https://...) o una ruta dins la web (imatges/noticies/foto.jpg)
   const rutaImatge = s => !s ? '' : /^(https?:)?\/\//.test(s) ? s : ARREL + s.replace(/^\.?\//, '');
 
-  // "DD/MM/AA" o "DD/MM/AAAA" -> Date. Si falla, es fa servir la data del nom del fitxer.
+  // "DD/MM/AA", "DD/MM/AAAA" o "AAAA-MM-DD" -> Date. Si falla, es fa servir la data del nom del fitxer.
   function llegeixData(text, fitxer) {
-    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec((text || '').trim());
+    const t = (text || '').trim();
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(t);
     if (m) return new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2] - 1, +m[1]);
+    const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+    if (iso) return new Date(+iso[1], iso[2] - 1, +iso[3]);
     const f = /^(\d{4})(\d{2})(\d{2})/.exec(fitxer);
     return f ? new Date(+f[1], f[2] - 1, +f[3]) : null;
   }
+  // Notícies antigues sense data exacta (nomes_any: true): només l'any
+  const dataNoticia = n => n.nomesAny && n.data ? String(n.data.getFullYear()) : dataText(n.data);
   const dataText = d => !d ? '' : L === 'en'
     ? `${MESOS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
     : `${d.getDate()} ${MESOS[d.getMonth()]} ${d.getFullYear()}`;
 
-  // Contingut: línia en blanc = paràgraf nou; els enllaços http(s) es tornen clicables
+  // El contingut pot ser HTML (editor de Pages CMS) o text pla (notícies antigues)
+  const esHTML = text => /^\s*<[a-z]/i.test(text || '');
+
+  // HTML de l'editor: es treuen scripts i atributs perillosos; les rutes d'imatge es fan relatives a l'arrel
+  function netejaHTML(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script, style, object, embed, form').forEach(e => e.remove());
+    doc.body.querySelectorAll('*').forEach(e => [...e.attributes].forEach(a => {
+      if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) e.removeAttribute(a.name);
+    }));
+    doc.body.querySelectorAll('img[src]').forEach(i => { i.src = rutaImatge(i.getAttribute('src')); i.loading = 'lazy'; });
+    doc.body.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+    return doc.body.innerHTML;
+  }
+
+  // Text pla: línia en blanc = paràgraf nou; els enllaços http(s) es tornen clicables
   function contingutHTML(text) {
+    if (esHTML(text)) return netejaHTML(text);
     return (text || '').trim().split(/\n\s*\n/).map(p =>
       '<p>' + esc(p).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>') + '</p>').join('');
   }
-  const resum = (text, n = 150) => { const t = (text || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '…' : t; };
+  const textPla = text => !esHTML(text) ? (text || '')
+    : new DOMParser().parseFromString(text.replace(/<br\s*\/?>|<\/(p|li|h\d|div|blockquote)>/gi, ' $&'), 'text/html').body.textContent;
+  const resum = (text, n = 150) => { const t = textPla(text).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '…' : t; };
 
   // Les notícies arriben de noticies/noticies.js (generat per ACTUALITZAR-NOTICIES.bat),
   // que es carrega amb una etiqueta <script>: així funciona també sense servidor.
@@ -56,9 +81,10 @@
       .map(({ fitxer: f, dades: n }) => ({
         id: f.replace(/\.json$/i, ''), fitxer: f, ...n,
         titol: camp(n, 'titulo'), text: camp(n, 'contenido'),
-        data: llegeixData(n.fecha || n.data, f),
+        data: llegeixData(n.fecha || n.data, f), nomesAny: n.nomes_any === true,
       }))
-      .sort((a, b) => a.fitxer < b.fitxer ? 1 : -1);
+      // La més nova primer segons la data de la notícia (i, si és la mateixa, pel nom del fitxer)
+      .sort((a, b) => ((b.data || 0) - (a.data || 0)) || (a.fitxer < b.fitxer ? 1 : -1));
   }
 
   function targeta(n) {
@@ -69,19 +95,27 @@
     return `<a class="targeta" href="${ARREL}noticies.html?n=${encodeURIComponent(n.id)}">
       ${media}
       <div class="targeta-cos">
-        <span class="etiqueta">${dataText(n.data)}</span>
+        <span class="etiqueta">${dataNoticia(n)}</span>
         <h3>${esc(n.titol)}</h3>
         <p>${esc(resum(n.text))}</p>
       </div></a>`;
   }
 
+  // Galeria: la resta de fotos de la notícia (camp galeria); cada foto s'obre en gran
+  function galeria(fotos) {
+    const llista = (Array.isArray(fotos) ? fotos : []).map(rutaImatge).filter(Boolean);
+    return llista.length ? `<div class="noticia-galeria">${llista.map(f =>
+      `<a href="${esc(f)}" target="_blank" rel="noopener"><img src="${esc(f)}" alt="" loading="lazy"></a>`).join('')}</div>` : '';
+  }
+
   function article(n) {
     const img = rutaImatge(n.imagen);
     return `<article class="noticia">
-      <p class="noticia-data">${dataText(n.data)}</p>
+      <p class="noticia-data">${dataNoticia(n)}</p>
       <h1>${esc(n.titol)}</h1>
       ${img ? `<img class="noticia-img" src="${esc(img)}" alt="">` : ''}
       <div class="text">${contingutHTML(n.text)}</div>
+      ${galeria(n.galeria)}
       <p><a class="boto boto-secundari" href="${ARREL}noticies.html">${tr(T.totes)}</a></p>
     </article>`;
   }

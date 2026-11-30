@@ -282,6 +282,15 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
 .noticia-data{font-family:var(--font-titol);font-weight:600;color:var(--taronja-text);margin-bottom:6px}
 .noticia-img{width:100%;border-radius:var(--radi);margin:10px 0 28px;box-shadow:var(--ombra)}
 .noticia .text{font-size:1.08rem;max-width:none;margin-bottom:32px}
+.noticia .text img{max-width:100%;height:auto;border-radius:var(--radi);margin:12px 0}
+.noticia .text ul,.noticia .text ol{padding-left:1.4em;margin:0 0 1em}
+.noticia .text h2,.noticia .text h3{margin:1.2em 0 .4em}
+.noticia .text blockquote{border-left:4px solid var(--blau-cel,#01AFFC);margin:1em 0;padding:.2em 0 .2em 1em}
+.noticia .text iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:var(--radi)}
+.noticia-galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:0 0 32px}
+.noticia-galeria a{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:var(--radi);box-shadow:var(--ombra)}
+.noticia-galeria img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.noticia-galeria a:hover img{transform:scale(1.05)}
 
 /* ---------- Història: cronologia amb corxera vertical ---------- */
 .cronologia{position:relative;list-style:none;margin:0;padding:0 0 0 48px;max-width:760px}

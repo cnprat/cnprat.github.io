@@ -1,0 +1,60 @@
+# Cada cop que es puja, canvia o esborra una notícia o una foto de notícia
+# (per exemple des de Pages CMS):
+#   1. Optimitza les fotos noves de imatges/noticies/ (mida, pes i sense dades GPS).
+#   2. Regenera noticies/noticies.js (el mateix que fa ACTUALITZAR-NOTICIES.bat).
+name: Actualitzar notícies
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'noticies/*.json'
+      - 'imatges/noticies/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: noticies
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Optimitza les fotos
+        run: |
+          pip install --quiet pillow
+          python .github/scripts/optimitza-imatges.py imatges/noticies
+
+      - name: Genera noticies.js
+        id: genera
+        shell: pwsh
+        run: ./noticies/actualitzar-index.ps1
+        continue-on-error: true
+
+      - name: Desa els canvis
+        run: |
+          git add noticies/noticies.js imatges/noticies
+          if git diff --cached --quiet; then
+            echo "No hi ha res a actualitzar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualitza notícies i optimitza fotos"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Avisa si alguna notícia té errors
+        if: steps.genera.outcome == 'failure'
+        run: |
+          echo "::error::Alguna notícia té errors i no s'ha publicat. Mira el pas 'Genera noticies.js'."
+          exit 1

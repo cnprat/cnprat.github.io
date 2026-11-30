@@ -1,0 +1,81 @@
+# =====================================================================
+# Configuració de Pages CMS (https://app.pagescms.org)
+# Defineix què es pot editar des del panell web. Cada notícia és un
+# fitxer noticies/AAAAMMDD-titol.json; en desar, una GitHub Action
+# (.github/workflows/noticies.yml) regenera noticies/noticies.js.
+# =====================================================================
+media:
+  - name: noticies
+    label: Fotos de notícies
+    input: imatges/noticies
+    output: /imatges/noticies
+    extensions: [jpg, jpeg, png, webp]   # els navegadors no mostren HEIC: el mòbil l'ha de convertir a JPG
+    rename: safe
+
+content:
+  - name: noticies
+    label: Notícies
+    type: collection
+    path: noticies
+    format: json
+    filename: '{year}{month}{day}-{primary}.json'
+    subfolders: false
+    exclude: [noticies.js, COM-PUBLICAR.md, ACTUALITZAR-NOTICIES.bat, actualitzar-index.ps1]
+    create:
+      label: Nova notícia
+    view:
+      fields: [titulo, fecha]
+      primary: titulo
+      sort: [fecha, titulo]
+      search: [titulo]
+      default: { sort: fecha, order: desc }
+    fields:
+      - name: titulo
+        label: Títol
+        type: string
+        required: true
+      - name: fecha
+        label: Data
+        type: date
+        options:
+          format: dd/MM/yyyy
+      - name: nomes_any
+        label: Mostra només l'any
+        description: Per a notícies antigues sense data exacta.
+        type: boolean
+        default: false
+      - name: imagen_miniatura
+        label: Miniatura
+        description: Foto petita de la llista i de la portada. Si la deixes buida, es fa servir la foto gran.
+        type: image
+        options: { media: noticies }
+      - name: imagen
+        label: Foto gran
+        description: Foto que surt a dalt de la notícia sencera.
+        type: image
+        options: { media: noticies }
+      - name: galeria
+        label: Galeria
+        description: Més fotos, que surten a sota del text.
+        type: image
+        options: { media: noticies, multiple: true }
+      - name: contenido
+        label: Text
+        type: rich-text
+        options: { format: html, media: noticies }
+      - name: titulo_es
+        label: Títol (castellà)
+        description: Opcional. Si falta, en castellà surt el català.
+        type: string
+      - name: contenido_es
+        label: Text (castellà)
+        type: rich-text
+        options: { format: html, media: noticies }
+      - name: titulo_en
+        label: Títol (anglès)
+        description: Opcional. Si falta, en anglès surt el català.
+        type: string
+      - name: contenido_en
+        label: Text (anglès)
+        type: rich-text
+        options: { format: html, media: noticies }

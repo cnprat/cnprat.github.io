@@ -22,7 +22,7 @@ Get-ChildItem -Path $carpeta -Filter '*.json' | Sort-Object Name -Descending | F
     $text = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8).TrimStart([char]0xFEFF).Trim()
     $n = $text | ConvertFrom-Json
     if (-not $n.titulo) { throw 'falta el camp "titulo"' }
-    if (-not $n.contenido) { throw 'falta el camp "contenido"' }
+    if (-not $n.contenido -and -not $n.imagen) { throw 'falta el text (camp "contenido") o una foto' }
     $nom = $f.Name.Replace('\', '\\').Replace("'", "\'")
     $blocs += "  { fitxer: '$nom', dades: $text }"
     Write-Host "  [OK] $($f.Name)" -ForegroundColor Green
@@ -39,3 +39,4 @@ $js = "/* FITXER GENERAT AUTOMATICAMENT per ACTUALITZAR-NOTICIES.bat. No l'editi
 Write-Host ""
 Write-Host "noticies.js actualitzat amb $($blocs.Count) noticies." -ForegroundColor Cyan
 if ($errors) { Write-Host "$errors fitxer(s) amb errors NO s'han publicat. Corregeix-los i torna-ho a executar." -ForegroundColor Red }
+if ($errors) { exit 1 }

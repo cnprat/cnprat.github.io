@@ -20,6 +20,8 @@ avis-legal.html       Més · Avís legal
 calendari/            Calendari de competicions (instruccions a calendari/EDITAR.md)
 marques/              Marques dels nedadors (vegeu "Marques" més avall)
 noticies/             Una notícia = un fitxer JSON + noticies.js generat (instruccions a noticies/COM-PUBLICAR.md)
+.pages.yml            Configuració de Pages CMS (panell per publicar notícies)
+.github/              GitHub Action que optimitza les fotos de notícies i regenera noticies/noticies.js
 dades/                Dades de categories i botiga
 css/estil.css         Colors, tipografies i estils de tota la web
 js/idioma.js          Idioma actiu (català, castellà, anglès)
@@ -34,7 +36,7 @@ imatges/              logo/, noticies/, categories/, botiga/
 | Vull… | Fitxer |
 |---|---|
 | Canviar l'Instagram, el Facebook, el vídeo o el contacte | `js/config.js` |
-| Publicar una notícia | `noticies/` (vegeu `COM-PUBLICAR.md`) |
+| Publicar una notícia | https://app.pagescms.org (vegeu `noticies/COM-PUBLICAR.md`) |
 | Canviar competicions | `calendari/dades.js` |
 | Canviar nedadors o fotos d'una categoria | `dades/categories.js` + `imatges/categories/` |
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |
@@ -80,7 +82,7 @@ El codi de l'idioma és a `js/idioma.js`.
 
 ## Provar-ho a l'ordinador
 
-Totes les pàgines funcionen obrint-les amb doble clic, sense servidor. Les notícies noves només surten després d'executar `noticies/ACTUALITZAR-NOTICIES.bat`.
+Totes les pàgines funcionen obrint-les amb doble clic, sense servidor. Les notícies publicades des de Pages CMS es veuen a l'ordinador després de fer `git pull`. Si afegeixes una notícia a mà, executa `noticies/ACTUALITZAR-NOTICIES.bat` per veure-la en local.
 
 ## Disseny
 
