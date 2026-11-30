@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categories | Club Natació Prat</title>
+<meta name="description" content="Les categories i els nedadors del Club Natació Prat.">
+<meta name="theme-color" content="#003179">
+<link rel="icon" href="imatges/logo/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estil.css">
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/comu.js"></script>
+
+<main id="contingut">
+  <header class="cap-pagina">
+    <div class="contenidor">
+      <h1>Categories</h1>
+      <p>Els nostres equips de competició, de prebenjamí a màster.</p>
+    </div>
+    <div class="onada" aria-hidden="true"></div>
+  </header>
+
+  <section class="seccio">
+    <div class="contenidor">
+      <nav class="salts" id="salts" aria-label="Ves a la categoria"></nav>
+      <div id="categories"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Les dades són a dades/categories.js -->
+<script src="dades/categories.js"></script>
+<script>
+(function () {
+  const esc = s => (s || '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const cats = window.CATEGORIES || [];
+  document.getElementById('salts').innerHTML = cats.map(c => `<a href="#${esc(c.id)}">${esc(c.nom)}</a>`).join('');
+  document.getElementById('categories').innerHTML = cats.map(c => {
+    const reserva = `<div class="sense-img" aria-hidden="true">${esc(c.nom)}</div>`;
+    const foto = c.foto
+      ? `<img class="targeta-img" src="${esc(c.foto)}" alt="Foto de l'equip ${esc(c.nom)}" loading="lazy" onerror="this.outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">`
+      : reserva;
+    const ent = (c.entrenadors || []).length ? `<p class="entrenadors">Entrenadors: ${c.entrenadors.map(esc).join(', ')}</p>` : '';
+    return `<article class="targeta categoria" id="${esc(c.id)}">
+      ${foto}
+      <div class="targeta-cos">
+        ${c.anys ? `<span class="etiqueta etiqueta-taronja">${esc(c.anys)}</span>` : ''}
+        <h2>${esc(c.nom)}</h2>
+        ${ent}
+        <ul class="nedadors">${(c.nedadors || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+      </div></article>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

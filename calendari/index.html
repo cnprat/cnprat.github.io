@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendari de competicions 2026-27 | Club Natació Prat</title>
+<meta name="description" content="Calendari de competicions del Club Natació Prat, temporada 2026-2027.">
+<meta name="theme-color" content="#003179">
+<link rel="icon" href="../imatges/logo/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- Estils comuns de la web (capçalera, menú, peu). Els d'aquí sota són només del calendari. -->
+<link rel="stylesheet" href="../css/estil.css">
+<style>
+:root{
+  /* Colors del calendari, lligats a la paleta de la web (css/estil.css) */
+  --navy:var(--blau-fosc); --navy-deep:var(--blau-nit); --orange:var(--taronja-boto); --orange-ink:var(--taronja-text);
+  --bg:var(--fons); --card:#FFFFFF; --ink:var(--tinta); --muted:var(--gris); --line:var(--linia);
+  --cat:#4C8B33; --cat-bg:#EEF6E8; --esp:#C03E4E; --esp-bg:#FCEDEF; --int:#6B4FA3; --int-bg:#F1EDF8;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font-text);font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button,select,input{font:inherit;color:inherit}
+
+/* Capçalera */
+.top{color:#fff;padding:44px 0 84px;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.06) 46px 48px),
+    radial-gradient(120% 140% at 85% 0%,var(--blau-mig) 0%,transparent 55%),
+    linear-gradient(135deg,var(--blau-nit),var(--blau-fosc) 45%,var(--blau))}
+.top h1{font-family:var(--font-titol);font-weight:600;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.05;margin:0;color:#fff}
+.top p{margin:10px 0 0;font-size:1.1rem;color:#D3E6FA;max-width:60ch}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:56px;display:block}
+
+/* Filtres */
+.panel{background:var(--card);border-radius:var(--radius);margin-top:-44px;position:relative;box-shadow:0 1px 0 var(--line),0 8px 24px -14px rgba(19,44,84,.35)}
+.ftoggle{width:100%;background:none;border:0;cursor:pointer;padding:14px 18px;font-weight:700;display:flex;align-items:center;gap:10px;text-align:left}
+.ftoggle .chev{margin-left:auto;transition:transform .2s}
+.ftoggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.ftoggle[aria-expanded="false"] + .fbody{display:none}
+.badge{background:var(--orange);color:#fff;border-radius:999px;font-size:.8rem;padding:1px 8px;font-weight:700}
+.fbody{padding:0 18px 18px;display:grid;gap:16px}
+.fgroup{border:0;margin:0;padding:0;min-width:0}
+.fgroup legend,.flabel{font-weight:600;font-size:.9rem;color:var(--muted);margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:7px;min-height:38px}
+.chip:hover{border-color:var(--navy)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.lliga{background:#fff;border:2px solid var(--navy)}
+.dot.catalunya{background:var(--cat)}
+.dot.espanya{background:var(--esp)}
+.dot.internacional{background:var(--int)}
+.chip[aria-pressed="true"] .dot.lliga{border-color:#fff}
+.row2{display:grid;gap:16px;grid-template-columns:1fr}
+.period{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input[type=search]{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-height:40px}
+input[type=search]{width:100%}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 20px}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}
+.toggle input{width:20px;height:20px;accent-color:var(--navy)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.primary:hover{background:var(--taronja-viu)}
+.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.small{font-size:.9rem;color:var(--muted)}
+@media (min-width:760px){
+  .row2{grid-template-columns:auto 1fr}
+  .ftoggle{display:none}
+  .ftoggle[aria-expanded="false"] + .fbody{display:grid}
+  .fbody{padding-top:18px}
+}
+
+/* Barra en mode enllaç net */
+.lockbar{background:var(--card);border-radius:var(--radius);margin-top:-44px;position:relative;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;box-shadow:0 1px 0 var(--line),0 8px 24px -14px rgba(19,44,84,.35)}
+.lockbar strong{font-weight:700}
+.lockbar a{color:var(--navy);font-weight:700;margin-left:auto}
+
+.count{margin:22px 0 4px;color:var(--muted);font-weight:500}
+
+/* Mesos */
+.month{margin-top:18px;scroll-margin-top:var(--alt-capcalera)}
+.month h2{position:sticky;top:var(--alt-capcalera);z-index:2;background:var(--bg);margin:0;padding:12px 0 8px;display:flex;align-items:baseline;gap:12px;font-family:var(--font-titol);font-weight:600;font-size:clamp(1.6rem,4.5vw,2.1rem);color:var(--navy)}
+.month h2 span{font-family:var(--font-text);font-size:.95rem;color:var(--muted);font-weight:500;letter-spacing:0}
+.month h2::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--orange) 0 48px,var(--line) 48px);align-self:center}
+
+/* Taula */
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+thead th{font-size:.8rem;font-weight:600;color:var(--muted);text-align:left;padding:2px 14px}
+tbody tr{background:var(--card)}
+tbody td{padding:12px 14px;vertical-align:middle;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+tbody td:first-child{border-left:5px solid var(--line);border-radius:var(--radius) 0 0 var(--radius)}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 var(--radius) var(--radius) 0}
+tr.t-catalunya{background:var(--cat-bg)} tr.t-catalunya td:first-child{border-left-color:var(--cat)}
+tr.t-espanya{background:var(--esp-bg)} tr.t-espanya td:first-child{border-left-color:var(--esp)}
+tr.t-internacional{background:var(--int-bg)} tr.t-internacional td:first-child{border-left-color:var(--int)}
+tr.past{opacity:.5}
+col.c-date{width:130px} col.c-cat{width:180px} col.c-pool{width:170px} col.c-part{width:30%}
+
+.date{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.date .d{font-family:var(--font-titol);font-weight:600;font-size:1.7rem;line-height:1;color:var(--navy);grid-row:span 2}
+.date .m{font-weight:700;font-size:.9rem;line-height:1.1}
+.date .w{font-size:.85rem;color:var(--muted);line-height:1.1}
+.date.tbd .d{font-size:1.2rem}
+.name{font-weight:700;font-size:1.05rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.tag.next{background:var(--orange);color:#fff}
+.tag.home{background:var(--navy);color:#fff}
+.tag.note{background:#fff;color:var(--muted);border:1px solid var(--line)}
+.cats{display:flex;flex-wrap:wrap;gap:5px}
+.cp{border:1.5px solid var(--navy);color:var(--navy);border-radius:999px;font-size:.8rem;font-weight:700;padding:1px 9px;background:#fff}
+.cp.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.pool{font-weight:600}
+.tbdtxt{color:var(--muted);font-style:italic;font-weight:500}
+.part{color:var(--muted);font-size:.95rem}
+.proves{margin-top:6px}
+.proves summary{cursor:pointer;color:var(--orange-ink);font-weight:700;font-size:.9rem;width:max-content}
+.pr-cat{margin-top:8px;font-size:.92rem}
+.pr-cat ul{margin:4px 0 0;padding-left:18px}
+.pr-cat li{margin:2px 0}
+.pr-nota{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+.pr-cat a{color:var(--navy);font-weight:600;font-size:.85rem;display:block;margin-top:4px}
+.editorbox{margin-top:16px;background:#FDECEC;border:2px solid #C03E4E;color:#7A1C27;border-radius:var(--radius);padding:12px 16px}
+.editorbox ul{margin:6px 0 0;padding-left:20px}
+.pr-fcn{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#FFF4E5;color:var(--orange-ink);font-size:.85rem;font-weight:600}
+
+/* Mòbil: cada fila es converteix en targeta */
+@media (max-width:759px){
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table,tbody{display:block}
+  colgroup{display:none}
+  tbody tr{display:grid;grid-template-columns:76px 1fr;grid-template-areas:"date name" "date cats" "date pool" "date part";border-radius:var(--radius);border:1px solid var(--line);border-left:5px solid var(--line);margin-bottom:10px;padding:12px 12px 12px 0;row-gap:6px}
+  tr.t-catalunya{border-left-color:var(--cat)} tr.t-espanya{border-left-color:var(--esp)} tr.t-internacional{border-left-color:var(--int)}
+  tbody td{border:0!important;border-radius:0!important;padding:0 0 0 12px}
+  td.c-date{grid-area:date;align-self:start}
+  td.c-name{grid-area:name} td.c-cat{grid-area:cats} td.c-pool{grid-area:pool} td.c-part{grid-area:part}
+  .date{display:flex;flex-direction:column;align-items:flex-start}
+  .date .d{font-size:1.9rem}
+  td.c-pool::before{content:"Piscina: ";color:var(--muted);font-weight:500}
+  td.c-part::before{content:"Participants: ";font-weight:600;color:var(--ink)}
+  td.c-pool:empty,td.c-part:empty{display:none}
+}
+
+.empty{background:var(--card);border-radius:var(--radius);padding:28px;text-align:center;margin-top:20px}
+.empty p{margin:0 0 14px;font-weight:600}
+main>footer{margin:36px 0 40px;color:var(--muted);font-size:.9rem}
+footer .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:8px}
+footer .legend span{display:inline-flex;align-items:center;gap:7px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.panel,.lockbar,.toast{display:none}.top{padding-bottom:20px}.wave{display:none}.month h2{position:static}}
+</style>
+</head>
+<body>
+<!-- Capçalera i peu comuns de la web -->
+<script src="../js/config.js"></script>
+<script src="../js/comu.js"></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Calendari de competicions 2026-27</h1>
+    <p>Totes les jornades de lliga, campionats i finals de la temporada.</p>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30 C 180 6, 360 6, 540 26 S 900 50, 1080 28 S 1320 8, 1440 22 L1440 56 L0 56 Z" fill="#F6FAFE"/>
+    <path d="M0 30 C 180 6, 360 6, 540 26 S 900 50, 1080 28 S 1320 8, 1440 22" fill="none" stroke="#FD6F02" stroke-width="3"/>
+  </svg>
+</header>
+
+<main class="wrap" id="contingut">
+  <section class="panel" id="panel" aria-label="Filtres">
+    <button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fbody">Filtres <span class="badge" id="activeBadge" hidden></span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="fbody" id="fbody">
+      <fieldset class="fgroup"><legend>Categoria</legend><div class="chips" id="catChips"></div></fieldset>
+      <fieldset class="fgroup"><legend>Tipus de competició</legend><div class="chips" id="typeChips"></div></fieldset>
+      <div class="row2">
+        <div>
+          <div class="flabel" id="perLbl">Període</div>
+          <div class="period" role="group" aria-labelledby="perLbl">
+            <select id="from" aria-label="Des de"></select>
+            <span class="small">fins a</span>
+            <select id="to" aria-label="Fins a"></select>
+          </div>
+        </div>
+        <div>
+          <label class="flabel" for="q">Cerca</label>
+          <input type="search" id="q" placeholder="Piscina, club o competició" autocomplete="off">
+        </div>
+      </div>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="home"> Només a la piscina del Prat</label>
+        <label class="toggle"><input type="checkbox" id="future"> Amaga les competicions passades</label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="copy" type="button">Copia l'enllaç amb aquests filtres</button>
+        <button class="btn ghost" id="reset" type="button">Neteja els filtres</button>
+        <label class="toggle small"><input type="checkbox" id="clean"> Enllaç sense panell de filtres</label>
+      </div>
+    </div>
+  </section>
+  <div class="lockbar" id="lockbar" hidden></div>
+
+  <div class="editorbox" id="editorBox" role="alert" hidden></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list"></div>
+
+  <footer>
+    <div class="legend">
+      <span><i class="dot lliga"></i> Lliga i trofeus</span>
+      <span><i class="dot catalunya"></i> Federació Catalana (FCN)</span>
+      <span><i class="dot espanya"></i> Federació Espanyola (RFEN)</span>
+      <span><i class="dot internacional"></i> Internacional</span>
+    </div>
+    Calendari oficial del club, temporada 2026-2027 <span hidden>(v4)</span>. Les dates i piscines "per determinar" s'actualitzaran quan es confirmin.
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Detecta errors de sintaxi a dades.js (comes, cometes...) per mostrar-los a la pàgina */
+window.ERR_DADES = null;
+addEventListener('error', e => { if ((e.filename||'').includes('dades.js')) window.ERR_DADES = `${e.message} (línia ${e.lineno})`; });
+</script>
+<script src="dades.js"></script>
+<script>
+/* =====================================================================
+   LÒGICA DE LA PÀGINA. No cal tocar res d'aquí per actualitzar el
+   calendari: totes les dades són a dades.js (instruccions a EDITAR.md).
+   ===================================================================== */
+const CAL = window.CALENDARI || {competicions:[], normatives:{}, primerMes:'2026-10', darrerMes:'2027-07'};
+const PD = 'Per determinar';
+const NT_URL = id => 'https://www.natacio.cat/wp-json/files/ow-getFile?file=' + id;
+
+/* ===== CONFIG ===== */
+const CATS = {prebenjami:'Prebenjamí', benjami:'Benjamí', alevi:'Aleví', infantil:'Infantil', junior:'Júnior', absolut:'Absolut', master:'Màster'};
+const CAT_BY_LABEL = Object.fromEntries(Object.entries(CATS).map(([k,v]) => [v,k]));
+const ALIAS = {pb:'prebenjami', prebenjamin:'prebenjami', ben:'benjami', benjamin:'benjami', ale:'alevi', alevin:'alevi', inf:'infantil', jun:'junior', abs:'absolut', mas:'master', masters:'master'};
+const TYPES = {lliga:'Lliga i trofeus', catalunya:'Catalunya (FCN)', espanya:'Espanya (RFEN)', internacional:'Internacional'};
+const MONTHS = (() => { const out = []; let [y,m] = CAL.primerMes.split('-').map(Number);
+  while (`${y}-${String(m).padStart(2,'0')}` <= CAL.darrerMes && out.length < 24) { out.push(`${y}-${String(m).padStart(2,'0')}`); if (++m > 12) { m = 1; y++; } }
+  return out; })();
+const MN = ['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+const MS = ['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'];
+const WD = ['dg','dl','dt','dc','dj','dv','ds'];
+
+const pad = n => String(n).padStart(2,'0');
+const now = new Date();
+const P0 = new URLSearchParams(location.search);
+const AVUI_TEST = P0.get('avui'); // proves: ?avui=2027-01-10
+const REVISA = P0.get('revisa') === '1'; // per a editors: ?revisa=1 mostra errors de dades
+const TODAY = /^\d{4}-\d{2}-\d{2}$/.test(AVUI_TEST || '') ? AVUI_TEST
+  : `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const THIS_MONTH = TODAY.slice(0,7);
+const norm = s => (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const esc = s => (s||'').toString().replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const monthLabel = m => { const [y,mo] = m.split('-'); const n = MN[+mo-1]; return n[0].toUpperCase()+n.slice(1)+' '+y; };
+const wday = iso => { const [y,m,d] = iso.split('-').map(Number); return WD[new Date(y,m-1,d).getDay()]; };
+
+/* ===== LECTURA I VALIDACIÓ DE dades.js ===== */
+const AVISOS = [];
+const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v||'');
+const DATA = CAL.competicions.map((c,i) => {
+  const lloc = `Competició ${i+1} ("${c.nom||'sense nom'}")`;
+  const r = {s:c.data||null, e:c.fins||c.data||null, m:c.mes||(c.data||'').slice(0,7), alt:!!c.dataOpcional,
+    c:(c.categories||[]).filter(k => CATS[k] || (AVISOS.push(`${lloc}: categoria desconeguda "${k}"`), false)),
+    n:c.nom||'', t:TYPES[c.tipus] ? c.tipus : 'lliga', p:c.piscina||'', q:c.participants||'', avis:c.avis||'', nota:c.nota||''};
+  if (c.data && !isDate(c.data)) AVISOS.push(`${lloc}: data incorrecta "${c.data}" (format AAAA-MM-DD)`);
+  if (c.fins && !isDate(c.fins)) AVISOS.push(`${lloc}: "fins" incorrecte "${c.fins}"`);
+  if (c.fins && c.data && c.fins < c.data) AVISOS.push(`${lloc}: "fins" és anterior a "data"`);
+  if (!c.data && !/^\d{4}-\d{2}$/.test(c.mes||'')) AVISOS.push(`${lloc}: sense data cal posar mes:'AAAA-MM'`);
+  if (!TYPES[c.tipus]) AVISOS.push(`${lloc}: tipus desconegut "${c.tipus}" (lliga, catalunya, espanya o internacional)`);
+  if (!MONTHS.includes(r.m)) AVISOS.push(`${lloc}: el mes ${r.m} és fora del període primerMes-darrerMes`);
+  r.pr = Object.entries(c.proves||{}).map(([titol, llista]) => ({titol, k:CAT_BY_LABEL[titol]||null, l:Array.isArray(llista)?llista:[String(llista)]}));
+  r.nts = (c.normatives||[]).map(codi => CAL.normatives[codi] || (AVISOS.push(`${lloc}: normativa "${codi}" no definida a "normatives"`), null)).filter(Boolean);
+  r.key = (r.s || r.m+'-99') + '-' + pad(i);
+  r.text = norm([r.n, r.p, r.q, ...r.c.map(k=>CATS[k]), ...r.pr.flatMap(x=>x.l)].join(' '));
+  return r;
+});
+DATA.sort((a,b) => a.key < b.key ? -1 : 1);
+let NEXT = null;
+
+/* ===== ESTAT I URL ===== */
+const state = {cat:new Set(), type:new Set(), from:MONTHS[0], to:MONTHS[MONTHS.length-1], q:'', home:false, future:false, locked:false};
+
+function readURL(){
+  const P = new URLSearchParams(location.search || location.hash.replace(/^#/,''));
+  const list = (v, dict, alias={}) => new Set((v||'').split(',').map(norm).map(k=>alias[k]||k).filter(k=>dict[k]));
+  state.cat = list(P.get('cat'), CATS, ALIAS);
+  state.type = list(P.get('tipus'), TYPES);
+  const mes = P.get('mes');
+  if (MONTHS.includes(mes)) { state.from = state.to = mes; }
+  if (MONTHS.includes(P.get('des'))) state.from = P.get('des');
+  if (MONTHS.includes(P.get('fins'))) state.to = P.get('fins');
+  if (state.from > state.to) [state.from, state.to] = [state.to, state.from];
+  state.q = P.get('q') || '';
+  state.home = P.get('casa') === '1';
+  state.future = P.get('futur') === '1';
+  state.locked = P.get('filtres') === '0';
+}
+
+function buildParams(locked){
+  const P = new URLSearchParams();
+  if (state.cat.size) P.set('cat', [...state.cat].join(','));
+  if (state.type.size) P.set('tipus', [...state.type].join(','));
+  if (state.from !== MONTHS[0]) P.set('des', state.from);
+  if (state.to !== MONTHS[MONTHS.length-1]) P.set('fins', state.to);
+  if (state.q.trim()) P.set('q', state.q.trim());
+  if (state.home) P.set('casa','1');
+  if (state.future) P.set('futur','1');
+  if (locked) P.set('filtres','0');
+  return P.toString().replace(/%2C/g, ',');
+}
+const baseURL = () => location.href.split(/[?#]/)[0];
+function writeURL(){
+  const qs = buildParams(state.locked);
+  try { history.replaceState(null, '', qs ? '?'+qs : baseURL()); } catch(e) {}
+}
+
+function activeCount(){
+  return state.cat.size + state.type.size + (state.from!==MONTHS[0]||state.to!==MONTHS[MONTHS.length-1] ? 1:0)
+    + (state.q.trim()?1:0) + (state.home?1:0) + (state.future?1:0);
+}
+
+/* ===== FILTRE ===== */
+function match(r){
+  if (state.cat.size && !r.c.some(k => state.cat.has(k))) return false;
+  if (state.type.size && !state.type.has(r.t)) return false;
+  if (r.m < state.from || r.m > state.to) return false;
+  if (state.home && norm(r.p) !== 'prat') return false;
+  if (state.future && (r.s ? r.e < TODAY : r.m < THIS_MONTH)) return false;
+  if (state.q.trim()) { const words = norm(state.q).split(/\s+/); if (!words.every(w => r.text.includes(w))) return false; }
+  return true;
+}
+
+/* ===== RENDER ===== */
+function dateCell(r){
+  if (!r.s) return `<div class="date tbd"><span class="d">?</span><span class="m">${MS[+r.m.slice(5)-1]}</span><span class="w">Data per determinar</span></div>`;
+  const d1 = +r.s.slice(8), d2 = +r.e.slice(8), mo = MS[+r.s.slice(5,7)-1];
+  const sep = r.alt ? ' o ' : '-';
+  const day = r.s === r.e ? d1 : `${d1}${r.alt?'/':'-'}${d2}`;
+  const w = r.s === r.e ? wday(r.s) : `${wday(r.s)}${sep}${wday(r.e)}`;
+  return `<div class="date"><span class="d">${day}</span><span class="m">${mo}</span><span class="w">${w}</span></div>`;
+}
+function provesCell(r){
+  // Amb filtre de categoria s'amaguen els blocs i normatives d'altres categories
+  const vis = k => !state.cat.size || !k || state.cat.has(k);
+  const pr = r.pr.filter(x => vis(x.k));
+  const nts = r.nts.filter(n => vis(n.categoria));
+  if (!pr.length && !r.avis) return '';
+  const body = pr.map(x => `<div class="pr-cat"><strong>${esc(x.titol)}</strong><ul>${x.l.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('');
+  const notes = [r.nota, ...nts.map(n => n.nota)].filter(Boolean).map(t => `<p class="pr-nota">${esc(t)}</p>`).join('');
+  const links = nts.map(n => `<a href="${NT_URL(n.fitxer)}" target="_blank" rel="noopener">Normativa: ${esc(n.nom)} (PDF)</a>`).join('');
+  const avis = r.avis ? `<p class="pr-fcn">${esc(r.avis)}</p>` : '';
+  return `<details class="proves"><summary>${pr.length ? 'Veure proves' : 'Veure avís'}</summary>${avis}${body}<div class="pr-cat">${notes}${links}</div></details>`;
+}
+function row(r){
+  const past = r.s ? r.e < TODAY : r.m < THIS_MONTH;
+  const cats = r.c.map(k => `<span class="cp${state.cat.has(k)?' on':''}">${CATS[k]}</span>`).join('');
+  const tags = (r===NEXT ? '<span class="tag next">Propera</span>' : '') + (r.alt ? '<span class="tag note">Dia per confirmar</span>' : '');
+  const pool = !r.p ? '' : norm(r.p)===norm(PD) ? `<span class="tbdtxt">${PD}</span>` : `<span class="pool">${esc(r.p)}</span>${norm(r.p)==='prat'?'<span class="tag home">A casa</span>':''}`;
+  const dateTxt = r.s ? (r.s===r.e ? r.s : `${r.s} a ${r.e}`) : 'data per determinar';
+  return `<tr class="t-${r.t}${past?' past':''}" aria-label="${esc(r.n)}, ${dateTxt}">
+    <td class="c-date">${dateCell(r)}</td>
+    <td class="c-cat"><div class="cats">${cats}</div></td>
+    <td class="c-name"><span class="name">${esc(r.n)}</span>${tags}${provesCell(r)}</td>
+    <td class="c-pool">${pool}</td>
+    <td class="c-part">${r.q?`<span class="part">${esc(r.q)}</span>`:''}</td></tr>`;
+}
+function render(){
+  const rows = DATA.filter(match);
+  NEXT = rows.find(r => r.s && r.e >= TODAY) || null;
+  const byMonth = {};
+  rows.forEach(r => (byMonth[r.m] = byMonth[r.m] || []).push(r));
+  const html = MONTHS.filter(m => byMonth[m]).map(m => `
+    <section class="month" id="mes-${m}" aria-labelledby="h-${m}">
+      <h2 id="h-${m}">${monthLabel(m)} <span>${byMonth[m].length} ${byMonth[m].length===1?'competició':'competicions'}</span></h2>
+      <table>
+        <colgroup><col class="c-date"><col class="c-cat"><col><col class="c-pool"><col class="c-part"></colgroup>
+        <thead><tr><th scope="col">Data</th><th scope="col">Categoria</th><th scope="col">Competició</th><th scope="col">Piscina</th><th scope="col">Participants</th></tr></thead>
+        <tbody>${byMonth[m].map(row).join('')}</tbody>
+      </table>
+    </section>`).join('');
+  document.getElementById('list').innerHTML = html ||
+    `<div class="empty"><p>Cap competició coincideix amb aquests filtres.</p><button class="btn ghost" type="button" onclick="resetAll()">Neteja els filtres</button></div>`;
+  document.getElementById('count').textContent = rows.length === DATA.length
+    ? `${rows.length} competicions a la temporada`
+    : `${rows.length} de ${DATA.length} competicions`;
+  const n = activeCount(), b = document.getElementById('activeBadge');
+  b.hidden = !n; b.textContent = n;
+  renderLockbar();
+}
+
+function renderLockbar(){
+  const bar = document.getElementById('lockbar');
+  document.getElementById('panel').hidden = state.locked;
+  bar.hidden = !state.locked;
+  if (!state.locked) return;
+  const parts = [];
+  if (state.cat.size) parts.push([...state.cat].map(k=>CATS[k]).join(', '));
+  if (state.type.size) parts.push([...state.type].map(k=>TYPES[k]).join(', '));
+  if (state.from!==MONTHS[0] || state.to!==MONTHS[MONTHS.length-1])
+    parts.push(state.from===state.to ? monthLabel(state.from) : `${monthLabel(state.from)} a ${monthLabel(state.to)}`);
+  if (state.home) parts.push('a la piscina del Prat');
+  if (state.future) parts.push('properes');
+  if (state.q.trim()) parts.push(`"${esc(state.q.trim())}"`);
+  bar.innerHTML = `<span>Mostrant: <strong>${parts.join(' | ') || 'tot el calendari'}</strong></span><a href="${baseURL()}">Veure el calendari complet</a>`;
+}
+
+/* ===== CONTROLS ===== */
+function chips(el, dict, set){
+  el.innerHTML = Object.entries(dict).map(([k,v]) =>
+    `<button type="button" class="chip" data-k="${k}" aria-pressed="${set.has(k)}">${el.id==='typeChips'?`<i class="dot ${k}"></i>`:''}${v}</button>`).join('');
+  el.onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const k = b.dataset.k; set.has(k) ? set.delete(k) : set.add(k);
+    b.setAttribute('aria-pressed', set.has(k)); update();
+  };
+}
+function syncControls(){
+  chips(document.getElementById('catChips'), CATS, state.cat);
+  chips(document.getElementById('typeChips'), TYPES, state.type);
+  const opts = MONTHS.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+  const f = document.getElementById('from'), t = document.getElementById('to');
+  f.innerHTML = t.innerHTML = opts; f.value = state.from; t.value = state.to;
+  document.getElementById('q').value = state.q;
+  document.getElementById('home').checked = state.home;
+  document.getElementById('future').checked = state.future;
+}
+function update(){ writeURL(); render(); }
+function resetAll(){
+  Object.assign(state, {cat:new Set(), type:new Set(), from:MONTHS[0], to:MONTHS[MONTHS.length-1], q:'', home:false, future:false, locked:false});
+  syncControls(); update();
+}
+
+document.getElementById('from').onchange = e => { state.from = e.target.value; if (state.from > state.to) { state.to = state.from; document.getElementById('to').value = state.to; } update(); };
+document.getElementById('to').onchange = e => { state.to = e.target.value; if (state.to < state.from) { state.from = state.to; document.getElementById('from').value = state.from; } update(); };
+let qt; document.getElementById('q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value; update(); }, 150); };
+document.getElementById('home').onchange = e => { state.home = e.target.checked; update(); };
+document.getElementById('future').onchange = e => { state.future = e.target.checked; update(); };
+document.getElementById('reset').onclick = resetAll;
+
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+document.getElementById('copy').onclick = async () => {
+  const qs = buildParams(document.getElementById('clean').checked);
+  const url = baseURL() + (qs ? '?'+qs : '');
+  try { await navigator.clipboard.writeText(url); toast('Enllaç copiat'); }
+  catch(e) { window.prompt("Copia aquest enllaç:", url); }
+};
+
+/* ===== AVISOS PER A EDITORS ===== */
+function showEditorBox(){
+  const box = document.getElementById('editorBox');
+  if (window.ERR_DADES || !window.CALENDARI) {
+    box.hidden = false;
+    box.innerHTML = `<strong>No s'ha pogut carregar el calendari.</strong> Hi ha un error a <code>dades.js</code>${window.ERR_DADES ? ` (${esc(window.ERR_DADES)})` : ''}. Sol ser una coma, una cometa o una clau <code>}</code> que falta o sobra a l'últim canvi que s'ha fet.`;
+  } else if (REVISA) {
+    box.hidden = false;
+    box.innerHTML = AVISOS.length ? `<strong>${AVISOS.length} avisos a dades.js:</strong><ul>${AVISOS.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`
+      : `<strong>dades.js correcte:</strong> ${DATA.length} competicions, cap error detectat.`;
+  }
+  if (AVISOS.length) console.warn('Avisos dades.js:', AVISOS);
+}
+
+/* ===== INICI ===== */
+showEditorBox();
+readURL();
+syncControls();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const ft = document.getElementById('ftoggle');
+ft.onclick = () => ft.setAttribute('aria-expanded', ft.getAttribute('aria-expanded') !== 'true');
+render();
+
+/* Autoscroll al mes de la propera competició (només en carregar la pàgina) */
+const VERSIO = 'v4';
+console.info('Calendari CN Prat', VERSIO, '| avui =', TODAY, '| propera =', NEXT && NEXT.s);
+let userScrolled = false;
+['wheel','touchstart','keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, {once:true, passive:true}));
+function scrollToNext(){
+  if (!NEXT || userScrolled) return;                   // temporada acabada, o l'usuari ja s'ha mogut
+  const sec = document.getElementById('mes-' + NEXT.m);
+  if (!sec || sec === document.querySelector('.month')) return; // ja és el primer mes
+  const cap = document.querySelector('.cap');            // capçalera fixa de la web
+  window.scrollTo(0, sec.getBoundingClientRect().top + window.scrollY - (cap ? cap.offsetHeight : 0));
+}
+// Espera que la pàgina i les fonts estiguin carregades (evita que el salt de fonts desplaci la posició)
+const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, {once:true}));
+const fontsLoaded = document.fonts ? document.fonts.ready : Promise.resolve();
+scrollToNext();                                         // primer intent immediat
+Promise.all([pageLoaded, fontsLoaded]).then(() => requestAnimationFrame(scrollToNext)); // ajust final
+</script>
+</body>
+</html>
