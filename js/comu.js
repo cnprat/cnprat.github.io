@@ -20,6 +20,7 @@
     [{ ca: 'Notícies', es: 'Noticias', en: 'News' }, 'noticies.html'],
     // futur=1: amaga les competicions passades · filtres=0: sense panell de filtres
     [{ ca: 'Calendari', es: 'Calendario', en: 'Calendar' }, 'calendari/index.html?futur=1&filtres=0'],
+    [{ ca: 'Marques', es: 'Marcas', en: 'Times' }, 'marques/web_publicar/index.html'],
     [{ ca: 'Categories', es: 'Categorías', en: 'Age groups' }, 'categories.html'],
     [{ ca: 'Botiga', es: 'Tienda', en: 'Shop' }, 'botiga.html'],
     [{ ca: 'Més', es: 'Más', en: 'More' }, [

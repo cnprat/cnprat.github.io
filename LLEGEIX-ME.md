@@ -18,6 +18,7 @@ documentacio.html     Més · Documentació              → PDFs a documents/
 avis-legal.html       Més · Avís legal
 
 calendari/            Calendari de competicions (instruccions a calendari/EDITAR.md)
+marques/              Marques dels nedadors (vegeu "Marques" més avall)
 noticies/             Una notícia = un fitxer JSON + noticies.js generat (instruccions a noticies/COM-PUBLICAR.md)
 dades/                Dades de categories i botiga
 css/estil.css         Colors, tipografies i estils de tota la web
@@ -42,6 +43,20 @@ imatges/              logo/, noticies/, categories/, botiga/
 | Textos de història, casal, tarifes, documentació i avís legal | directament a l'`.html` de cada pàgina, en els tres idiomes (vegeu "Idiomes") |
 
 Els requadres taronges amb vora discontínua ("Contingut d'exemple") marquen el que encara s'ha d'omplir: esborra'ls quan hi posis el contingut real.
+
+## Marques
+
+La secció **Marques** del menú obre `marques/web_publicar/index.html`, que genera el procés de `marques/`:
+
+1. `marques/actualizar.bat` descarrega els resultats nous, els processa i executa `publicar_web.py`.
+2. `publicar_web.py` **esborra i torna a crear** `marques/web_publicar/`: copia la plantilla `marques/web/index.html` i hi desa les dades a `dades/`.
+3. Fes commit i push del repositori perquè surti a la web.
+
+- Per canviar el disseny o els textos de la pàgina de marques, edita **`marques/web/index.html`** (mai la de `web_publicar/`, que es sobreescriu).
+- La pàgina fa servir els estils, el menú i el peu comuns (`../../css/estil.css`, `../../js/comu.js`). La interfície de marques només és en català.
+- Les dades es carreguen amb JavaScript des del servidor: per veure-les a l'ordinador cal un servidor local (`python -m http.server` des de la carpeta de la web i obrir http://localhost:8000/marques/web_publicar/).
+- **Dades publicades sense contrasenya** (`dades/marques.json`): qualsevol persona les pot veure i descarregar. Per protegir-les, executa `python publicar_web.py` sense `--sin-contrasenya`: es genera `marques.enc.json` i la web demana la contrasenya del club. Recorda esborrar llavors `marques.json` del repositori.
+- No es pugen a git (`.gitignore`): `marques/datos/` (inclosos els PDFs), `marques/salida/` i `marques/contrasenya_web.txt`.
 
 ## Idiomes
 

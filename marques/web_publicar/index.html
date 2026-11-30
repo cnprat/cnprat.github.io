@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#003179">
+<title>Marques dels nedadors · Club Natació Prat</title>
+<link rel="icon" href="../../imatges/logo/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- Estils comuns de la web (capçalera, menú, peu). Els d'aquí sota són només de les marques.
+     Aquesta pàgina es publica a marques/web_publicar/ (dos nivells per sota de l'arrel). -->
+<link rel="stylesheet" href="../../css/estil.css">
+<script src="../../js/idioma.js"></script>
+<style>
+:root{
+  /* Colors lligats a la paleta de la web (css/estil.css) */
+  --navy:var(--blau-fosc); --navy-deep:var(--blau-nit); --orange:var(--taronja-boto); --orange-ink:var(--taronja-text);
+  --bg:var(--fons); --card:#FFFFFF; --ink:var(--tinta); --muted:var(--gris); --line:var(--linia); --soft:#F3F8FD;
+  --cat:#4C8B33; --cat-bg:#EEF6E8; --esp:#C03E4E; --esp-bg:#FCEDEF; --warn:#9A6A00; --warn-bg:#FFF4DC;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font-text);font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button,select,input{font:inherit;color:inherit}
+[hidden]{display:none !important}
+
+/* Capçalera */
+.top{color:#fff;padding:44px 0 84px;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.06) 46px 48px),
+    radial-gradient(120% 140% at 85% 0%,var(--blau-mig) 0%,transparent 55%),
+    linear-gradient(135deg,var(--blau-nit),var(--blau-fosc) 45%,var(--blau))}
+.top h1{font-family:var(--font-titol);font-weight:600;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.05;margin:0;color:#fff}
+.top p{margin:10px 0 0;font-size:1.1rem;color:#D3E6FA;max-width:60ch}
+.top a{color:#fff}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:56px;display:block}
+
+/* Panell de cerca */
+.panel{background:var(--card);border-radius:var(--radius);margin-top:-44px;position:relative;z-index:5;padding:18px;
+  box-shadow:0 1px 0 var(--line),0 8px 24px -14px rgba(19,44,84,.35);display:grid;gap:14px}
+.flabel{font-weight:600;font-size:.9rem;color:var(--muted);margin-bottom:8px;display:block}
+.searchrow{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:760px){.searchrow{grid-template-columns:1fr auto auto}}
+select,input[type=search],input[type=password]{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-height:42px;width:100%}
+.combo{position:relative}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid var(--line);border-radius:10px;
+  max-height:340px;overflow:auto;margin:0;padding:6px;list-style:none;box-shadow:0 12px 28px -12px rgba(19,44,84,.4);z-index:20}
+.sugg li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.sugg li[aria-selected="true"],.sugg li:hover{background:var(--bg)}
+.sugg .y{color:var(--muted);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:7px;min-height:42px}
+.chip:hover{border-color:var(--navy)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.small{font-size:.9rem;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.primary:hover{background:#cf6d16}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.btn.mini{min-height:32px;padding:5px 10px;font-size:.85rem}
+
+/* Fitxa */
+.count{margin:22px 0 4px;color:var(--muted);font-weight:500}
+.fitxa{margin-top:22px}
+.fhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px}
+.fhead h2{font-family:var(--font-titol);font-weight:600;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1;color:var(--navy);margin:0;letter-spacing:.01em}
+.fhead .sub{color:var(--muted);font-weight:500}
+.fhead .acc{margin-left:auto;display:flex;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0 6px}
+.tile{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:var(--radius);padding:10px 14px}
+.tile.o{border-left-color:var(--orange)}
+.tile .v{font-family:var(--font-titol);font-weight:600;font-size:1.9rem;line-height:1.05;color:var(--navy)}
+.tile .l{font-size:.85rem;color:var(--muted);font-weight:500}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+
+.sec{margin-top:18px}
+.sec h3{position:sticky;top:var(--alt-capcalera);z-index:2;background:var(--bg);margin:0;padding:12px 0 8px;display:flex;align-items:baseline;gap:12px;
+  font-family:var(--font-titol);font-weight:600;font-size:clamp(1.4rem,4vw,1.8rem);color:var(--navy);letter-spacing:.01em}
+.sec h3 span{font-family:var(--font-text);font-size:.95rem;color:var(--muted);font-weight:500;letter-spacing:0}
+.sec h3::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--orange) 0 48px,var(--line) 48px);align-self:center}
+
+/* Taules estil calendari */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+thead th{font-size:.8rem;font-weight:600;color:var(--muted);text-align:left;padding:2px 14px;white-space:nowrap}
+tbody tr{background:var(--card)}
+tbody td{padding:11px 14px;vertical-align:middle;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+tbody td:first-child{border-left:5px solid var(--line);border-radius:var(--radius) 0 0 var(--radius)}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 var(--radius) var(--radius) 0}
+tr.pb td:first-child{border-left-color:var(--orange)}
+tr.st-DSQ{background:var(--esp-bg)} tr.st-DSQ td:first-child{border-left-color:var(--esp)}
+tr.st-NP,tr.st-BAIXA,tr.st-SIN_TIEMPO{background:var(--soft)} tr.st-NP td,tr.st-BAIXA td,tr.st-SIN_TIEMPO td{color:var(--muted)}
+tr.st-ABD{background:var(--warn-bg)} tr.st-ABD td:first-child{border-left-color:var(--warn)}
+tr.click{cursor:pointer}
+tr.click:hover td{border-top-color:var(--navy);border-bottom-color:var(--navy)}
+tr.extra td{background:var(--soft);font-size:.92rem;color:var(--muted);border-radius:var(--radius) !important;border:1px dashed var(--line) !important}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.t{font-family:var(--font-titol);font-weight:600;font-size:1.35rem;line-height:1;color:var(--navy);letter-spacing:.01em;font-weight:400}
+.date{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;white-space:nowrap}
+.date .d{font-family:var(--font-titol);font-weight:600;font-size:1.55rem;line-height:1;color:var(--navy);grid-row:span 2}
+.date .m{font-weight:700;font-size:.85rem;line-height:1.1}
+.date .w{font-size:.8rem;color:var(--muted);line-height:1.1}
+.name{font-weight:700}
+.mut{color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 7px;vertical-align:2px;white-space:nowrap}
+.tag.pb{background:var(--orange);color:#fff}
+.tag.home{background:var(--navy);color:#fff}
+.tag.DSQ{background:var(--esp);color:#fff}
+.tag.ABD{background:var(--warn);color:#fff}
+.tag.NP,.tag.BAIXA,.tag.SIN_TIEMPO{background:#fff;color:var(--muted);border:1px solid var(--line)}
+.pp{display:inline-block;border:1.5px solid var(--navy);color:var(--navy);border-radius:999px;font-size:.8rem;font-weight:700;padding:1px 9px;background:#fff;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.filters select{width:auto;min-width:160px}
+
+/* Gràfic */
+.chartcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 8px;position:relative}
+svg.chart{display:block;width:100%}
+svg.chart text{fill:var(--muted);font-size:12px;font-family:var(--font-text);font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;
+  box-shadow:0 10px 24px -12px rgba(19,44,84,.45);display:none;min-width:170px;font-size:.92rem}
+.tip .tt{font-family:var(--font-titol);font-weight:600;font-size:1.5rem;color:var(--navy);line-height:1.05}
+.note{font-size:.88rem;color:var(--muted);margin:8px 2px}
+
+/* Estats */
+.box{background:var(--card);border-radius:var(--radius);padding:28px 22px;margin-top:22px;text-align:center;border:1px solid var(--line)}
+.box h2{font-family:var(--font-titol);font-weight:600;color:var(--navy);margin:0 0 6px;font-size:1.8rem}
+.box p{color:var(--muted);margin:6px auto;max-width:52ch}
+.box form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.box form input[type=password]{max-width:260px}
+.box .err{color:var(--esp);font-weight:600}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--muted)}
+.toggle input{width:18px;height:18px;accent-color:var(--navy)}
+main>footer{margin:34px 0 40px;color:var(--muted);font-size:.9rem}
+@media (max-width:640px){ .opt{display:none} tbody td{padding:9px 10px} thead th{padding:2px 10px} .t{font-size:1.2rem} }
+</style>
+</head>
+<body>
+<!-- Capçalera i peu comuns de la web -->
+<script src="../../js/config.js"></script>
+<script src="../../js/comu.js"></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Marques dels nedadors</h1>
+    <p>Club Natació Prat · Resultats publicats a les competicions de la Federació Catalana de Natació.</p>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30 C 180 6, 360 6, 540 26 S 900 50, 1080 28 S 1320 8, 1440 22 L1440 56 L0 56 Z" fill="#F6FAFE"/>
+    <path d="M0 30 C 180 6, 360 6, 540 26 S 900 50, 1080 28 S 1320 8, 1440 22" fill="none" stroke="#FD6F02" stroke-width="3"/>
+  </svg>
+</header>
+
+<main class="wrap" id="contingut">
+  <section class="panel" id="panel" aria-label="Cerca de nedadors">
+    <div class="searchrow" id="cercaFila" hidden>
+      <div class="combo">
+        <label class="flabel" for="q">Nedador o nedadora</label>
+        <input type="search" id="q" placeholder="Escriu un nom o un cognom" autocomplete="off" role="combobox"
+               aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" disabled>
+        <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+      </div>
+      <div>
+        <span class="flabel" id="sxLbl">Sexe</span>
+        <div class="chips" role="group" aria-labelledby="sxLbl" id="sxChips"></div>
+      </div>
+      <div>
+        <label class="flabel" for="any">Any de naixement</label>
+        <select id="any"><option value="">Tots</option></select>
+      </div>
+    </div>
+    <div class="small" id="estat">Carregant dades…</div>
+  </section>
+
+  <div id="vista"></div>
+
+  <footer id="peu">
+    Dades extretes dels resultats oficials publicats per la FCN. Si veus una marca incorrecta o que hi falta, avisa la junta.
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ===================== CONFIGURACIÓ ===================== */
+const FITXER_XIFRAT = "dades/marques.enc.json";   // dades amb contrasenya
+const FITXER_OBERT  = "dades/marques.json";       // dades sense contrasenya (si es publica així)
+const MESOS = ["gen.", "feb.", "març", "abr.", "maig", "juny", "jul.", "ag.", "set.", "oct.", "nov.", "des."];
+const DIES = ["dg.", "dl.", "dt.", "dc.", "dj.", "dv.", "ds."];
+const ORDRE_ESTIL = { "Lliure": 1, "Esquena": 2, "Braça": 3, "Papallona": 4, "Estils": 5 };
+const ESTILS_RELLEU = ["Esquena", "Braça", "Papallona", "Lliure"];
+const NOM_ESTAT = { DSQ: "Desqualificat", NP: "No presentat", BAIXA: "Baixa", ABD: "Abandonament", SIN_TIEMPO: "Sense temps" };
+
+/* ===================== UTILITATS ===================== */
+const $ = s => document.querySelector(s);
+const el = (tag, at = {}, ...fills) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(at)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const f of fills.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  return e;
+};
+const fmtT = s => { if (s == null) return "—"; const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m}:${r.toFixed(2).padStart(5, "0")}` : r.toFixed(2); };
+const fmtF = f => { if (!f) return "—"; const [y, m, d] = f.split("-"); return `${+d}/${+m}/${y}`; };
+const dataBloc = f => {
+  if (!f) return el("div", { class: "date" }, el("span", { class: "d" }, "?"), el("span", { class: "m" }, "Data"), el("span", { class: "w" }, "desconeguda"));
+  const d = new Date(f + "T12:00:00");
+  return el("div", { class: "date" }, el("span", { class: "d" }, d.getDate()), el("span", { class: "m" }, `${MESOS[d.getMonth()]} ${d.getFullYear()}`), el("span", { class: "w" }, DIES[d.getDay()]));
+};
+const pl = (n, u, p) => `${n} ${n === 1 ? u : p}`;
+const ord = n => n + (n === 1 || n === 3 ? "r" : n === 2 ? "n" : n === 4 ? "t" : "è");
+const temporada = f => { if (!f) return "?"; const y = +f.slice(0, 4), m = +f.slice(5, 7), a = m >= 8 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+const nProva = r => r.prueba || `${r.distancia || "?"} ${r.estilo || ""}`.trim();
+const nPiscina = p => p ? `${p} m` : "?";
+const ordreProva = (a, b) => (ORDRE_ESTIL[a.estilo] || 9) - (ORDRE_ESTIL[b.estilo] || 9) || (parseInt(a.distancia) || 0) - (parseInt(b.distancia) || 0);
+const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const desa = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const llegeix = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const toSeg = t => { if (!t) return null; const p = String(t).replace(",", ".").split(":"); let s = parseFloat(p.pop()); if (p.length) s += 60 * +p.pop(); if (p.length) s += 3600 * +p.pop(); return isNaN(s) ? null : s; };
+
+/* ===================== ESTAT ===================== */
+let DADES = null, RELLEUS = {}, actual = null, pestanya = "marques", sexe = "", provaSel = null;
+let filHist = { temporada: "", prova: "", estat: "" };
+
+/* ===================== CÀRREGA I DESXIFRAT ===================== */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function desxifra(paquet, contrasenya) {
+  const clauBase = await crypto.subtle.importKey("raw", new TextEncoder().encode(contrasenya), "PBKDF2", false, ["deriveKey"]);
+  const clau = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(paquet.salt), iterations: paquet.iter, hash: "SHA-256" },
+    clauBase, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pla = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(paquet.iv) }, clau, b64(paquet.dades));
+  let bytes = new Uint8Array(pla);
+  if (paquet.gzip) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+async function inicia() {
+  // 1) dades xifrades
+  try {
+    const r = await fetch(FITXER_XIFRAT, { cache: "no-cache" });
+    if (r.ok) {
+      const paquet = await r.json();
+      const guardada = llegeix("cnprat_marques_clau");
+      if (guardada) { try { return carrega(await desxifra(paquet, guardada)); } catch (e) { desa("cnprat_marques_clau", null); } }
+      return demanaContrasenya(paquet);
+    }
+  } catch (e) {}
+  // 2) dades obertes
+  try { const r = await fetch(FITXER_OBERT, { cache: "no-cache" }); if (r.ok) return carrega(await r.json()); } catch (e) {}
+  // 3) sense dades al servidor: permet carregar un fitxer local
+  $("#estat").textContent = "No s'han trobat dades al servidor.";
+  $("#vista").replaceChildren(el("div", { class: "box" }, el("h2", {}, "Sense dades"),
+    el("p", {}, "Puja la carpeta generada per publicar_web.py o carrega el fitxer registros_cnprat.json des del teu ordinador."),
+    el("form", {}, el("label", { class: "btn primary", for: "fit" }, "Carrega un fitxer JSON"),
+      el("input", { type: "file", id: "fit", accept: ".json", hidden: "", onchange: e => llegeixFitxer(e.target.files[0]) }))));
+}
+function llegeixFitxer(f) {
+  if (!f) return; const fr = new FileReader();
+  fr.onload = () => { try { carrega(JSON.parse(fr.result)); } catch (e) { $("#estat").textContent = "El fitxer no és vàlid: " + e.message; } };
+  fr.readAsText(f, "utf-8");
+}
+function demanaContrasenya(paquet) {
+  $("#estat").textContent = "Dades protegides amb contrasenya.";
+  const err = el("p", { class: "err", hidden: "" });
+  const inp = el("input", { type: "password", placeholder: "Contrasenya del club", autocomplete: "current-password", "aria-label": "Contrasenya" });
+  const rec = el("input", { type: "checkbox", checked: "" });
+  const form = el("form", { onsubmit: async e => {
+      e.preventDefault(); err.hidden = true;
+      try { const d = await desxifra(paquet, inp.value); if (rec.checked) desa("cnprat_marques_clau", inp.value); carrega(d); }
+      catch (x) { err.textContent = "Contrasenya incorrecta."; err.hidden = false; inp.select(); }
+    } }, inp, el("button", { class: "btn primary", type: "submit" }, "Entra"));
+  $("#vista").replaceChildren(el("div", { class: "box" }, el("h2", {}, "Accés per a famílies del club"),
+    el("p", {}, "Les marques inclouen dades de menors i només són visibles per a socis. Demana la contrasenya a la junta."),
+    form, el("p", {}, el("label", { class: "toggle" }, rec, "Recorda-la en aquest dispositiu")), err));
+  inp.focus();
+}
+
+/* ===================== PREPARACIÓ ===================== */
+function prepara(d) {
+  RELLEUS = {};
+  for (const r of d.relevos || []) { r._prova = nProva(r); RELLEUS[r.id] = r; }
+  for (const n of d.nadadores) {
+    n.nom = `${n.apellidos}, ${n.nombre}`;
+    n.cerca = norm(`${n.apellidos} ${n.nombre} ${n.nombre} ${n.apellidos}`);
+    n.registros = (n.registros || []).filter(r => r.tipo !== "relevo");
+    n.registros.sort((a, b) => (a.fecha || "").localeCompare(b.fecha || "") || (a.prueba_num || 0) - (b.prueba_num || 0));
+    const millor = {};
+    for (const r of n.registros) {
+      r._prova = nProva(r);
+      if (r.estado !== "OK" || r.tiempo_seg == null) continue;
+      const k = r._prova + "|" + r.piscina;
+      if (!(k in millor) || r.tiempo_seg < millor[k]) { r._pb = true; millor[k] = r.tiempo_seg; }
+    }
+    if (!n.sexo) n.sexo = (n.registros.find(r => r.sexo === "M" || r.sexo === "F") || {}).sexo || null;
+  }
+  d.nadadores.sort((a, b) => a.nom.localeCompare(b.nom, "ca"));
+  return d;
+}
+function carrega(d) {
+  if (!d || !Array.isArray(d.nadadores)) { $("#estat").textContent = "Les dades no tenen el format esperat."; return; }
+  DADES = prepara(d);
+  const gen = d.generado ? ` · actualitzat el ${fmtF(d.generado.slice(0, 10))}` : "";
+  $("#estat").textContent = `${DADES.nadadores.length} nedadors amb resultats${gen}.`;
+  const anys = [...new Set(DADES.nadadores.map(n => n.anyo).filter(Boolean))].sort((a, b) => b - a);
+  $("#any").replaceChildren(el("option", { value: "" }, "Tots"), ...anys.map(a => el("option", { value: a }, a)));
+  $("#q").disabled = false; $("#cercaFila").hidden = false;
+  pintaChips();
+  const p = new URLSearchParams(location.search);
+  pestanya = ["marques", "evolucio", "historial", "relleus"].includes(p.get("v")) ? p.get("v") : "marques";
+  const n = DADES.nadadores.find(x => x.id === p.get("n"));
+  if (n) tria(n, false); else llista();
+}
+
+/* ===================== CERCA ===================== */
+function filtrats() {
+  const q = norm($("#q").value).trim(), an = $("#any").value;
+  return DADES.nadadores.filter(n => (!q || q.split(/\s+/).every(p => n.cerca.includes(p))) && (!sexe || n.sexo === sexe) && (!an || String(n.anyo) === an));
+}
+function pintaChips() {
+  $("#sxChips").replaceChildren(...[["", "Tots"], ["F", "Noies"], ["M", "Nois"]].map(([v, t]) =>
+    el("button", { type: "button", class: "chip", "aria-pressed": String(sexe === v), onclick: () => { sexe = v; pintaChips(); actual ? suggeriments() : llista(); } }, t)));
+}
+let selIdx = -1;
+function suggeriments() {
+  const ul = $("#sugg"), q = $("#q").value.trim();
+  if (!q) { ul.hidden = true; $("#q").setAttribute("aria-expanded", "false"); return; }
+  const f = filtrats().slice(0, 30); selIdx = -1;
+  ul.replaceChildren(...(f.length ? f.map((n, i) => el("li", { role: "option", id: "op" + i, "aria-selected": "false",
+      onmousedown: e => { e.preventDefault(); tria(n); } }, el("span", {}, n.nom), el("span", { class: "y" }, n.anyo || "")))
+    : [el("li", { "aria-disabled": "true" }, el("span", { class: "small" }, "Cap coincidència"))]));
+  ul.hidden = false; $("#q").setAttribute("aria-expanded", "true");
+}
+$("#q").addEventListener("input", () => { suggeriments(); if (!actual) llista(); });
+$("#q").addEventListener("keydown", e => {
+  const items = [...$("#sugg").querySelectorAll("li[role=option]")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); if (!items.length) return;
+    selIdx = (selIdx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items.forEach((li, i) => li.setAttribute("aria-selected", String(i === selIdx)));
+    $("#q").setAttribute("aria-activedescendant", items[selIdx].id); items[selIdx].scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter") {
+    e.preventDefault(); const f = filtrats(); const n = f[selIdx >= 0 ? selIdx : 0]; if (n) tria(n);
+  } else if (e.key === "Escape") { $("#sugg").hidden = true; }
+});
+$("#q").addEventListener("blur", () => setTimeout(() => { $("#sugg").hidden = true; $("#q").setAttribute("aria-expanded", "false"); }, 120));
+$("#any").addEventListener("change", () => actual ? suggeriments() : llista());
+
+function llista() {
+  actual = null; actualitzaURL();
+  const f = filtrats();
+  const grups = {};
+  for (const n of f) (grups[n.anyo || "?"] ||= []).push(n);
+  const v = $("#vista");
+  v.replaceChildren(el("p", { class: "count" }, `${f.length} nedadors. Tria'n un per veure les seves marques.`));
+  for (const a of Object.keys(grups).sort((x, y) => (+y || 0) - (+x || 0))) {
+    v.append(el("section", { class: "sec" }, el("h3", {}, `Nascuts ${a}`, el("span", {}, `${grups[a].length}`)),
+      el("div", { class: "chips" }, grups[a].map(n => el("button", { type: "button", class: "chip", onclick: () => tria(n) }, n.nom)))));
+  }
+}
+
+/* ===================== FITXA ===================== */
+function tria(n, scroll = true) {
+  actual = n; $("#q").value = n.nom; $("#sugg").hidden = true;
+  provaSel = null; filHist = { temporada: "", prova: "", estat: "" };
+  pintaFitxa(); actualitzaURL();
+  if (scroll) $("#vista").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function actualitzaURL() {
+  const p = new URLSearchParams();
+  if (actual) { p.set("n", actual.id); if (pestanya !== "marques") p.set("v", pestanya); }
+  history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
+}
+function millors(n) {
+  const b = {};
+  for (const r of n.registros) {
+    if (r.estado !== "OK" || r.tiempo_seg == null) continue;
+    const k = r._prova + "|" + r.piscina;
+    const x = b[k] ||= { prova: r._prova, estilo: r.estilo, distancia: r.distancia, piscina: r.piscina, vegades: 0, r: null, primer: r };
+    x.vegades++; if (!x.r || r.tiempo_seg < x.r.tiempo_seg) x.r = r;
+  }
+  return Object.values(b);
+}
+function pintaFitxa() {
+  const n = actual, regs = n.registros;
+  const ok = regs.filter(r => r.estado === "OK");
+  const comps = new Set(regs.map(r => r.competicion + "|" + r.fecha)).size;
+  const rels = (n.relevos || []).map(id => RELLEUS[id]).filter(Boolean);
+  const temps = [...new Set(regs.concat(rels).map(r => temporada(r.fecha)))].sort();
+  const pbTemp = (() => { const t = temps[temps.length - 1]; return regs.filter(r => r._pb && temporada(r.fecha) === t).length; })();
+  const sx = n.sexo === "F" ? "Noia" : n.sexo === "M" ? "Noi" : null;
+  const tabs = [["marques", "Millors marques"], ["evolucio", "Evolució"], ["historial", `Historial (${regs.length})`], ["relleus", `Relleus (${rels.length})`]];
+  const cont = el("div", { id: "cont" });
+  const copia = el("button", { class: "btn ghost mini", type: "button", onclick: async () => {
+      try { await navigator.clipboard.writeText(location.href); copia.textContent = "Enllaç copiat"; } catch (e) { copia.textContent = "No s'ha pogut copiar"; }
+      setTimeout(() => copia.textContent = "Copia l'enllaç", 1800); } }, "Copia l'enllaç");
+  $("#vista").replaceChildren(el("article", { class: "fitxa" },
+    el("div", { class: "fhead" }, el("h2", {}, n.nom),
+      el("span", { class: "sub" }, [n.anyo ? `${n.sexo === "F" ? "Nascuda" : n.sexo === "M" ? "Nascut" : "Naixement"} el ${n.anyo}` : null, sx, temps.length ? `Temporades ${temps[0]} a ${temps[temps.length - 1]}` : null].filter(Boolean).join(" · ")),
+      el("span", { class: "acc" }, copia, el("button", { class: "btn ghost mini", type: "button", onclick: () => { $("#q").value = ""; llista(); } }, "Tots els nedadors"))),
+    el("div", { class: "tiles" },
+      tile(ok.length, "temps vàlids"), tile(comps, "competicions"), tile(millors(n).length, "proves amb marca"),
+      tile(pbTemp, `millores aquesta temporada`, true), tile(rels.length, "relleus"), tile(regs.length - ok.length, "desq. / no presentat / baixa")),
+    el("div", { class: "tabs", role: "tablist" }, tabs.map(([k, t]) => el("button", { type: "button", class: "chip", role: "tab", "aria-pressed": String(k === pestanya),
+      onclick: () => { pestanya = k; actualitzaURL(); pintaFitxa(); } }, t))),
+    cont));
+  if (pestanya === "marques") tabMarques(cont, n);
+  else if (pestanya === "evolucio") tabEvolucio(cont, n);
+  else if (pestanya === "historial") tabHistorial(cont, n);
+  else tabRelleus(cont, n, rels);
+}
+const tile = (v, l, o) => el("div", { class: "tile" + (o ? " o" : "") }, el("div", { class: "v" }, v), el("div", { class: "l" }, l));
+
+function taula(caps, files, numCols = [], optCols = []) {
+  return el("div", { class: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, caps.map((c, i) => el("th", { class: [numCols.includes(i) ? "num" : "", optCols.includes(i) ? "opt" : ""].join(" ").trim() || null }, c)))),
+    el("tbody", {}, files)));
+}
+
+/* --- Millors marques --- */
+function tabMarques(cont, n) {
+  const m = millors(n);
+  if (!m.length) { cont.append(el("p", { class: "count" }, "Encara no hi ha cap temps vàlid.")); return; }
+  const g = {}; for (const b of m) (g[b.piscina || 0] ||= []).push(b);
+  for (const p of Object.keys(g).sort((a, b) => (+a || 99) - (+b || 99))) {
+    const files = g[p].sort(ordreProva).map(b => {
+      const millora = b.vegades > 1 && b.primer.tiempo_seg > b.r.tiempo_seg ? b.primer.tiempo_seg - b.r.tiempo_seg : null;
+      return el("tr", { class: "click", tabindex: "0", title: "Veure l'evolució", onclick: () => { provaSel = b.prova + "|" + b.piscina; pestanya = "evolucio"; actualitzaURL(); pintaFitxa(); } },
+        el("td", {}, el("span", { class: "name" }, b.prova)),
+        el("td", { class: "num" }, el("span", { class: "t" }, fmtT(b.r.tiempo_seg))),
+        el("td", {}, dataBloc(b.r.fecha)),
+        el("td", {}, el("div", { class: "name" }, b.r.competicion || ""), el("div", { class: "mut" }, b.r.sede || "")),
+        el("td", { class: "num opt" }, b.vegades),
+        el("td", { class: "num opt mut" }, millora ? `−${millora.toFixed(2)} s` : "—"));
+    });
+    cont.append(el("section", { class: "sec" }, el("h3", {}, p === "0" ? "Piscina sense indicar" : `Piscina de ${p} metres`, el("span", {}, pl(g[p].length, "prova", "proves"))),
+      taula(["Prova", "Millor marca", "Data", "Competició", "Vegades", "Millora total"], files, [1, 4, 5], [4, 5])));
+  }
+  cont.append(el("p", { class: "note" }, "Clica una prova per veure'n l'evolució. «Millora total» compara la primera vegada que va nedar la prova amb la seva millor marca. A les lligues amb cronometratge manual es mostra el temps nedat."));
+}
+
+/* --- Evolució --- */
+function tabEvolucio(cont, n) {
+  const ops = millors(n).sort((a, b) => (a.piscina || 99) - (b.piscina || 99) || ordreProva(a, b));
+  if (!ops.length) { cont.append(el("p", { class: "count" }, "Encara no hi ha cap temps vàlid.")); return; }
+  if (!provaSel || !ops.some(o => o.prova + "|" + o.piscina === provaSel)) { const o = ops.slice().sort((a, b) => b.vegades - a.vegades)[0]; provaSel = o.prova + "|" + o.piscina; }
+  cont.append(el("div", { class: "filters" }, el("select", { "aria-label": "Prova", onchange: e => { provaSel = e.target.value; pintaFitxa(); } },
+    ops.map(o => { const v = o.prova + "|" + o.piscina; return el("option", { value: v, selected: v === provaSel ? "" : null }, `${o.prova} · piscina ${nPiscina(o.piscina)} (${o.vegades})`); }))));
+  const [pr, pis] = provaSel.split("|");
+  const punts = n.registros.filter(r => r._prova === pr && String(r.piscina) === pis && r.estado === "OK" && r.tiempo_seg != null && r.fecha);
+  const sec = el("section", { class: "sec" }, el("h3", {}, `${pr}`, el("span", {}, `piscina ${nPiscina(+pis || null)} · temps més baix, millor`)));
+  cont.append(sec);
+  if (punts.length < 2) sec.append(el("p", { class: "count" }, "Només hi ha una marca en aquesta prova. L'evolució apareixerà quan la torni a nedar."));
+  else sec.append(grafic(punts, cont.clientWidth - 30));
+  const files = punts.slice().reverse().map((r, i, a) => {
+    const ant = a[i + 1], dif = ant ? r.tiempo_seg - ant.tiempo_seg : null;
+    return el("tr", { class: r._pb ? "pb" : null }, el("td", {}, dataBloc(r.fecha)), el("td", { class: "num" }, el("span", { class: "t" }, fmtT(r.tiempo_seg))),
+      el("td", { class: "num mut" }, dif == null ? "—" : (dif > 0 ? "+" : "−") + Math.abs(dif).toFixed(2)),
+      el("td", {}, el("div", { class: "name" }, r.competicion || ""), el("div", { class: "mut" }, r.sede || "")),
+      el("td", { class: "opt" }, r._pb ? el("span", { class: "tag pb" }, "Millor marca") : ""));
+  });
+  cont.append(taula(["Data", "Temps", "Diferència", "Competició", ""], files, [1, 2], [4]));
+}
+function grafic(punts, ample) {
+  const W = Math.max(300, Math.round(ample || 760)), H = 300, m = { t: 14, r: 16, b: 32, l: 60 };
+  const NS = "http://www.w3.org/2000/svg", s = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const xs = punts.map(p => new Date(p.fecha + "T12:00:00").getTime()), ys = punts.map(p => p.tiempo_seg);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x0 === x1) { x0 -= 864e5 * 15; x1 += 864e5 * 15; }
+  const pad = Math.max((Math.max(...ys) - Math.min(...ys)) * 0.12, 0.5), y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Evolució del temps" });
+  for (let i = 0; i <= 4; i++) {
+    const v = y0 + (y1 - y0) * i / 4;
+    svg.append(s("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "#E6EBF2" }));
+    const t = s("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }); t.textContent = fmtT(v); svg.append(t);
+  }
+  const a0 = new Date(x0).getFullYear(), a1 = new Date(x1).getFullYear(); let nEtiq = 0;
+  for (let a = a0; a <= a1 + 1; a++) {
+    const tx = new Date(`${a}-01-01T12:00:00`).getTime(); if (tx < x0 || tx > x1) continue; nEtiq++;
+    svg.append(s("line", { x1: X(tx), x2: X(tx), y1: m.t, y2: H - m.b, stroke: "#E6EBF2", "stroke-dasharray": "2 4" }));
+    const t = s("text", { x: X(tx), y: H - 10, "text-anchor": "middle" }); t.textContent = a; svg.append(t);
+  }
+  if (!nEtiq) [x0, x1].forEach((tx, i) => { const t = s("text", { x: X(tx), y: H - 10, "text-anchor": i ? "end" : "start" }); t.textContent = fmtF(new Date(tx).toISOString().slice(0, 10)); svg.append(t); });
+  svg.append(s("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "#D7DFEA" }));
+  svg.append(s("path", { d: punts.map((p, i) => `${i ? "L" : "M"}${X(xs[i])},${Y(p.tiempo_seg)}`).join(""), fill: "none", stroke: "#003179", "stroke-width": 2, "stroke-linejoin": "round" }));
+  const creu = s("line", { y1: m.t, y2: H - m.b, stroke: "#5A6A80", "stroke-dasharray": "3 3", visibility: "hidden" }); svg.append(creu);
+  const radi = p => p._pb ? 6 : 4.5;
+  const marques = punts.map((p, i) => { const c = s("circle", { cx: X(xs[i]), cy: Y(p.tiempo_seg), r: radi(p), fill: p._pb ? "#E85406" : "#fff", stroke: p._pb ? "#fff" : "#003179", "stroke-width": 2 }); svg.append(c); return c; });
+  const card = el("div", { class: "chartcard" }, svg), tip = el("div", { class: "tip" }); card.append(tip);
+  const mou = ev => {
+    const rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * W;
+    let k = 0, dm = Infinity; xs.forEach((x, i) => { const d = Math.abs(X(x) - px); if (d < dm) { dm = d; k = i; } });
+    const p = punts[k];
+    creu.setAttribute("x1", X(xs[k])); creu.setAttribute("x2", X(xs[k])); creu.setAttribute("visibility", "visible");
+    marques.forEach((c, i) => c.setAttribute("r", i === k ? radi(punts[i]) + 2.5 : radi(punts[i])));
+    tip.replaceChildren(el("div", { class: "tt" }, fmtT(p.tiempo_seg)), el("div", { class: "name" }, fmtF(p.fecha)), el("div", { class: "mut" }, p.competicion || ""),
+      p._pb ? el("span", { class: "tag pb" }, "Millor marca en aquell moment") : "");
+    tip.style.display = "block";
+    const cx = X(xs[k]) / W * rc.width + 14;
+    tip.style.left = Math.min(Math.max(cx, 4), rc.width - tip.offsetWidth + 10) + "px";
+    tip.style.top = Math.max(Y(p.tiempo_seg) / H * rc.height - tip.offsetHeight - 4, 4) + "px";
+  };
+  svg.addEventListener("pointermove", mou); svg.addEventListener("pointerdown", mou);
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; creu.setAttribute("visibility", "hidden"); marques.forEach((c, i) => c.setAttribute("r", radi(punts[i]))); });
+  card.append(el("p", { class: "note" }, "Punts taronja: la marca va millorar el seu millor temps en aquell moment. Tots els valors són a la taula de sota."));
+  return card;
+}
+
+/* --- Historial --- */
+function tabHistorial(cont, n) {
+  const regs = n.registros;
+  const temps = [...new Set(regs.map(r => temporada(r.fecha)))].sort().reverse();
+  const proves = [...new Map(regs.map(r => [r._prova, r])).values()].sort(ordreProva).map(r => r._prova);
+  const sel = (k, et, vals, noms = v => v) => el("select", { "aria-label": et, onchange: e => { filHist[k] = e.target.value; pintaFitxa(); } },
+    el("option", { value: "" }, et), vals.map(v => el("option", { value: v, selected: filHist[k] === v ? "" : null }, noms(v))));
+  cont.append(el("div", { class: "filters" }, sel("temporada", "Totes les temporades", temps), sel("prova", "Totes les proves", proves),
+    sel("estat", "Tots els resultats", ["OK", "DSQ", "NP", "BAIXA", "ABD", "SIN_TIEMPO"], v => v === "OK" ? "Amb temps" : NOM_ESTAT[v])));
+  const f = regs.filter(r => (!filHist.temporada || temporada(r.fecha) === filHist.temporada) && (!filHist.prova || r._prova === filHist.prova)
+    && (!filHist.estat || r.estado === filHist.estat)).slice().reverse();
+  if (!f.length) { cont.append(el("p", { class: "count" }, "No hi ha resultats amb aquests filtres.")); return; }
+  const grups = {}; for (const r of f) (grups[temporada(r.fecha)] ||= []).push(r);
+  for (const t of Object.keys(grups).sort().reverse()) {
+    const files = [];
+    for (const r of grups[t]) {
+      const est = r.estado === "OK" ? (r._pb ? el("span", { class: "tag pb" }, "Millor marca") : "") : el("span", { class: `tag ${r.estado}` }, NOM_ESTAT[r.estado] || r.estado);
+      const extra = el("tr", { class: "extra", hidden: "" }, el("td", { colspan: 7 }, detall(r)));
+      const tr = el("tr", { class: `click ${r._pb ? "pb" : ""} st-${r.estado}`, tabindex: "0", "aria-expanded": "false" },
+        el("td", {}, dataBloc(r.fecha)),
+        el("td", {}, el("div", { class: "name" }, r.competicion || ""), el("div", { class: "mut" }, [r.sede, r.categoria].filter(Boolean).join(" · "))),
+        el("td", {}, el("span", { class: "name" }, r._prova)),
+        el("td", { class: "opt" }, el("span", { class: "pp" }, nPiscina(r.piscina))),
+        el("td", { class: "num" }, r.estado === "OK" ? el("span", { class: "t" }, fmtT(r.tiempo_seg)) : "—"),
+        el("td", { class: "num opt" }, r.posicion ? ord(r.posicion) : "—"),
+        el("td", {}, est));
+      const obre = () => { extra.hidden = !extra.hidden; tr.setAttribute("aria-expanded", String(!extra.hidden)); };
+      tr.addEventListener("click", obre); tr.addEventListener("keydown", e => { if (e.key === "Enter") obre(); });
+      files.push(tr, extra);
+    }
+    cont.append(el("section", { class: "sec" }, el("h3", {}, `Temporada ${t}`, el("span", {}, pl(grups[t].length, "resultat", "resultats"))),
+      taula(["Data", "Competició", "Prova", "Piscina", "Temps", "Posició", ""], files, [4, 5], [3, 5])));
+  }
+  cont.append(el("p", { class: "note" }, "Clica un resultat per veure'n els parcials, el motiu d'una desqualificació o el temps equivalent."));
+}
+function detall(r) {
+  const p = [];
+  if (r.motivo) p.push(el("div", {}, el("b", {}, "Motiu: "), r.motivo));
+  if (r.parciales && r.parciales.length) {
+    let ant = 0;
+    p.push(el("div", {}, el("b", {}, "Parcials: "), r.parciales.map((x, i) => { const s = toSeg(x.t), d = s != null ? s - ant : null; ant = s ?? ant;
+      return `${x.m} m ${x.t}${i && d != null ? ` (${d.toFixed(2)})` : ""}`; }).join(" · ")));
+  }
+  if (r.tiempo_alt) p.push(el("div", {}, el("b", {}, "Altre temps al PDF: "), `${r.tiempo_alt} (${(r.tiempo_alt_tipo || "").replace(/_/g, " ")})`));
+  if (r.crono) p.push(el("div", {}, el("b", {}, "Cronometratge: "), r.crono === "manual" ? "manual" : "electrònic"));
+  if (r.puntos) p.push(el("div", {}, el("b", {}, "Punts: "), r.puntos));
+  if (!p.length) p.push("Sense més detalls.");
+  return p;
+}
+
+/* --- Relleus --- */
+function tabRelleus(cont, n, rels) {
+  if (!rels.length) { cont.append(el("p", { class: "count" }, "No consta en cap relleu.")); return; }
+  rels.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  const files = rels.map(r => {
+    const jo = (r.componentes || []).find(c => c.nadador_id === n.id) || {};
+    const estil = r.estilo === "Estils" && jo.posta ? ESTILS_RELLEU[jo.posta - 1] : null;
+    const parcial = jo.parciales && jo.parciales.length ? jo.parciales[jo.parciales.length - 1] : "—";
+    const companys = (r.componentes || []).filter(c => c.nadador_id !== n.id).map(c => `${c.posta}. ${c.nombre} ${(c.apellidos || "").split(" ")[0]}`).join(" · ");
+    return el("tr", { class: `st-${r.estado}` },
+      el("td", {}, dataBloc(r.fecha)),
+      el("td", {}, el("div", { class: "name" }, r.competicion || ""), el("div", { class: "mut" }, r.sede || "")),
+      el("td", {}, el("div", { class: "name" }, r._prova.replace("x", "×")), el("div", { class: "mut" }, `${r.equipo || ""} · piscina ${nPiscina(r.piscina)}`)),
+      el("td", {}, jo.posta ? el("span", { class: "pp" }, `${jo.posta}a posta`) : "—", estil ? el("div", { class: "mut" }, estil) : ""),
+      el("td", { class: "num" }, el("span", { class: "t" }, parcial)),
+      el("td", { class: "num" }, r.estado === "OK" ? fmtT(r.tiempo_seg) : el("span", { class: `tag ${r.estado}` }, NOM_ESTAT[r.estado] || r.estado)),
+      el("td", { class: "num opt" }, r.posicion ? ord(r.posicion) : "—"),
+      el("td", { class: "opt mut" }, companys));
+  });
+  cont.append(el("section", { class: "sec" }, el("h3", {}, "Relleus", el("span", {}, `${rels.length}`)),
+    taula(["Data", "Competició", "Relleu", "Posta", "El seu parcial", "Total equip", "Posició", "Companys"], files, [4, 5, 6], [6, 7])));
+  cont.append(el("p", { class: "note" }, "El parcial de la 1a posta surt des del poyet com una prova individual, però no compta com a millor marca."));
+}
+
+let tRes; window.addEventListener("resize", () => { clearTimeout(tRes); tRes = setTimeout(() => { if (actual && pestanya === "evolucio") pintaFitxa(); }, 200); });
+inicia();
+</script>
+</body>
+</html>

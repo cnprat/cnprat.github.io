@@ -91,7 +91,7 @@ p{margin:0 0 1em}
 @media (max-width:1060px){
   .cap-xarxes{display:none}
 }
-@media (max-width:900px){
+@media (max-width:1000px){
   .hamburguesa{display:grid}
   .menu{position:fixed;left:0;right:0;top:var(--alt-capcalera);bottom:0;background:#fff;overflow:auto;padding:16px 20px 40px;display:none}
   .menu.obert{display:block}
@@ -348,7 +348,7 @@ html[lang="en"] body [lang]:not([lang="en"]){display:none!important}
 .idiomes a:hover{background:#fff;color:var(--blau-fosc)}
 .idiomes a[aria-current="true"]{background:var(--blau-fosc);color:#fff}
 @media (max-width:1180px){.cap-xarxes{display:none}}
-@media (max-width:900px){
+@media (max-width:1000px){
   .idiomes{margin-left:auto}
   .hamburguesa{margin-left:8px}
 }

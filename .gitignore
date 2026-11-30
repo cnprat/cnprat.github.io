@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------
+# Marques: només es publica el que necessita la web
+# (scripts, plantilla web/ i la carpeta web_publicar/).
+# ---------------------------------------------------------------
+
+# PDFs de resultats descarregats
+marques/datos/pdfs/
+
+# Resta de dades de treball (manifest, mides, depuració)
+marques/datos/
+
+# Sortides intermèdies del processament (contenen dades personals)
+marques/salida/
+
+# Contrasenya de la web de marques (no s'ha de pujar mai)
+marques/contrasenya_web.txt
+
+# Python
+__pycache__/
+*.pyc
