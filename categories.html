@@ -62,7 +62,7 @@
         ${c.anys ? `<span class="etiqueta etiqueta-taronja">${esc(c.anys)}</span>` : ''}
         <h2>${esc(nom)}</h2>
         ${ent}
-        <ul class="nedadors">${(c.nedadors || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+        ${(c.nedadors || []).length ? `<ul class="nedadors">${c.nedadors.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       </div></article>`;
   }).join('');
 })();

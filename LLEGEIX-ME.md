@@ -28,7 +28,7 @@ js/idioma.js          Idioma actiu (català, castellà, anglès)
 js/config.js          Xarxes socials, vídeo de YouTube i contacte
 js/comu.js            Menú, selector d'idioma i peu de pàgina (comuns a totes les pàgines)
 js/noticies.js        Lectura de les notícies
-imatges/              logo/, noticies/, categories/, botiga/
+imatges/              logo/, noticies/, historia/, categories/, botiga/
 ```
 
 ## Què s'edita on

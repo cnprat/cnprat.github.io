@@ -15,7 +15,7 @@
      anys         anys de naixement o edat (opcional)
      foto         ruta de la foto (opcional)
      entrenadors  llista de noms (opcional)
-     nedadors     llista de noms
+     nedadors     llista de noms (si està buida, no es mostra)
    ===================================================================== */
 
 window.CATEGORIES = [
@@ -24,55 +24,39 @@ window.CATEGORIES = [
     nom: 'Prebenjamí', nom_es: 'Prebenjamín', nom_en: 'Pre-benjamin',
     anys: '',
     foto: 'imatges/categories/prebenjami.jpg',
-    entrenadors: ['Nom Entrenador/a'],
-    nedadors: ['Nom Cognom', 'Nom Cognom', 'Nom Cognom', 'Nom Cognom'],
+    entrenadors: [],
+    nedadors: [],   // PENDENT: noms dels nedadors
   },
   {
     id: 'benjami',
     nom: 'Benjamí', nom_es: 'Benjamín', nom_en: 'Benjamin',
     anys: '',
     foto: 'imatges/categories/benjami.jpg',
-    entrenadors: ['Nom Entrenador/a'],
-    nedadors: ['Nom Cognom', 'Nom Cognom', 'Nom Cognom', 'Nom Cognom'],
+    entrenadors: [],
+    nedadors: [],   // PENDENT: noms dels nedadors
   },
   {
     id: 'alevi',
     nom: 'Aleví', nom_es: 'Alevín', nom_en: 'Alevin',
     anys: '',
     foto: 'imatges/categories/alevi.jpg',
-    entrenadors: ['Nom Entrenador/a'],
-    nedadors: ['Nom Cognom', 'Nom Cognom', 'Nom Cognom', 'Nom Cognom'],
+    entrenadors: [],
+    nedadors: [],   // PENDENT: noms dels nedadors
   },
   {
-    id: 'infantil',
-    nom: 'Infantil', nom_es: 'Infantil', nom_en: 'Infantil',
+    id: 'infantil-junior-absolut',
+    nom: 'Infantil, Júnior i Absolut', nom_es: 'Infantil, Júnior y Absoluto', nom_en: 'Infantil, Junior and Senior',
     anys: '',
-    foto: 'imatges/categories/infantil.jpg',
-    entrenadors: ['Nom Entrenador/a'],
-    nedadors: ['Nom Cognom', 'Nom Cognom', 'Nom Cognom', 'Nom Cognom'],
-  },
-  {
-    id: 'junior',
-    nom: 'Júnior', nom_es: 'Júnior', nom_en: 'Junior',
-    anys: '',
-    foto: 'imatges/categories/junior.jpg',
-    entrenadors: ['Nom Entrenador/a'],
-    nedadors: ['Nom Cognom', 'Nom Cognom', 'Nom Cognom', 'Nom Cognom'],
-  },
-  {
-    id: 'absolut',
-    nom: 'Absolut', nom_es: 'Absoluto', nom_en: 'Senior',
-    anys: '',
-    foto: 'imatges/categories/absolut.jpg',
-    entrenadors: ['Nom Entrenador/a'],
-    nedadors: ['Nom Cognom', 'Nom Cognom', 'Nom Cognom', 'Nom Cognom'],
+    foto: 'imatges/categories/infantil-junior-absolut.jpg',
+    entrenadors: [],
+    nedadors: [],   // PENDENT: noms dels nedadors
   },
   {
     id: 'master',
     nom: 'Màster', nom_es: 'Máster', nom_en: 'Masters',
     anys: '',
     foto: 'imatges/categories/master.jpg',
-    entrenadors: ['Nom Entrenador/a'],
-    nedadors: ['Nom Cognom', 'Nom Cognom', 'Nom Cognom', 'Nom Cognom'],
+    entrenadors: [],
+    nedadors: [],   // PENDENT: noms dels nedadors
   },
 ];
