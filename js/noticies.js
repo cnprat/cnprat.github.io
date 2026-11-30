@@ -11,7 +11,11 @@
   const ARREL = window.ARREL_WEB || new URL('../', document.currentScript.src).href;
   const L = window.IDIOMA || 'ca';
   const tr = window.tr || (o => typeof o === 'object' ? o.ca : o);
-  const camp = window.camp || ((o, k) => o[k]);
+  // L'editor de Pages CMS desa les traduccions buides com "<p></p>": es tracten com a buides
+  // perquè surti el català en lloc d'una notícia sense text.
+  const buit = v => !(v || '').replace(/<[^>]*>|&nbsp;|\s/g, '');
+  const camp = (o, k) => (o && window.IDIOMA && window.IDIOMA !== 'ca' && !buit(o[k + '_' + window.IDIOMA]))
+    ? o[k + '_' + window.IDIOMA] : (o && o[k]) || '';
   const MESOS = {
     ca: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'],
     es: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'],
