@@ -12,11 +12,13 @@ window.NOTICIES = [
   "contenido_en": "<p>Welcome to the new Club Natació Prat website.</p><p>Here you'll find club news, the competition calendar, our age groups, the shop and all the information about the summer camp.</p><p>Follow us on Instagram and Facebook too!</p>"
 } },
   { fitxer: '20261115-exemple-de-noticia.json', dades: {
-  "titulo": "Exemple de notícia",
-  "fecha": "15/11/2026",
-  "imagen_miniatura": "",
-  "imagen": "",
-  "contenido": "<p>Aquesta és una notícia d'exemple per veure el format. Esborra aquest fitxer quan publiquis les primeres notícies reals.</p><p>Una línia en blanc fa un paràgraf nou. Els enllaços es tornen clicables sols: <a href=\"https://www.natacio.cat\">https://www.natacio.cat</a></p><p>Aquesta notícia no té traducció: en castellà i en anglès surt en català.</p>"
+  "titulo": "El CN Prat, a la Fira Avícola de la Raça Prat",
+  "fecha": "28/11/2026",
+  "nomes_any": false,
+  "imagen": "/imatges/noticies/71777b9d-6818-42dc-af0b-48015e540a23.jpg",
+  "contenido": "<p>Aquest cap de setmana el Club Natació Prat ha estat present a la Fira Avícola de la Raça Prat, una de les cites més estimades del calendari pratenc.</p><p>Han estat uns dies de molt bon ambient, amb els carrers plens de gent, famílies i veïns gaudint d'una festa que és ben nostra. Per al club ha estat una bona ocasió per sortir de la piscina, compartir l'estona amb la gent del Prat i donar-nos a conèixer a moltes famílies.</p><p>Volem donar les gràcies a tothom que s'ha apropat a saludar-nos, i també als nedadors, famílies i membres de la junta que ho han fet possible.</p><p>Ens veiem a l'aigua! 💙🧡</p>",
+  "contenido_es": "<p></p>",
+  "contenido_en": "<p></p>"
 } },
   { fitxer: '20250615-trofeu-club-natacio-esplugues.json', dades: {
   "titulo": "Trofeu Club Natació Esplugues",
