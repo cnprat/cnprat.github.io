@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="ca">
+<html lang="ca"
+  data-titol-es="Documentación | Club Natació Prat" data-titol-en="Documents | Club Natació Prat"
+  data-desc-es="Documentos importantes del Club Natació Prat: inscripciones, normativas y autorizaciones."
+  data-desc-en="Important Club Natació Prat documents: registration, rules and consent forms.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
 </head>
 <body>
 <script src="js/config.js"></script>
@@ -19,9 +23,11 @@
 <main id="contingut">
   <header class="cap-pagina">
     <div class="contenidor">
-      <p class="molla">Més · Documentació</p>
-      <h1>Documentació</h1>
-      <p>Fulls d'inscripció, normatives i autoritzacions.</p>
+      <p class="molla"><span lang="ca">Més · Documentació</span><span lang="es">Más · Documentación</span><span lang="en">More · Documents</span></p>
+      <h1 lang="ca">Documentació</h1><h1 lang="es">Documentación</h1><h1 lang="en">Documents</h1>
+      <p lang="ca">Fulls d'inscripció, normatives i autoritzacions.</p>
+      <p lang="es">Hojas de inscripción, normativas y autorizaciones.</p>
+      <p lang="en">Registration forms, rules and consent forms.</p>
     </div>
     <div class="onada" aria-hidden="true"></div>
   </header>
@@ -30,14 +36,33 @@
     <div class="contenidor">
       <div class="avis-pendent"><div><strong>Enllaços pendents.</strong> Desa els PDF a la carpeta <code>documents/</code> (o enllaça'ls des de Google Drive) i canvia cada <code>href="#"</code>.</div></div>
 
-      <!-- Per afegir un document, copia un <li> sencer i canvia l'enllaç i els textos -->
+      <!-- Per afegir un document, copia un <li> sencer i canvia l'enllaç i els textos (en els tres idiomes).
+           Si hi ha una versió del PDF per idioma, posa un <li> per idioma amb lang="ca|es|en" al <li>. -->
       <ul class="docs">
-        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span><strong>Full d'inscripció</strong><span>Alta al club per a la temporada 2026-27</span></span></a></li>
-        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span><strong>Normativa interna del club</strong><span>Drets i deures de nedadors i famílies</span></span></a></li>
-        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span><strong>Autorització de drets d'imatge</strong><span>Per a la publicació de fotos a la web i a les xarxes</span></span></a></li>
-        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span><strong>Protecció de dades</strong><span>Informació sobre el tractament de dades personals</span></span></a></li>
-        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span><strong>Inscripció al casal d'estiu</strong><span>Formulari i condicions</span></span></a></li>
-        <li><a class="doc" href="https://www.natacio.cat/normatives-natacio/" target="_blank" rel="noopener"><span class="doc-icona">WEB</span><span><strong>Normatives de la Federació Catalana</strong><span>natacio.cat</span></span></a></li>
+        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span>
+          <strong lang="ca">Full d'inscripció</strong><strong lang="es">Hoja de inscripción</strong><strong lang="en">Registration form</strong>
+          <span lang="ca">Alta al club per a la temporada 2026-27</span><span lang="es">Alta en el club para la temporada 2026-27</span><span lang="en">Club registration for the 2026-27 season</span>
+        </span></a></li>
+        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span>
+          <strong lang="ca">Normativa interna del club</strong><strong lang="es">Normativa interna del club</strong><strong lang="en">Club rules</strong>
+          <span lang="ca">Drets i deures de nedadors i famílies</span><span lang="es">Derechos y deberes de nadadores y familias</span><span lang="en">Rights and responsibilities of swimmers and families</span>
+        </span></a></li>
+        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span>
+          <strong lang="ca">Autorització de drets d'imatge</strong><strong lang="es">Autorización de derechos de imagen</strong><strong lang="en">Photo consent form</strong>
+          <span lang="ca">Per a la publicació de fotos a la web i a les xarxes</span><span lang="es">Para la publicación de fotos en la web y en las redes</span><span lang="en">For publishing photos on the website and social media</span>
+        </span></a></li>
+        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span>
+          <strong lang="ca">Protecció de dades</strong><strong lang="es">Protección de datos</strong><strong lang="en">Data protection</strong>
+          <span lang="ca">Informació sobre el tractament de dades personals</span><span lang="es">Información sobre el tratamiento de datos personales</span><span lang="en">How we process personal data</span>
+        </span></a></li>
+        <li><a class="doc" href="#" target="_blank" rel="noopener"><span class="doc-icona">PDF</span><span>
+          <strong lang="ca">Inscripció al casal d'estiu</strong><strong lang="es">Inscripción al casal de verano</strong><strong lang="en">Summer camp registration</strong>
+          <span lang="ca">Formulari i condicions</span><span lang="es">Formulario y condiciones</span><span lang="en">Form and conditions</span>
+        </span></a></li>
+        <li><a class="doc" href="https://www.natacio.cat/normatives-natacio/" target="_blank" rel="noopener"><span class="doc-icona">WEB</span><span>
+          <strong lang="ca">Normatives de la Federació Catalana</strong><strong lang="es">Normativas de la Federación Catalana</strong><strong lang="en">Catalan Swimming Federation rules</strong>
+          <span>natacio.cat</span>
+        </span></a></li>
       </ul>
     </div>
   </section>

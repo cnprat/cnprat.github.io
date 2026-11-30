@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="ca">
+<html lang="ca"
+  data-titol-es="Calendario de competiciones 2026-27 | Club Natació Prat" data-titol-en="Competition calendar 2026-27 | Club Natació Prat"
+  data-desc-es="Calendario de competiciones del Club Natació Prat, temporada 2026-2027." data-desc-en="Club Natació Prat competition calendar, 2026-2027 season.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- Estils comuns de la web (capçalera, menú, peu). Els d'aquí sota són només del calendari. -->
 <link rel="stylesheet" href="../css/estil.css">
+<script src="../js/idioma.js"></script>
 <style>
 :root{
   /* Colors del calendari, lligats a la paleta de la web (css/estil.css) */
@@ -145,6 +148,8 @@ col.c-date{width:130px} col.c-cat{width:180px} col.c-pool{width:170px} col.c-par
   .date .d{font-size:1.9rem}
   td.c-pool::before{content:"Piscina: ";color:var(--muted);font-weight:500}
   td.c-part::before{content:"Participants: ";font-weight:600;color:var(--ink)}
+  html[lang="es"] td.c-part::before{content:"Participantes: "}
+  html[lang="en"] td.c-pool::before{content:"Pool: "}
   td.c-pool:empty,td.c-part:empty{display:none}
 }
 
@@ -164,10 +169,13 @@ footer .legend span{display:inline-flex;align-items:center;gap:7px}
 <script src="../js/config.js"></script>
 <script src="../js/comu.js"></script>
 
+<!-- Textos en tres idiomes: lang="ca", lang="es", lang="en" (només es veu el de l'idioma triat) -->
 <header class="top">
   <div class="wrap">
-    <h1>Calendari de competicions 2026-27</h1>
-    <p>Totes les jornades de lliga, campionats i finals de la temporada.</p>
+    <h1><span lang="ca">Calendari de competicions</span><span lang="es">Calendario de competiciones</span><span lang="en">Competition calendar</span> 2026-27</h1>
+    <p lang="ca">Totes les jornades de lliga, campionats i finals de la temporada.</p>
+    <p lang="es">Todas las jornadas de liga, campeonatos y finales de la temporada.</p>
+    <p lang="en">All league meets, championships and finals of the season.</p>
   </div>
   <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 30 C 180 6, 360 6, 540 26 S 900 50, 1080 28 S 1320 8, 1440 22 L1440 56 L0 56 Z" fill="#F6FAFE"/>
@@ -177,34 +185,34 @@ footer .legend span{display:inline-flex;align-items:center;gap:7px}
 
 <main class="wrap" id="contingut">
   <section class="panel" id="panel" aria-label="Filtres">
-    <button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fbody">Filtres <span class="badge" id="activeBadge" hidden></span>
+    <button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fbody"><span lang="ca">Filtres</span><span lang="es">Filtros</span><span lang="en">Filters</span> <span class="badge" id="activeBadge" hidden></span>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
     </button>
     <div class="fbody" id="fbody">
-      <fieldset class="fgroup"><legend>Categoria</legend><div class="chips" id="catChips"></div></fieldset>
-      <fieldset class="fgroup"><legend>Tipus de competició</legend><div class="chips" id="typeChips"></div></fieldset>
+      <fieldset class="fgroup"><legend><span lang="ca">Categoria</span><span lang="es">Categoría</span><span lang="en">Age group</span></legend><div class="chips" id="catChips"></div></fieldset>
+      <fieldset class="fgroup"><legend><span lang="ca">Tipus de competició</span><span lang="es">Tipo de competición</span><span lang="en">Competition type</span></legend><div class="chips" id="typeChips"></div></fieldset>
       <div class="row2">
         <div>
-          <div class="flabel" id="perLbl">Període</div>
+          <div class="flabel" id="perLbl"><span lang="ca">Període</span><span lang="es">Periodo</span><span lang="en">Period</span></div>
           <div class="period" role="group" aria-labelledby="perLbl">
             <select id="from" aria-label="Des de"></select>
-            <span class="small">fins a</span>
+            <span class="small"><span lang="ca">fins a</span><span lang="es">hasta</span><span lang="en">to</span></span>
             <select id="to" aria-label="Fins a"></select>
           </div>
         </div>
         <div>
-          <label class="flabel" for="q">Cerca</label>
+          <label class="flabel" for="q"><span lang="ca">Cerca</span><span lang="es">Buscar</span><span lang="en">Search</span></label>
           <input type="search" id="q" placeholder="Piscina, club o competició" autocomplete="off">
         </div>
       </div>
       <div class="toggles">
-        <label class="toggle"><input type="checkbox" id="home"> Només a la piscina del Prat</label>
-        <label class="toggle"><input type="checkbox" id="future"> Amaga les competicions passades</label>
+        <label class="toggle"><input type="checkbox" id="home"> <span lang="ca">Només a la piscina del Prat</span><span lang="es">Solo en la piscina del Prat</span><span lang="en">Only at the Prat pool</span></label>
+        <label class="toggle"><input type="checkbox" id="future"> <span lang="ca">Amaga les competicions passades</span><span lang="es">Ocultar las competiciones pasadas</span><span lang="en">Hide past competitions</span></label>
       </div>
       <div class="actions">
-        <button class="btn primary" id="copy" type="button">Copia l'enllaç amb aquests filtres</button>
-        <button class="btn ghost" id="reset" type="button">Neteja els filtres</button>
-        <label class="toggle small"><input type="checkbox" id="clean"> Enllaç sense panell de filtres</label>
+        <button class="btn primary" id="copy" type="button"><span lang="ca">Copia l'enllaç amb aquests filtres</span><span lang="es">Copiar el enlace con estos filtros</span><span lang="en">Copy link with these filters</span></button>
+        <button class="btn ghost" id="reset" type="button"><span lang="ca">Neteja els filtres</span><span lang="es">Limpiar los filtros</span><span lang="en">Clear filters</span></button>
+        <label class="toggle small"><input type="checkbox" id="clean"> <span lang="ca">Enllaç sense panell de filtres</span><span lang="es">Enlace sin panel de filtros</span><span lang="en">Link without filter panel</span></label>
       </div>
     </div>
   </section>
@@ -216,12 +224,15 @@ footer .legend span{display:inline-flex;align-items:center;gap:7px}
 
   <footer>
     <div class="legend">
-      <span><i class="dot lliga"></i> Lliga i trofeus</span>
-      <span><i class="dot catalunya"></i> Federació Catalana (FCN)</span>
-      <span><i class="dot espanya"></i> Federació Espanyola (RFEN)</span>
-      <span><i class="dot internacional"></i> Internacional</span>
+      <span><i class="dot lliga"></i> <span lang="ca">Lliga i trofeus</span><span lang="es">Liga y trofeos</span><span lang="en">League and trophies</span></span>
+      <span><i class="dot catalunya"></i> <span lang="ca">Federació Catalana (FCN)</span><span lang="es">Federación Catalana (FCN)</span><span lang="en">Catalan Federation (FCN)</span></span>
+      <span><i class="dot espanya"></i> <span lang="ca">Federació Espanyola (RFEN)</span><span lang="es">Federación Española (RFEN)</span><span lang="en">Spanish Federation (RFEN)</span></span>
+      <span><i class="dot internacional"></i> <span lang="ca">Internacional</span><span lang="es">Internacional</span><span lang="en">International</span></span>
     </div>
-    Calendari oficial del club, temporada 2026-2027 <span hidden>(v4)</span>. Les dates i piscines "per determinar" s'actualitzaran quan es confirmin.
+    <span lang="ca">Calendari oficial del club, temporada 2026-2027. Les dates i piscines "per determinar" s'actualitzaran quan es confirmin.</span>
+    <span lang="es">Calendario oficial del club, temporada 2026-2027. Las fechas y piscinas "por determinar" se actualizarán cuando se confirmen.</span>
+    <span lang="en">Official club calendar, 2026-2027 season. Dates and pools "to be confirmed" will be updated once confirmed.</span>
+    <span hidden>(v4)</span>
   </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -238,20 +249,79 @@ addEventListener('error', e => { if ((e.filename||'').includes('dades.js')) wind
    calendari: totes les dades són a dades.js (instruccions a EDITAR.md).
    ===================================================================== */
 const CAL = window.CALENDARI || {competicions:[], normatives:{}, primerMes:'2026-10', darrerMes:'2027-07'};
-const PD = 'Per determinar';
+const PD = 'Per determinar';   // valor que es fa servir a dades.js (sempre en català)
 const NT_URL = id => 'https://www.natacio.cat/wp-json/files/ow-getFile?file=' + id;
 
+/* ===== IDIOMA (js/idioma.js) ===== */
+const LANG = window.IDIOMA || 'ca';
+const I = (ca, es, en) => ({ca, es, en})[LANG] ?? ca;
+
 /* ===== CONFIG ===== */
-const CATS = {prebenjami:'Prebenjamí', benjami:'Benjamí', alevi:'Aleví', infantil:'Infantil', junior:'Júnior', absolut:'Absolut', master:'Màster'};
-const CAT_BY_LABEL = Object.fromEntries(Object.entries(CATS).map(([k,v]) => [v,k]));
+// Noms de categoria en català: són els que es fan servir a dades.js (títols de "proves")
+const CATS_CA = {prebenjami:'Prebenjamí', benjami:'Benjamí', alevi:'Aleví', infantil:'Infantil', junior:'Júnior', absolut:'Absolut', master:'Màster'};
+const CAT_BY_LABEL = Object.fromEntries(Object.entries(CATS_CA).map(([k,v]) => [v,k]));
+// Noms que es mostren, en l'idioma actiu
+const CATS = {
+  ca: CATS_CA,
+  es: {prebenjami:'Prebenjamín', benjami:'Benjamín', alevi:'Alevín', infantil:'Infantil', junior:'Júnior', absolut:'Absoluto', master:'Máster'},
+  en: {prebenjami:'Pre-benjamin', benjami:'Benjamin', alevi:'Alevin', infantil:'Infantil', junior:'Junior', absolut:'Senior', master:'Masters'},
+}[LANG];
 const ALIAS = {pb:'prebenjami', prebenjamin:'prebenjami', ben:'benjami', benjamin:'benjami', ale:'alevi', alevin:'alevi', inf:'infantil', jun:'junior', abs:'absolut', mas:'master', masters:'master'};
-const TYPES = {lliga:'Lliga i trofeus', catalunya:'Catalunya (FCN)', espanya:'Espanya (RFEN)', internacional:'Internacional'};
+const TYPES = {
+  ca: {lliga:'Lliga i trofeus', catalunya:'Catalunya (FCN)', espanya:'Espanya (RFEN)', internacional:'Internacional'},
+  es: {lliga:'Liga y trofeos', catalunya:'Cataluña (FCN)', espanya:'España (RFEN)', internacional:'Internacional'},
+  en: {lliga:'League and trophies', catalunya:'Catalonia (FCN)', espanya:'Spain (RFEN)', internacional:'International'},
+}[LANG];
 const MONTHS = (() => { const out = []; let [y,m] = CAL.primerMes.split('-').map(Number);
   while (`${y}-${String(m).padStart(2,'0')}` <= CAL.darrerMes && out.length < 24) { out.push(`${y}-${String(m).padStart(2,'0')}`); if (++m > 12) { m = 1; y++; } }
   return out; })();
-const MN = ['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
-const MS = ['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'];
-const WD = ['dg','dl','dt','dc','dj','dv','ds'];
+const MN = {
+  ca: ['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'],
+  es: ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
+  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+}[LANG];
+const MS = {
+  ca: ['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'],
+  es: ['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sep.','oct.','nov.','dic.'],
+  en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+}[LANG];
+const WD = {
+  ca: ['dg','dl','dt','dc','dj','dv','ds'],
+  es: ['do','lu','ma','mi','ju','vi','sá'],
+  en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+}[LANG];
+const TXT = {
+  pd: I('Per determinar', 'Por determinar', 'To be confirmed'),
+  dataPD: I('Data per determinar', 'Fecha por determinar', 'Date to be confirmed'),
+  o: I(' o ', ' o ', ' or '),
+  a: I('a', 'a', 'to'),
+  veureProves: I('Veure proves', 'Ver pruebas', 'See events'),
+  veureAvis: I('Veure avís', 'Ver aviso', 'See notice'),
+  normativa: I('Normativa', 'Normativa', 'Rules'),
+  propera: I('Propera', 'Próxima', 'Next'),
+  diaConfirmar: I('Dia per confirmar', 'Día por confirmar', 'Day to be confirmed'),
+  aCasa: I('A casa', 'En casa', 'Home'),
+  thData: I('Data', 'Fecha', 'Date'), thCat: I('Categoria', 'Categoría', 'Age group'), thComp: I('Competició', 'Competición', 'Competition'),
+  thPiscina: I('Piscina', 'Piscina', 'Pool'), thPart: I('Participants', 'Participantes', 'Participants'),
+  comp1: I('competició', 'competición', 'competition'), compN: I('competicions', 'competiciones', 'competitions'),
+  cap: I('Cap competició coincideix amb aquests filtres.', 'Ninguna competición coincide con estos filtros.', 'No competitions match these filters.'),
+  neteja: I('Neteja els filtres', 'Limpiar los filtros', 'Clear filters'),
+  temporada: n => I(`${n} competicions a la temporada`, `${n} competiciones en la temporada`, `${n} competitions this season`),
+  deTotal: (n, t) => I(`${n} de ${t} competicions`, `${n} de ${t} competiciones`, `${n} of ${t} competitions`),
+  aCasaFiltre: I('a la piscina del Prat', 'en la piscina del Prat', 'at the Prat pool'),
+  properes: I('properes', 'próximas', 'upcoming'),
+  mostrant: I('Mostrant', 'Mostrando', 'Showing'),
+  tot: I('tot el calendari', 'todo el calendario', 'the whole calendar'),
+  complet: I('Veure el calendari complet', 'Ver el calendario completo', 'See the full calendar'),
+  copiat: I('Enllaç copiat', 'Enlace copiado', 'Link copied'),
+  copia: I('Copia aquest enllaç:', 'Copia este enlace:', 'Copy this link:'),
+  filtres: I('Filtres', 'Filtros', 'Filters'), desDe: I('Des de', 'Desde', 'From'), finsA: I('Fins a', 'Hasta', 'To'),
+  cerca: I('Piscina, club o competició', 'Piscina, club o competición', 'Pool, club or competition'),
+};
+document.getElementById('panel').setAttribute('aria-label', TXT.filtres);
+document.getElementById('from').setAttribute('aria-label', TXT.desDe);
+document.getElementById('to').setAttribute('aria-label', TXT.finsA);
+document.getElementById('q').placeholder = TXT.cerca;
 
 const pad = n => String(n).padStart(2,'0');
 const now = new Date();
@@ -344,9 +414,9 @@ function match(r){
 
 /* ===== RENDER ===== */
 function dateCell(r){
-  if (!r.s) return `<div class="date tbd"><span class="d">?</span><span class="m">${MS[+r.m.slice(5)-1]}</span><span class="w">Data per determinar</span></div>`;
+  if (!r.s) return `<div class="date tbd"><span class="d">?</span><span class="m">${MS[+r.m.slice(5)-1]}</span><span class="w">${TXT.dataPD}</span></div>`;
   const d1 = +r.s.slice(8), d2 = +r.e.slice(8), mo = MS[+r.s.slice(5,7)-1];
-  const sep = r.alt ? ' o ' : '-';
+  const sep = r.alt ? TXT.o : '-';
   const day = r.s === r.e ? d1 : `${d1}${r.alt?'/':'-'}${d2}`;
   const w = r.s === r.e ? wday(r.s) : `${wday(r.s)}${sep}${wday(r.e)}`;
   return `<div class="date"><span class="d">${day}</span><span class="m">${mo}</span><span class="w">${w}</span></div>`;
@@ -359,16 +429,16 @@ function provesCell(r){
   if (!pr.length && !r.avis) return '';
   const body = pr.map(x => `<div class="pr-cat"><strong>${esc(x.titol)}</strong><ul>${x.l.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('');
   const notes = [r.nota, ...nts.map(n => n.nota)].filter(Boolean).map(t => `<p class="pr-nota">${esc(t)}</p>`).join('');
-  const links = nts.map(n => `<a href="${NT_URL(n.fitxer)}" target="_blank" rel="noopener">Normativa: ${esc(n.nom)} (PDF)</a>`).join('');
+  const links = nts.map(n => `<a href="${NT_URL(n.fitxer)}" target="_blank" rel="noopener">${TXT.normativa}: ${esc(n.nom)} (PDF)</a>`).join('');
   const avis = r.avis ? `<p class="pr-fcn">${esc(r.avis)}</p>` : '';
-  return `<details class="proves"><summary>${pr.length ? 'Veure proves' : 'Veure avís'}</summary>${avis}${body}<div class="pr-cat">${notes}${links}</div></details>`;
+  return `<details class="proves"><summary>${pr.length ? TXT.veureProves : TXT.veureAvis}</summary>${avis}${body}<div class="pr-cat">${notes}${links}</div></details>`;
 }
 function row(r){
   const past = r.s ? r.e < TODAY : r.m < THIS_MONTH;
   const cats = r.c.map(k => `<span class="cp${state.cat.has(k)?' on':''}">${CATS[k]}</span>`).join('');
-  const tags = (r===NEXT ? '<span class="tag next">Propera</span>' : '') + (r.alt ? '<span class="tag note">Dia per confirmar</span>' : '');
-  const pool = !r.p ? '' : norm(r.p)===norm(PD) ? `<span class="tbdtxt">${PD}</span>` : `<span class="pool">${esc(r.p)}</span>${norm(r.p)==='prat'?'<span class="tag home">A casa</span>':''}`;
-  const dateTxt = r.s ? (r.s===r.e ? r.s : `${r.s} a ${r.e}`) : 'data per determinar';
+  const tags = (r===NEXT ? `<span class="tag next">${TXT.propera}</span>` : '') + (r.alt ? `<span class="tag note">${TXT.diaConfirmar}</span>` : '');
+  const pool = !r.p ? '' : norm(r.p)===norm(PD) ? `<span class="tbdtxt">${TXT.pd}</span>` : `<span class="pool">${esc(r.p)}</span>${norm(r.p)==='prat'?`<span class="tag home">${TXT.aCasa}</span>`:''}`;
+  const dateTxt = r.s ? (r.s===r.e ? r.s : `${r.s} ${TXT.a} ${r.e}`) : TXT.dataPD;
   return `<tr class="t-${r.t}${past?' past':''}" aria-label="${esc(r.n)}, ${dateTxt}">
     <td class="c-date">${dateCell(r)}</td>
     <td class="c-cat"><div class="cats">${cats}</div></td>
@@ -383,18 +453,18 @@ function render(){
   rows.forEach(r => (byMonth[r.m] = byMonth[r.m] || []).push(r));
   const html = MONTHS.filter(m => byMonth[m]).map(m => `
     <section class="month" id="mes-${m}" aria-labelledby="h-${m}">
-      <h2 id="h-${m}">${monthLabel(m)} <span>${byMonth[m].length} ${byMonth[m].length===1?'competició':'competicions'}</span></h2>
+      <h2 id="h-${m}">${monthLabel(m)} <span>${byMonth[m].length} ${byMonth[m].length===1?TXT.comp1:TXT.compN}</span></h2>
       <table>
         <colgroup><col class="c-date"><col class="c-cat"><col><col class="c-pool"><col class="c-part"></colgroup>
-        <thead><tr><th scope="col">Data</th><th scope="col">Categoria</th><th scope="col">Competició</th><th scope="col">Piscina</th><th scope="col">Participants</th></tr></thead>
+        <thead><tr><th scope="col">${TXT.thData}</th><th scope="col">${TXT.thCat}</th><th scope="col">${TXT.thComp}</th><th scope="col">${TXT.thPiscina}</th><th scope="col">${TXT.thPart}</th></tr></thead>
         <tbody>${byMonth[m].map(row).join('')}</tbody>
       </table>
     </section>`).join('');
   document.getElementById('list').innerHTML = html ||
-    `<div class="empty"><p>Cap competició coincideix amb aquests filtres.</p><button class="btn ghost" type="button" onclick="resetAll()">Neteja els filtres</button></div>`;
+    `<div class="empty"><p>${TXT.cap}</p><button class="btn ghost" type="button" onclick="resetAll()">${TXT.neteja}</button></div>`;
   document.getElementById('count').textContent = rows.length === DATA.length
-    ? `${rows.length} competicions a la temporada`
-    : `${rows.length} de ${DATA.length} competicions`;
+    ? TXT.temporada(rows.length)
+    : TXT.deTotal(rows.length, DATA.length);
   const n = activeCount(), b = document.getElementById('activeBadge');
   b.hidden = !n; b.textContent = n;
   renderLockbar();
@@ -409,11 +479,11 @@ function renderLockbar(){
   if (state.cat.size) parts.push([...state.cat].map(k=>CATS[k]).join(', '));
   if (state.type.size) parts.push([...state.type].map(k=>TYPES[k]).join(', '));
   if (state.from!==MONTHS[0] || state.to!==MONTHS[MONTHS.length-1])
-    parts.push(state.from===state.to ? monthLabel(state.from) : `${monthLabel(state.from)} a ${monthLabel(state.to)}`);
-  if (state.home) parts.push('a la piscina del Prat');
-  if (state.future) parts.push('properes');
+    parts.push(state.from===state.to ? monthLabel(state.from) : `${monthLabel(state.from)} ${TXT.a} ${monthLabel(state.to)}`);
+  if (state.home) parts.push(TXT.aCasaFiltre);
+  if (state.future) parts.push(TXT.properes);
   if (state.q.trim()) parts.push(`"${esc(state.q.trim())}"`);
-  bar.innerHTML = `<span>Mostrant: <strong>${parts.join(' | ') || 'tot el calendari'}</strong></span><a href="${baseURL()}">Veure el calendari complet</a>`;
+  bar.innerHTML = `<span>${TXT.mostrant}: <strong>${parts.join(' | ') || TXT.tot}</strong></span><a href="${baseURL()}">${TXT.complet}</a>`;
 }
 
 /* ===== CONTROLS ===== */
@@ -451,10 +521,11 @@ document.getElementById('reset').onclick = resetAll;
 
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
 document.getElementById('copy').onclick = async () => {
-  const qs = buildParams(document.getElementById('clean').checked);
+  let qs = buildParams(document.getElementById('clean').checked);
+  if (LANG !== 'ca') qs += (qs ? '&' : '') + 'lang=' + LANG;   // l'enllaç s'obre en el mateix idioma
   const url = baseURL() + (qs ? '?'+qs : '');
-  try { await navigator.clipboard.writeText(url); toast('Enllaç copiat'); }
-  catch(e) { window.prompt("Copia aquest enllaç:", url); }
+  try { await navigator.clipboard.writeText(url); toast(TXT.copiat); }
+  catch(e) { window.prompt(TXT.copia, url); }
 };
 
 /* ===== AVISOS PER A EDITORS ===== */

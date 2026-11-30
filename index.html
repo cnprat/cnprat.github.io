@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="ca">
+<html lang="ca"
+  data-titol-es="Club Natació Prat" data-titol-en="Club Natació Prat"
+  data-desc-es="Club Natació Prat, El Prat de Llobregat. Escuela de natación, competición, casal de verano y mucho más."
+  data-desc-en="Club Natació Prat, El Prat de Llobregat. Swimming school, competitive swimming, summer camp and more.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
 </head>
 <body>
 <script src="js/config.js"></script>
@@ -20,19 +24,37 @@
 
   <!-- PORTADA -->
   <section class="hero rajoles">
-    <div class="bombolles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="bombolles" id="bombolles" aria-hidden="true"></div>
+    <script>
+    /* Bombolles de la portada. BOMBOLLES = quantes n'hi ha alhora (menys en mòbil). */
+    (function () {
+      const BOMBOLLES = innerWidth < 760 ? 14 : 28;
+      const r = (a, b) => a + Math.random() * (b - a);
+      let html = '';
+      for (let i = 0; i < BOMBOLLES; i++) {
+        const t = r(9, 18);   // durada en segons
+        // retard negatiu: en carregar la pàgina, les bombolles ja són a mig camí
+        html += `<i style="--x:${r(1, 98).toFixed(1)}%;--s:${Math.round(r(6, 26))}px;--t:${t.toFixed(1)}s;--d:${(-r(0, t)).toFixed(1)}s;--w:${Math.round(r(6, 22))}px"></i>`;
+      }
+      document.getElementById('bombolles').innerHTML = html;
+    })();
+    </script>
     <div class="contenidor hero-in">
       <div class="hero-text">
         <p class="hero-pre">El Prat de Llobregat</p>
-        <h1>Neda amb el <span>Club Natació Prat</span></h1>
-        <p class="hero-lead">Escola, competició i màster. Una piscina plena de gent que s'estima l'aigua.</p>
+        <h1 lang="ca">Neda amb el <span>Club Natació Prat</span></h1>
+        <h1 lang="es">Nada con el <span>Club Natació Prat</span></h1>
+        <h1 lang="en">Swim with <span>Club Natació Prat</span></h1>
+        <p class="hero-lead" lang="ca">Escola, competició i màster. Una piscina plena de gent que s'estima l'aigua.</p>
+        <p class="hero-lead" lang="es">Escuela, competición y máster. Una piscina llena de gente que ama el agua.</p>
+        <p class="hero-lead" lang="en">Swimming school, competition and masters. A pool full of people who love the water.</p>
         <div class="botons">
-          <a class="boto boto-primari" href="noticies.html">Últimes notícies</a>
-          <a class="boto boto-secundari" href="calendari/index.html">Calendari de competicions</a>
+          <a class="boto boto-primari" href="noticies.html"><span lang="ca">Últimes notícies</span><span lang="es">Últimas noticias</span><span lang="en">Latest news</span></a>
+          <a class="boto boto-secundari" href="calendari/index.html?futur=1&filtres=0"><span lang="ca">Calendari de competicions</span><span lang="es">Calendario de competiciones</span><span lang="en">Competition calendar</span></a>
         </div>
         <div class="hero-xarxes" id="heroXarxes"></div>
       </div>
-      <img class="hero-logo" src="imatges/logo/logo-800.png" alt="Logo del Club Natació Prat: un nedador fent papallona sobre les onades" width="800" height="600">
+      <img class="hero-logo" src="imatges/logo/logo-800.png" alt="Club Natació Prat" width="800" height="600">
     </div>
     <div class="onada" aria-hidden="true"></div>
   </section>
@@ -41,9 +63,11 @@
   <section class="seccio" id="seccioVideo" hidden>
     <div class="contenidor graella-2 video-fila">
       <div class="titol-seccio">
-        <h2 id="videoTitol">Coneix el club</h2>
-        <p>Entrenaments, competicions i el dia a dia del club en un minut.</p>
-        <p style="margin-top:16px"><a class="enllac-mes" id="videoEnllac" href="#" target="_blank" rel="noopener">Obre'l a YouTube</a></p>
+        <h2 id="videoTitol"></h2>
+        <p lang="ca">Entrenaments, competicions i el dia a dia del club en un minut.</p>
+        <p lang="es">Entrenamientos, competiciones y el día a día del club en un minuto.</p>
+        <p lang="en">Training, competitions and everyday club life in one minute.</p>
+        <p style="margin-top:16px"><a class="enllac-mes" id="videoEnllac" href="#" target="_blank" rel="noopener"><span lang="ca">Obre'l a YouTube</span><span lang="es">Ábrelo en YouTube</span><span lang="en">Watch on YouTube</span></a></p>
       </div>
       <div class="video" id="video"></div>
     </div>
@@ -53,10 +77,15 @@
   <section class="seccio">
     <div class="contenidor">
       <div class="titol-seccio titol-fila">
-        <div><h2>Notícies</h2><p>El que passa dins i fora de l'aigua.</p></div>
-        <a class="enllac-mes" href="noticies.html">Totes les notícies</a>
+        <div>
+          <h2 lang="ca">Notícies</h2><h2 lang="es">Noticias</h2><h2 lang="en">News</h2>
+          <p lang="ca">El que passa dins i fora de l'aigua.</p>
+          <p lang="es">Lo que pasa dentro y fuera del agua.</p>
+          <p lang="en">What's happening in and out of the water.</p>
+        </div>
+        <a class="enllac-mes" href="noticies.html"><span lang="ca">Totes les notícies</span><span lang="es">Todas las noticias</span><span lang="en">All news</span></a>
       </div>
-      <div class="graella" id="ultimesNoticies"><p>Carregant notícies…</p></div>
+      <div class="graella" id="ultimesNoticies"></div>
     </div>
   </section>
 
@@ -64,33 +93,52 @@
   <section class="seccio seccio-alt">
     <div class="contenidor">
       <div class="titol-seccio titol-fila">
-        <div><h2>Properes competicions</h2><p>Les pròximes cites de la temporada.</p></div>
-        <a class="enllac-mes" href="calendari/index.html">Calendari complet</a>
+        <div>
+          <h2 lang="ca">Properes competicions</h2><h2 lang="es">Próximas competiciones</h2><h2 lang="en">Upcoming competitions</h2>
+          <p lang="ca">Les pròximes cites de la temporada.</p>
+          <p lang="es">Las próximas citas de la temporada.</p>
+          <p lang="en">The next events of the season.</p>
+        </div>
+        <a class="enllac-mes" href="calendari/index.html?futur=1&filtres=0"><span lang="ca">Calendari complet</span><span lang="es">Calendario completo</span><span lang="en">Full calendar</span></a>
       </div>
       <div class="properes" id="properes"></div>
     </div>
   </section>
 
+  <div class="senefa" aria-hidden="true"></div>
+
   <!-- ACCESSOS RÀPIDS -->
   <section class="seccio">
     <div class="contenidor">
-      <div class="titol-seccio"><h2>El club</h2></div>
+      <div class="titol-seccio"><h2 lang="ca">El club</h2><h2 lang="es">El club</h2><h2 lang="en">The club</h2></div>
       <div class="graella accessos">
         <a class="targeta acces" href="categories.html">
           <span class="acces-icona" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></span>
-          <h3>Categories</h3><p>Els nostres equips, de prebenjamí a màster.</p>
+          <h3 lang="ca">Categories</h3><h3 lang="es">Categorías</h3><h3 lang="en">Age groups</h3>
+          <p lang="ca">Els nostres equips, de prebenjamí a màster.</p>
+          <p lang="es">Nuestros equipos, de prebenjamín a máster.</p>
+          <p lang="en">Our teams, from the youngest swimmers to masters.</p>
         </a>
         <a class="targeta acces" href="botiga.html">
           <span class="acces-icona" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
-          <h3>Botiga</h3><p>Banyadors, casquets i roba oficial del club.</p>
+          <h3 lang="ca">Botiga</h3><h3 lang="es">Tienda</h3><h3 lang="en">Shop</h3>
+          <p lang="ca">Banyadors, casquets i roba oficial del club.</p>
+          <p lang="es">Bañadores, gorros y ropa oficial del club.</p>
+          <p lang="en">Swimsuits, caps and official club clothing.</p>
         </a>
         <a class="targeta acces" href="casal.html">
           <span class="acces-icona" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
-          <h3>Casal d'estiu</h3><p>Natació, jocs i activitats tot l'estiu.</p>
+          <h3 lang="ca">Casal d'estiu</h3><h3 lang="es">Casal de verano</h3><h3 lang="en">Summer camp</h3>
+          <p lang="ca">Natació, jocs i activitats tot l'estiu.</p>
+          <p lang="es">Natación, juegos y actividades todo el verano.</p>
+          <p lang="en">Swimming, games and activities all summer long.</p>
         </a>
         <a class="targeta acces" href="tarifes.html">
           <span class="acces-icona" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
-          <h3>Tarifes</h3><p>Matrícula i quotes de la temporada.</p>
+          <h3 lang="ca">Tarifes</h3><h3 lang="es">Tarifas</h3><h3 lang="en">Fees</h3>
+          <p lang="ca">Matrícula i quotes de la temporada.</p>
+          <p lang="es">Matrícula y cuotas de la temporada.</p>
+          <p lang="en">Registration and membership fees for the season.</p>
         </a>
       </div>
     </div>
@@ -100,8 +148,12 @@
   <section class="contenidor">
     <div class="segueix">
       <div>
-        <h2>Segueix-nos a les xarxes</h2>
-        <p>Fotos de les competicions, resultats i avisos del dia a dia.</p>
+        <h2 lang="ca">Segueix-nos a les xarxes</h2>
+        <h2 lang="es">Síguenos en las redes</h2>
+        <h2 lang="en">Follow us on social media</h2>
+        <p lang="ca">Fotos de les competicions, resultats i avisos del dia a dia.</p>
+        <p lang="es">Fotos de las competiciones, resultados y avisos del día a día.</p>
+        <p lang="en">Competition photos, results and day-to-day updates.</p>
       </div>
       <div class="botons" id="segueixBotons"></div>
     </div>
@@ -115,6 +167,7 @@
 <script>
 (function () {
   const C = window.CLUB || {};
+  const L = window.IDIOMA, tr = window.tr;
   const esc = s => (s || '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   /* Xarxes a la portada i a la franja final */
@@ -125,15 +178,16 @@
   /* Vídeo de YouTube: es mostra una miniatura i el reproductor només es carrega en fer clic */
   const idVideo = (/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(C.video || '') || [])[1];
   if (idVideo) {
+    const titol = tr(C.videoTitol) || 'Club Natació Prat';
     document.getElementById('seccioVideo').hidden = false;
-    document.getElementById('videoTitol').textContent = C.videoTitol || 'Coneix el club';
+    document.getElementById('videoTitol').textContent = titol;
     document.getElementById('videoEnllac').href = 'https://www.youtube.com/watch?v=' + idVideo;
     const v = document.getElementById('video');
-    v.innerHTML = `<button type="button" class="video-boto" aria-label="Reprodueix el vídeo: ${esc(C.videoTitol)}">
+    v.innerHTML = `<button type="button" class="video-boto" aria-label="${tr({ca: 'Reprodueix el vídeo', es: 'Reproducir el vídeo', en: 'Play video'})}: ${esc(titol)}">
       <img src="https://i.ytimg.com/vi/${idVideo}/hqdefault.jpg" alt="" loading="lazy">
       <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button>`;
     v.querySelector('button').onclick = () => {
-      v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${idVideo}?autoplay=1&rel=0" title="${esc(C.videoTitol)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${idVideo}?autoplay=1&rel=0&hl=${L}" title="${esc(titol)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     };
   }
 
@@ -143,7 +197,11 @@
   /* Properes competicions */
   const el = document.getElementById('properes');
   const cal = window.CALENDARI;
-  const MS = ['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'];
+  const MS = {
+    ca: ['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'],
+    es: ['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sep.','oct.','nov.','dic.'],
+    en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  }[L];
   const p = n => String(n).padStart(2, '0');
   const d = new Date(), avui = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
   const properes = cal ? cal.competicions.filter(c => c.data && (c.fins || c.data) >= avui)
@@ -151,11 +209,11 @@
   el.innerHTML = properes.length ? properes.map(c => {
     const casa = (c.piscina || '').toLowerCase() === 'prat';
     const dia = +c.data.slice(8) + (c.fins && c.fins !== c.data ? '–' + +c.fins.slice(8) : '');
-    return `<a class="propera" href="calendari/index.html?mes=${c.data.slice(0,7)}">
+    return `<a class="propera" href="calendari/index.html?mes=${c.data.slice(0,7)}&futur=1&filtres=0">
       <span class="propera-data"><b>${dia}</b>${MS[+c.data.slice(5,7)-1]}</span>
       <span class="propera-info"><strong>${esc(c.nom)}</strong>
-        <span>${esc(c.piscina || '')}${casa ? ' · <em>A casa</em>' : ''}</span></span></a>`;
-  }).join('') : '<p>No hi ha competicions properes al calendari.</p>';
+        <span>${esc(c.piscina || '')}${casa ? ` · <em>${tr({ca: 'A casa', es: 'En casa', en: 'Home'})}</em>` : ''}</span></span></a>`;
+  }).join('') : `<p>${tr({ca: 'No hi ha competicions properes al calendari.', es: 'No hay próximas competiciones en el calendario.', en: 'There are no upcoming competitions in the calendar.'})}</p>`;
 })();
 </script>
 </body>

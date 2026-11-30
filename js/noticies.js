@@ -3,11 +3,27 @@
    Mostra les notícies de noticies/noticies.js, que es genera a partir
    dels fitxers noticies/AAAAMMDD-titol.json. No cal tocar aquest fitxer per publicar:
    instruccions a noticies/COM-PUBLICAR.md.
+   Traduccions: camps opcionals titulo_es, contenido_es, titulo_en, contenido_en.
    ===================================================================== */
 (function () {
   const ARREL = window.ARREL_WEB || new URL('../', document.currentScript.src).href;
-  const CARPETA = ARREL + 'noticies/';
-  const MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+  const L = window.IDIOMA || 'ca';
+  const tr = window.tr || (o => typeof o === 'object' ? o.ca : o);
+  const camp = window.camp || ((o, k) => o[k]);
+  const MESOS = {
+    ca: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'],
+    es: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  }[L];
+  const T = {
+    club: { ca: 'Notícies del club', es: 'Noticias del club', en: 'Club news' },
+    totes: { ca: '← Totes les notícies', es: '← Todas las noticias', en: '← All news' },
+    veure: { ca: 'Veure totes les notícies', es: 'Ver todas las noticias', en: 'See all news' },
+    cap: { ca: 'Encara no hi ha notícies publicades.', es: 'Todavía no hay noticias publicadas.', en: 'No news published yet.' },
+    noTrobada: { ca: "No s'ha trobat aquesta notícia.", es: 'No se ha encontrado esta noticia.', en: 'This news item could not be found.' },
+    noticia: { ca: 'Notícia', es: 'Noticia', en: 'News' },
+    error: { ca: "No s'han pogut carregar les notícies.", es: 'No se han podido cargar las noticias.', en: 'News could not be loaded.' },
+  };
   const esc = s => (s || '').toString().replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // Les imatges poden ser un enllaç complet (https://...) o una ruta dins la web (imatges/noticies/foto.jpg)
@@ -20,7 +36,9 @@
     const f = /^(\d{4})(\d{2})(\d{2})/.exec(fitxer);
     return f ? new Date(+f[1], f[2] - 1, +f[3]) : null;
   }
-  const dataText = d => d ? `${d.getDate()} ${MESOS[d.getMonth()]} ${d.getFullYear()}` : '';
+  const dataText = d => !d ? '' : L === 'en'
+    ? `${MESOS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
+    : `${d.getDate()} ${MESOS[d.getMonth()]} ${d.getFullYear()}`;
 
   // Contingut: línia en blanc = paràgraf nou; els enllaços http(s) es tornen clicables
   function contingutHTML(text) {
@@ -35,7 +53,11 @@
     if (!Array.isArray(window.NOTICIES)) throw new Error('No es troba noticies/noticies.js');
     return window.NOTICIES
       .filter(x => x && x.dades && /^\d{8}-.+\.json$/i.test(x.fitxer))
-      .map(({ fitxer: f, dades: n }) => ({ id: f.replace(/\.json$/i, ''), fitxer: f, ...n, data: llegeixData(n.fecha || n.data, f) }))
+      .map(({ fitxer: f, dades: n }) => ({
+        id: f.replace(/\.json$/i, ''), fitxer: f, ...n,
+        titol: camp(n, 'titulo'), text: camp(n, 'contenido'),
+        data: llegeixData(n.fecha || n.data, f),
+      }))
       .sort((a, b) => a.fitxer < b.fitxer ? 1 : -1);
   }
 
@@ -43,13 +65,13 @@
     const img = rutaImatge(n.imagen_miniatura || n.imagen);
     const media = img
       ? `<img class="targeta-img" src="${esc(img)}" alt="" loading="lazy">`
-      : `<div class="sense-img" aria-hidden="true">Notícies del club</div>`;
+      : `<div class="sense-img" aria-hidden="true">${tr(T.club)}</div>`;
     return `<a class="targeta" href="${ARREL}noticies.html?n=${encodeURIComponent(n.id)}">
       ${media}
       <div class="targeta-cos">
         <span class="etiqueta">${dataText(n.data)}</span>
-        <h3>${esc(n.titulo)}</h3>
-        <p>${esc(resum(n.contenido))}</p>
+        <h3>${esc(n.titol)}</h3>
+        <p>${esc(resum(n.text))}</p>
       </div></a>`;
   }
 
@@ -57,15 +79,15 @@
     const img = rutaImatge(n.imagen);
     return `<article class="noticia">
       <p class="noticia-data">${dataText(n.data)}</p>
-      <h1>${esc(n.titulo)}</h1>
+      <h1>${esc(n.titol)}</h1>
       ${img ? `<img class="noticia-img" src="${esc(img)}" alt="">` : ''}
-      <div class="text">${contingutHTML(n.contenido)}</div>
-      <p><a class="boto boto-secundari" href="${ARREL}noticies.html">← Totes les notícies</a></p>
+      <div class="text">${contingutHTML(n.text)}</div>
+      <p><a class="boto boto-secundari" href="${ARREL}noticies.html">${tr(T.totes)}</a></p>
     </article>`;
   }
 
   function error(el, e) {
-    el.innerHTML = `<div class="avis-pendent"><div><strong>No s'han pogut carregar les notícies.</strong> Fes doble clic a <code>noticies/ACTUALITZAR-NOTICIES.bat</code> per generar <code>noticies/noticies.js</code>.</div></div>`;
+    el.innerHTML = `<div class="avis-pendent"><div><strong>${tr(T.error)}</strong> <code>noticies/ACTUALITZAR-NOTICIES.bat</code> → <code>noticies/noticies.js</code></div></div>`;
     console.error(e);
   }
 
@@ -74,7 +96,7 @@
     try {
       let llista = await carregaNoticies();
       if (limit) llista = llista.slice(0, limit);
-      el.innerHTML = llista.length ? llista.map(targeta).join('') : '<p>Encara no hi ha notícies publicades.</p>';
+      el.innerHTML = llista.length ? llista.map(targeta).join('') : `<p>${tr(T.cap)}</p>`;
     } catch (e) { error(el, e); }
   };
 
@@ -85,10 +107,10 @@
     elLlista.hidden = true;
     try {
       const n = (await carregaNoticies()).find(x => x.id === id);
-      if (!n) { elArticle.innerHTML = `<p>No s'ha trobat aquesta notícia.</p><p><a href="${ARREL}noticies.html">Veure totes les notícies</a></p>`; return; }
-      document.title = `${n.titulo} | Club Natació Prat`;
-      const h = document.querySelector('.cap-pagina h1');
-      if (h) h.textContent = 'Notícia';
+      if (!n) { elArticle.innerHTML = `<p>${tr(T.noTrobada)}</p><p><a href="${ARREL}noticies.html">${tr(T.veure)}</a></p>`; return; }
+      document.title = `${n.titol} | Club Natació Prat`;
+      const h = document.getElementById('titolPagina');
+      if (h) h.textContent = tr(T.noticia);
       elArticle.innerHTML = article(n);
     } catch (e) { error(elArticle, e); }
   };

@@ -21,8 +21,9 @@ calendari/            Calendari de competicions (instruccions a calendari/EDITAR
 noticies/             Una notícia = un fitxer JSON + noticies.js generat (instruccions a noticies/COM-PUBLICAR.md)
 dades/                Dades de categories i botiga
 css/estil.css         Colors, tipografies i estils de tota la web
+js/idioma.js          Idioma actiu (català, castellà, anglès)
 js/config.js          Xarxes socials, vídeo de YouTube i contacte
-js/comu.js            Menú i peu de pàgina (comuns a totes les pàgines)
+js/comu.js            Menú, selector d'idioma i peu de pàgina (comuns a totes les pàgines)
 js/noticies.js        Lectura de les notícies
 imatges/              logo/, noticies/, categories/, botiga/
 ```
@@ -38,9 +39,29 @@ imatges/              logo/, noticies/, categories/, botiga/
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |
 | Afegir una pàgina al menú | `js/comu.js` (llista `MENU`) |
 | Canviar colors o tipografies | `css/estil.css` (variables a l'inici) |
-| Textos de història, casal, tarifes, documentació i avís legal | directament a l'`.html` de cada pàgina |
+| Textos de història, casal, tarifes, documentació i avís legal | directament a l'`.html` de cada pàgina, en els tres idiomes (vegeu "Idiomes") |
 
 Els requadres taronges amb vora discontínua ("Contingut d'exemple") marquen el que encara s'ha d'omplir: esborra'ls quan hi posis el contingut real.
+
+## Idiomes
+
+La web és en **català** (per defecte), **castellà** i **anglès**. El selector CA | ES | EN de la capçalera canvia l'idioma, i el navegador el recorda per a les altres pàgines. Per compartir un enllaç en un idioma concret, afegeix `?lang=es` o `?lang=en` a l'adreça.
+
+| On és el text | Com es tradueix |
+|---|---|
+| Pàgines HTML | Cada text està escrit tres vegades, una per idioma, amb l'atribut `lang`: `<p lang="ca">…</p>` `<p lang="es">…</p>` `<p lang="en">…</p>`. Només es veu el de l'idioma triat. **Si canvies un text, canvia'l en els tres.** |
+| Títol de la pestanya | Atributs `data-titol-es` i `data-titol-en` de l'etiqueta `<html>` |
+| Menú i peu | `js/comu.js` (llista `MENU`) |
+| Notícies | Camps `titulo_es`, `contenido_es`, `titulo_en`, `contenido_en` (vegeu `noticies/COM-PUBLICAR.md`) |
+| Categories i botiga | Camps amb sufix `_es` / `_en` a `dades/categories.js` i `dades/botiga.js` (`nom_es`, `descripcio_en`…) |
+| Vídeo i adreça | `js/config.js`: `{ ca: '…', es: '…', en: '…' }` |
+| Calendari | La interfície (filtres, mesos, etiquetes) es tradueix sola. Els noms de les competicions, proves i notes de `dades.js` surten tal com s'escriuen. |
+
+Si falta una traducció en dades (notícies, categories, botiga), surt el text en català.
+
+Atenció: dins del `<body>`, qualsevol element amb atribut `lang` es tracta com una versió d'idioma i s'amaga si no és l'idioma actiu. No posis `lang` en elements que s'hagin de veure sempre.
+
+El codi de l'idioma és a `js/idioma.js`.
 
 ## Provar-ho a l'ordinador
 
@@ -51,3 +72,6 @@ Totes les pàgines funcionen obrint-les amb doble clic, sense servidor. Les not�
 - Colors del logo: blau marí `#003179`, blau `#0049AB`, blau cel `#01AFFC`, taronja `#FD6F02` → `#F94200`.
 - Tipografies (Google Fonts): **Fredoka** per als títols (arrodonida, com la del logo) i **Nunito** per al text.
 - Detalls de piscina: onades animades, corxeres (cordes de carril), rajoles i bombolles.
+- Senefa de potes de gall (gall de pota blava), la mateixa de les publicacions d'Instagram, en vectorial: `imatges/deco/senefa.svg`.
+  Per posar-la com a separador entre seccions: `<div class="senefa" aria-hidden="true"></div>` (o `class="senefa senefa-prima"` per a una franja més baixa).
+  Ara surt a la portada (abans d'"El club") i a dalt del peu de totes les pàgines.

@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="ca">
+<html lang="ca"
+  data-titol-es="Tarifas | Club Natació Prat" data-titol-en="Fees | Club Natació Prat"
+  data-desc-es="Matrícula y cuotas del Club Natació Prat." data-desc-en="Registration and membership fees at Club Natació Prat.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,17 +13,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
 </head>
 <body>
 <script src="js/config.js"></script>
 <script src="js/comu.js"></script>
 
+<!-- Cada text té tres versions: lang="ca", lang="es" i lang="en". Els imports només s'escriuen una vegada. -->
 <main id="contingut">
   <header class="cap-pagina">
     <div class="contenidor">
-      <p class="molla">Més · Tarifes</p>
-      <h1>Tarifes</h1>
-      <p>Matrícula i quotes de la temporada.</p>
+      <p class="molla"><span lang="ca">Més · Tarifes</span><span lang="es">Más · Tarifas</span><span lang="en">More · Fees</span></p>
+      <h1 lang="ca">Tarifes</h1><h1 lang="es">Tarifas</h1><h1 lang="en">Fees</h1>
+      <p lang="ca">Matrícula i quotes de la temporada.</p>
+      <p lang="es">Matrícula y cuotas de la temporada.</p>
+      <p lang="en">Registration and membership fees for the season.</p>
     </div>
     <div class="onada" aria-hidden="true"></div>
   </header>
@@ -30,25 +36,45 @@
     <div class="contenidor">
       <div class="avis-pendent"><div><strong>Contingut d'exemple.</strong> Posa els imports reals de la temporada i esborra aquest avís.</div></div>
 
-      <div class="titol-seccio"><h2>Temporada 2026-27</h2></div>
+      <div class="titol-seccio"><h2><span lang="ca">Temporada</span><span lang="es">Temporada</span><span lang="en">Season</span> 2026-27</h2></div>
       <div class="taula-wrap">
         <table class="taula">
-          <thead><tr><th scope="col">Categoria</th><th scope="col">Matrícula</th><th scope="col">Quota mensual</th><th scope="col">Llicència federativa</th></tr></thead>
+          <thead><tr>
+            <th scope="col"><span lang="ca">Categoria</span><span lang="es">Categoría</span><span lang="en">Age group</span></th>
+            <th scope="col"><span lang="ca">Matrícula</span><span lang="es">Matrícula</span><span lang="en">Registration</span></th>
+            <th scope="col"><span lang="ca">Quota mensual</span><span lang="es">Cuota mensual</span><span lang="en">Monthly fee</span></th>
+            <th scope="col"><span lang="ca">Llicència federativa</span><span lang="es">Licencia federativa</span><span lang="en">Federation licence</span></th>
+          </tr></thead>
           <tbody>
-            <tr><td>Prebenjamí</td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td>Benjamí</td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td>Aleví</td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
+            <tr><td><span lang="ca">Prebenjamí</span><span lang="es">Prebenjamín</span><span lang="en">Pre-benjamin</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
+            <tr><td><span lang="ca">Benjamí</span><span lang="es">Benjamín</span><span lang="en">Benjamin</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
+            <tr><td><span lang="ca">Aleví</span><span lang="es">Alevín</span><span lang="en">Alevin</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
             <tr><td>Infantil</td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td>Júnior i absolut</td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td>Màster</td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
+            <tr><td><span lang="ca">Júnior i absolut</span><span lang="es">Júnior y absoluto</span><span lang="en">Junior and senior</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
+            <tr><td><span lang="ca">Màster</span><span lang="es">Máster</span><span lang="en">Masters</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="graella" style="margin-top:36px">
-        <div class="targeta"><div class="targeta-cos"><h3>Descomptes</h3><p>[P. ex. germans, famílies nombroses o monoparentals.]</p></div></div>
-        <div class="targeta"><div class="targeta-cos"><h3>Forma de pagament</h3><p>[Domiciliació bancària, terminis…]</p></div></div>
-        <div class="targeta"><div class="targeta-cos"><h3>Baixes</h3><p>[Com i quan comunicar una baixa.]</p></div></div>
+        <div class="targeta"><div class="targeta-cos">
+          <h3 lang="ca">Descomptes</h3><h3 lang="es">Descuentos</h3><h3 lang="en">Discounts</h3>
+          <p lang="ca">[P. ex. germans, famílies nombroses o monoparentals.]</p>
+          <p lang="es">[P. ej. hermanos, familias numerosas o monoparentales.]</p>
+          <p lang="en">[E.g. siblings, large families or single-parent families.]</p>
+        </div></div>
+        <div class="targeta"><div class="targeta-cos">
+          <h3 lang="ca">Forma de pagament</h3><h3 lang="es">Forma de pago</h3><h3 lang="en">Payment</h3>
+          <p lang="ca">[Domiciliació bancària, terminis…]</p>
+          <p lang="es">[Domiciliación bancaria, plazos…]</p>
+          <p lang="en">[Direct debit, instalments…]</p>
+        </div></div>
+        <div class="targeta"><div class="targeta-cos">
+          <h3 lang="ca">Baixes</h3><h3 lang="es">Bajas</h3><h3 lang="en">Cancellations</h3>
+          <p lang="ca">[Com i quan comunicar una baixa.]</p>
+          <p lang="es">[Cómo y cuándo comunicar una baja.]</p>
+          <p lang="en">[How and when to cancel your membership.]</p>
+        </div></div>
       </div>
     </div>
   </section>

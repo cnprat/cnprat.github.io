@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="ca">
+<html lang="ca"
+  data-titol-es="Tienda | Club Natació Prat" data-titol-en="Shop | Club Natació Prat"
+  data-desc-es="Ropa y material oficial del Club Natació Prat." data-desc-en="Official clothing and gear from Club Natació Prat.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
 </head>
 <body>
 <script src="js/config.js"></script>
@@ -19,8 +22,10 @@
 <main id="contingut">
   <header class="cap-pagina">
     <div class="contenidor">
-      <h1>Botiga del club</h1>
-      <p>Banyadors, casquets i roba oficial per lluir els colors del Prat dins i fora de l'aigua.</p>
+      <h1 lang="ca">Botiga del club</h1><h1 lang="es">Tienda del club</h1><h1 lang="en">Club shop</h1>
+      <p lang="ca">Banyadors, casquets i roba oficial per lluir els colors del Prat dins i fora de l'aigua.</p>
+      <p lang="es">Bañadores, gorros y ropa oficial para lucir los colores del Prat dentro y fuera del agua.</p>
+      <p lang="en">Swimsuits, caps and official clothing to wear the Prat colours in and out of the water.</p>
     </div>
     <div class="onada" aria-hidden="true"></div>
   </header>
@@ -29,7 +34,7 @@
     <div class="contenidor">
       <div class="graella" id="articles"></div>
       <div class="caixa" style="margin-top:40px">
-        <h2>Com comprar</h2>
+        <h2 lang="ca">Com comprar</h2><h2 lang="es">Cómo comprar</h2><h2 lang="en">How to buy</h2>
         <p id="comComprar" style="margin:0"></p>
       </div>
     </div>
@@ -40,25 +45,29 @@
 <script src="dades/botiga.js"></script>
 <script>
 (function () {
+  const L = window.IDIOMA, tr = window.tr, camp = window.camp;
   const esc = s => (s || '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const B = window.BOTIGA || {articles: []};
-  const preu = p => typeof p === 'number' ? p.toLocaleString('ca-ES', {style: 'currency', currency: 'EUR'}) : 'Consulta el preu';
+  const locale = {ca: 'ca-ES', es: 'es-ES', en: 'en-GB'}[L];
+  const preu = p => typeof p === 'number' ? p.toLocaleString(locale, {style: 'currency', currency: 'EUR'})
+    : tr({ca: 'Consulta el preu', es: 'Consulta el precio', en: 'Ask for price'});
   document.getElementById('articles').innerHTML = B.articles.map(a => {
-    const reserva = `<div class="sense-img" aria-hidden="true">${esc(a.nom)}</div>`;
+    const nom = camp(a, 'nom');
+    const reserva = `<div class="sense-img" aria-hidden="true">${esc(nom)}</div>`;
     const img = a.imatge
-      ? `<img class="targeta-img" src="${esc(a.imatge)}" alt="${esc(a.nom)}" loading="lazy" onerror="this.outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">`
+      ? `<img class="targeta-img" src="${esc(a.imatge)}" alt="${esc(nom)}" loading="lazy" onerror="this.outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">`
       : reserva;
     return `<article class="targeta producte">
       ${img}
-      ${a.esgotat ? '<span class="etiqueta esgotat">Esgotat</span>' : ''}
+      ${a.esgotat ? `<span class="etiqueta esgotat">${tr({ca: 'Esgotat', es: 'Agotado', en: 'Sold out'})}</span>` : ''}
       <div class="targeta-cos">
-        <h3>${esc(a.nom)}</h3>
-        <p>${esc(a.descripcio)}</p>
-        ${(a.talles || []).length ? `<div class="talles" aria-label="Talles">${a.talles.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+        <h3>${esc(nom)}</h3>
+        <p>${esc(camp(a, 'descripcio'))}</p>
+        ${(a.talles || []).length ? `<div class="talles" aria-label="${tr({ca: 'Talles', es: 'Tallas', en: 'Sizes'})}">${a.talles.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
         <div class="preu">${preu(a.preu)}</div>
       </div></article>`;
   }).join('');
-  document.getElementById('comComprar').textContent = B.comComprar || '';
+  document.getElementById('comComprar').textContent = camp(B, 'comComprar');
 })();
 </script>
 </body>

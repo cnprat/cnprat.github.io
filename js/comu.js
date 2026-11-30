@@ -1,7 +1,9 @@
 /* =====================================================================
-   PARTS COMUNES: capçalera amb menú i peu de pàgina.
+   PARTS COMUNES: capçalera amb menú, selector d'idioma i peu de pàgina.
    S'insereixen a totes les pàgines; així el menú només s'edita aquí.
-   Per afegir una pàgina al menú, afegeix-la a MENU.
+   Per afegir una pàgina al menú, afegeix-la a MENU (amb el text en
+   català, castellà i anglès).
+   Cal carregar abans js/idioma.js i js/config.js.
    ===================================================================== */
 (function () {
   // Arrel de la web, calculada a partir d'on és aquest fitxer (js/comu.js).
@@ -9,21 +11,38 @@
   const ARREL = new URL('../', document.currentScript.src).href;
   window.ARREL_WEB = ARREL;
   const C = window.CLUB || {};
+  const L = window.IDIOMA || 'ca';
+  const tr = window.tr || (o => typeof o === 'object' ? o.ca : o);
 
   const MENU = [
-    ['Inici', 'index.html'],
-    ['Història', 'historia.html'],
-    ['Notícies', 'noticies.html'],
-    ['Calendari', 'calendari/index.html'],
-    ['Categories', 'categories.html'],
-    ['Botiga', 'botiga.html'],
-    ['Més', [
-      ["Casal d'estiu", 'casal.html'],
-      ['Tarifes', 'tarifes.html'],
-      ['Documentació', 'documentacio.html'],
-      ['Avís legal', 'avis-legal.html'],
+    [{ ca: 'Inici', es: 'Inicio', en: 'Home' }, 'index.html'],
+    [{ ca: 'Història', es: 'Historia', en: 'History' }, 'historia.html'],
+    [{ ca: 'Notícies', es: 'Noticias', en: 'News' }, 'noticies.html'],
+    // futur=1: amaga les competicions passades · filtres=0: sense panell de filtres
+    [{ ca: 'Calendari', es: 'Calendario', en: 'Calendar' }, 'calendari/index.html?futur=1&filtres=0'],
+    [{ ca: 'Categories', es: 'Categorías', en: 'Age groups' }, 'categories.html'],
+    [{ ca: 'Botiga', es: 'Tienda', en: 'Shop' }, 'botiga.html'],
+    [{ ca: 'Més', es: 'Más', en: 'More' }, [
+      [{ ca: "Casal d'estiu", es: 'Casal de verano', en: 'Summer camp' }, 'casal.html'],
+      [{ ca: 'Tarifes', es: 'Tarifas', en: 'Fees' }, 'tarifes.html'],
+      [{ ca: 'Documentació', es: 'Documentación', en: 'Documents' }, 'documentacio.html'],
+      [{ ca: 'Avís legal', es: 'Aviso legal', en: 'Legal notice' }, 'avis-legal.html'],
     ]],
   ];
+
+  const T = {
+    salta: { ca: 'Salta al contingut', es: 'Saltar al contenido', en: 'Skip to content' },
+    inici: { ca: 'Club Natació Prat, inici', es: 'Club Natació Prat, inicio', en: 'Club Natació Prat, home' },
+    obre: { ca: 'Obre el menú', es: 'Abrir el menú', en: 'Open menu' },
+    tanca: { ca: 'Tanca el menú', es: 'Cerrar el menú', en: 'Close menu' },
+    menu: { ca: 'Menú principal', es: 'Menú principal', en: 'Main menu' },
+    idioma: { ca: 'Idioma', es: 'Idioma', en: 'Language' },
+    delClub: { ca: 'del club', es: 'del club', en: 'of the club' },
+    seccions: { ca: 'Seccions', es: 'Secciones', en: 'Sections' },
+    mesInfo: { ca: 'Més informació', es: 'Más información', en: 'More information' },
+    legal: { ca: 'Avís legal i privacitat', es: 'Aviso legal y privacidad', en: 'Legal notice and privacy' },
+  };
+  const NOMS_IDIOMA = { ca: 'Català', es: 'Castellano', en: 'English' };
 
   const ICONES = {
     instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>',
@@ -37,23 +56,27 @@
 
   // Pàgina actual normalitzada (carpeta/ = carpeta/index.html)
   const actual = location.href.split(/[?#]/)[0].replace(/\/$/, '/index.html');
-  const esActual = p => url(p) === actual;
+  const esActual = p => url(p).split(/[?#]/)[0] === actual;
 
   function xarxes() {
     return ['instagram', 'facebook', 'youtube'].filter(k => C[k]).map(k =>
-      `<a class="xarxa" href="${esc(C[k])}" target="_blank" rel="noopener" aria-label="${k[0].toUpperCase() + k.slice(1)} del club">${ICONES[k]}</a>`).join('');
+      `<a class="xarxa" href="${esc(C[k])}" target="_blank" rel="noopener" aria-label="${k[0].toUpperCase() + k.slice(1)} ${tr(T.delClub)}">${ICONES[k]}</a>`).join('');
   }
   window.htmlXarxes = xarxes;
 
+  // Selector d'idioma (els enllaços no porten atribut lang perquè no s'amaguin)
+  const idiomes = `<div class="idiomes" role="group" aria-label="${tr(T.idioma)}">${(window.IDIOMES || ['ca', 'es', 'en']).map(k =>
+    `<a href="${esc(window.urlIdioma ? window.urlIdioma(k) : '?lang=' + k)}" hreflang="${k}" title="${NOMS_IDIOMA[k]}" aria-label="${NOMS_IDIOMA[k]}"${k === L ? ' aria-current="true"' : ''}>${k.toUpperCase()}</a>`).join('')}</div>`;
+
   function enllac([text, p]) {
-    return `<li><a href="${url(p)}"${esActual(p) ? ' aria-current="page"' : ''}>${esc(text)}</a></li>`;
+    return `<li><a href="${url(p)}"${esActual(p) ? ' aria-current="page"' : ''}>${esc(tr(text))}</a></li>`;
   }
 
   const items = MENU.map(item => {
     if (!Array.isArray(item[1])) return enllac(item);
     const actiu = item[1].some(([, p]) => esActual(p));
     return `<li class="mes">
-      <button type="button" class="mes-boto" aria-expanded="false" aria-controls="submenu"${actiu ? ' data-actiu' : ''}>${esc(item[0])}
+      <button type="button" class="mes-boto" aria-expanded="false" aria-controls="submenu"${actiu ? ' data-actiu' : ''}>${esc(tr(item[0]))}
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       </button>
       <ul class="submenu" id="submenu" hidden>${item[1].map(enllac).join('')}</ul>
@@ -61,15 +84,16 @@
   }).join('');
 
   const capcalera = `
-  <a class="salta" href="#contingut">Salta al contingut</a>
+  <a class="salta" href="#contingut">${tr(T.salta)}</a>
   <header class="cap">
     <div class="contenidor cap-in">
-      <a class="cap-logo" href="${url('index.html')}"><img src="${url('imatges/logo/logo-240.png')}" alt="Club Natació Prat, inici" width="240" height="180"></a>
-      <button type="button" class="hamburguesa" aria-expanded="false" aria-controls="menu-principal" aria-label="Obre el menú">
+      <a class="cap-logo" href="${url('index.html')}"><img src="${url('imatges/logo/logo-240.png')}" alt="${tr(T.inici)}" width="240" height="180"></a>
+      <nav class="menu" id="menu-principal" aria-label="${tr(T.menu)}"><ul>${items}</ul></nav>
+      <div class="cap-xarxes">${xarxes()}</div>
+      ${idiomes}
+      <button type="button" class="hamburguesa" aria-expanded="false" aria-controls="menu-principal" aria-label="${tr(T.obre)}">
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       </button>
-      <nav class="menu" id="menu-principal" aria-label="Menú principal"><ul>${items}</ul></nav>
-      <div class="cap-xarxes">${xarxes()}</div>
     </div>
   </header>`;
   document.body.insertAdjacentHTML('afterbegin', capcalera);
@@ -80,7 +104,7 @@
   ham.addEventListener('click', () => {
     const obert = ham.getAttribute('aria-expanded') !== 'true';
     ham.setAttribute('aria-expanded', obert);
-    ham.setAttribute('aria-label', obert ? 'Tanca el menú' : 'Obre el menú');
+    ham.setAttribute('aria-label', tr(obert ? T.tanca : T.obre));
     menu.classList.toggle('obert', obert);
     document.body.classList.toggle('menu-obert', obert);
   });
@@ -99,29 +123,31 @@
 
   // Peu de pàgina (quan el document ja s'ha carregat)
   function peu() {
+    const adreca = tr(C.adreca);
     const contacte = [
-      C.adreca && `<li>${esc(C.adreca)}</li>`,
+      adreca && `<li>${esc(adreca)}</li>`,
       C.email && `<li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></li>`,
       C.telefon && `<li><a href="tel:${esc(C.telefon.replace(/\s/g, ''))}">${esc(C.telefon)}</a></li>`,
     ].filter(Boolean).join('');
     const totes = MENU.flatMap(i => Array.isArray(i[1]) ? i[1] : [i]);
     const meitat = Math.ceil(totes.length / 2);
-    const llista = arr => arr.map(([t, p]) => `<li><a href="${url(p)}">${esc(t)}</a></li>`).join('');
+    const llista = arr => arr.map(([t, p]) => `<li><a href="${url(p)}">${esc(tr(t))}</a></li>`).join('');
     document.body.insertAdjacentHTML('beforeend', `
     <footer class="peu">
+      <div class="senefa" aria-hidden="true"></div>
       <div class="contenidor peu-in">
         <div>
           <img class="peu-logo" src="${url('imatges/logo/logo-240.png')}" alt="Club Natació Prat" width="240" height="180" loading="lazy">
           <ul>${contacte}</ul>
           <div class="cap-xarxes">${xarxes()}</div>
         </div>
-        <nav aria-label="Seccions"><h2>Seccions</h2><ul>${llista(totes.slice(0, meitat))}</ul></nav>
-        <nav aria-label="Més informació"><h2>Més informació</h2><ul>${llista(totes.slice(meitat))}</ul></nav>
+        <nav aria-label="${tr(T.seccions)}"><h2>${tr(T.seccions)}</h2><ul>${llista(totes.slice(0, meitat))}</ul></nav>
+        <nav aria-label="${tr(T.mesInfo)}"><h2>${tr(T.mesInfo)}</h2><ul>${llista(totes.slice(meitat))}</ul></nav>
       </div>
       <div class="contenidor"><div class="corxera" aria-hidden="true"></div></div>
       <div class="contenidor peu-final">
         <span>© ${new Date().getFullYear()} ${esc(C.nom || 'Club Natació Prat')}</span>
-        <a href="${url('avis-legal.html')}">Avís legal i privacitat</a>
+        <a href="${url('avis-legal.html')}">${tr(T.legal)}</a>
       </div>
     </footer>`);
   }

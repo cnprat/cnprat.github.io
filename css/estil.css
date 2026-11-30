@@ -225,14 +225,19 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
   .hero .botons,.hero-xarxes{justify-content:center}
 }
 /* Bombolles */
-.bombolles i{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(1,175,252,.45);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,255,255,.15) 60%);animation:bombolla 14s linear infinite}
-.bombolles i:nth-child(1){left:6%;width:18px;height:18px;animation-delay:0s}
-.bombolles i:nth-child(2){left:18%;width:10px;height:10px;animation-delay:4s;animation-duration:11s}
-.bombolles i:nth-child(3){left:47%;width:24px;height:24px;animation-delay:2s;animation-duration:17s}
-.bombolles i:nth-child(4){left:63%;width:12px;height:12px;animation-delay:7s}
-.bombolles i:nth-child(5){left:82%;width:20px;height:20px;animation-delay:1s;animation-duration:15s}
-.bombolles i:nth-child(6){left:93%;width:9px;height:9px;animation-delay:9s;animation-duration:10s}
-@keyframes bombolla{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}50%{transform:translateY(-45vh) translateX(14px)}100%{transform:translateY(-95vh) translateX(-8px);opacity:0}}
+/* Les bombolles les crea un petit script a index.html (quantitat a BOMBOLLES).
+   Cada una porta posició (--x), mida (--s), durada (--t), retard (--d) i balanceig (--w). */
+.bombolles{position:absolute;inset:0;pointer-events:none}
+.bombolles i{position:absolute;bottom:-40px;left:var(--x,50%);width:var(--s,14px);height:var(--s,14px);border-radius:50%;
+  border:2px solid rgba(1,175,252,.45);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,255,255,.15) 60%);
+  animation:bombolla var(--t,14s) linear var(--d,0s) infinite}
+@keyframes bombolla{
+  0%{transform:translate(0,0);opacity:0}
+  8%{opacity:1}
+  25%{transform:translate(var(--w,10px),-24vh)}
+  50%{transform:translate(0,-48vh)}
+  75%{transform:translate(calc(var(--w,10px) * -1),-72vh)}
+  100%{transform:translate(0,-96vh);opacity:0}}
 
 /* ---------- Inici: vídeo ---------- */
 .video-fila{align-items:center}
@@ -318,3 +323,32 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
 .doc-icona{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#FFEBDD;color:var(--taronja-text);font-family:var(--font-titol);font-weight:700;font-size:.8rem}
 .doc strong{display:block;font-family:var(--font-titol);font-weight:600;font-size:1.1rem;color:var(--blau-fosc)}
 .doc span{color:var(--gris);font-size:.95rem}
+
+/* ---------- Senefa de potes de gall (gall de pota blava, símbol del Prat) ----------
+   Separador horitzontal. Ús: <div class="senefa" aria-hidden="true"></div>
+   Variants: .senefa-prima (més baixa) */
+.senefa{position:relative;height:112px;margin-bottom:6px;
+  background:url("../imatges/deco/senefa.svg") repeat-x center/auto 94px,
+    radial-gradient(80% 160% at 20% 0%,rgba(21,114,211,.55),transparent 60%),
+    linear-gradient(135deg,var(--blau-nit),var(--blau-fosc) 50%,var(--blau))}
+.senefa::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:linear-gradient(90deg,var(--taronja-viu),var(--taronja) 50%,var(--taronja-viu))}
+.senefa-prima{height:72px;background-size:auto 58px,auto,auto}
+.peu .senefa{height:76px;margin:0;background:url("../imatges/deco/senefa.svg") repeat-x center/auto 62px;opacity:.95}
+.peu .senefa::after{display:none}
+
+/* ---------- Idiomes ----------
+   Dins de <body>, un element amb lang="ca|es|en" és una versió d'idioma:
+   només es veu la de l'idioma actiu (vegeu js/idioma.js). */
+html[lang="ca"] body [lang]:not([lang="ca"]),
+html[lang="es"] body [lang]:not([lang="es"]),
+html[lang="en"] body [lang]:not([lang="en"]){display:none!important}
+
+.idiomes{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--aigua);margin-left:8px;flex:none}
+.idiomes a{font-family:var(--font-titol);font-weight:600;font-size:.85rem;letter-spacing:.03em;text-decoration:none;color:var(--blau-fosc);padding:5px 9px;border-radius:999px;line-height:1}
+.idiomes a:hover{background:#fff;color:var(--blau-fosc)}
+.idiomes a[aria-current="true"]{background:var(--blau-fosc);color:#fff}
+@media (max-width:1180px){.cap-xarxes{display:none}}
+@media (max-width:900px){
+  .idiomes{margin-left:auto}
+  .hamburguesa{margin-left:8px}
+}

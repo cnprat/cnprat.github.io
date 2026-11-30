@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 142" width="300" height="142">
+  <!-- Senefa de potes de gall (gall de pota blava, símbol del Prat).
+       Tessel·la de 300 px que es repeteix en horitzontal. Fons transparent:
+       el color de fons el posa el CSS (.senefa). -->
+  <defs>
+    <g id="dit-lateral">
+      <path d="M-5.2 6 L5.2 6 L3.1 39 L-3.1 39 Z"/>
+      <path d="M-3.2 43 L3.2 43 L0 54 Z"/>
+    </g>
+    <g id="pota">
+      <use href="#dit-lateral" transform="rotate(52 0 6)"/>
+      <use href="#dit-lateral" transform="rotate(-52 0 6)"/>
+      <!-- dit central -->
+      <path d="M-5.8 6 L5.8 6 L3.5 50 L-3.5 50 Z"/>
+      <path d="M-3.5 54 L3.5 54 L0 66 Z"/>
+      <!-- taló -->
+      <circle cx="0" cy="6" r="8.6"/>
+    </g>
+  </defs>
+  <use href="#pota" x="50"  y="6"  fill="#FD6F02"/>
+  <use href="#pota" x="200" y="6"  fill="#FFFFFF"/>
+  <use href="#pota" x="125" y="70" fill="#FD6F02"/>
+  <use href="#pota" x="275" y="70" fill="#FFFFFF"/>
+  <!-- còpia de la pota que surt per la dreta, perquè la repetició no tingui talls -->
+  <use href="#pota" x="-25" y="70" fill="#FFFFFF"/>
+</svg>

@@ -9,7 +9,9 @@
 
    CAMPS
      id           identificador sense accents ni espais (per als enllaços)
-     nom          nom que es mostra
+     nom          nom que es mostra (català)
+     nom_es       nom en castellà (opcional; si falta surt el català)
+     nom_en       nom en anglès (opcional)
      anys         anys de naixement o edat (opcional)
      foto         ruta de la foto (opcional)
      entrenadors  llista de noms (opcional)
@@ -19,7 +21,7 @@
 window.CATEGORIES = [
   {
     id: 'prebenjami',
-    nom: 'Prebenjamí',
+    nom: 'Prebenjamí', nom_es: 'Prebenjamín', nom_en: 'Pre-benjamin',
     anys: '',
     foto: 'imatges/categories/prebenjami.jpg',
     entrenadors: ['Nom Entrenador/a'],
@@ -27,7 +29,7 @@ window.CATEGORIES = [
   },
   {
     id: 'benjami',
-    nom: 'Benjamí',
+    nom: 'Benjamí', nom_es: 'Benjamín', nom_en: 'Benjamin',
     anys: '',
     foto: 'imatges/categories/benjami.jpg',
     entrenadors: ['Nom Entrenador/a'],
@@ -35,7 +37,7 @@ window.CATEGORIES = [
   },
   {
     id: 'alevi',
-    nom: 'Aleví',
+    nom: 'Aleví', nom_es: 'Alevín', nom_en: 'Alevin',
     anys: '',
     foto: 'imatges/categories/alevi.jpg',
     entrenadors: ['Nom Entrenador/a'],
@@ -43,7 +45,7 @@ window.CATEGORIES = [
   },
   {
     id: 'infantil',
-    nom: 'Infantil',
+    nom: 'Infantil', nom_es: 'Infantil', nom_en: 'Infantil',
     anys: '',
     foto: 'imatges/categories/infantil.jpg',
     entrenadors: ['Nom Entrenador/a'],
@@ -51,7 +53,7 @@ window.CATEGORIES = [
   },
   {
     id: 'junior',
-    nom: 'Júnior',
+    nom: 'Júnior', nom_es: 'Júnior', nom_en: 'Junior',
     anys: '',
     foto: 'imatges/categories/junior.jpg',
     entrenadors: ['Nom Entrenador/a'],
@@ -59,7 +61,7 @@ window.CATEGORIES = [
   },
   {
     id: 'absolut',
-    nom: 'Absolut',
+    nom: 'Absolut', nom_es: 'Absoluto', nom_en: 'Senior',
     anys: '',
     foto: 'imatges/categories/absolut.jpg',
     entrenadors: ['Nom Entrenador/a'],
@@ -67,7 +69,7 @@ window.CATEGORIES = [
   },
   {
     id: 'master',
-    nom: 'Màster',
+    nom: 'Màster', nom_es: 'Máster', nom_en: 'Masters',
     anys: '',
     foto: 'imatges/categories/master.jpg',
     entrenadors: ['Nom Entrenador/a'],

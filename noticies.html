@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="ca">
+<html lang="ca"
+  data-titol-es="Noticias | Club Natació Prat" data-titol-en="News | Club Natació Prat"
+  data-desc-es="Noticias y actualidad del Club Natació Prat." data-desc-en="News from Club Natació Prat.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
 </head>
 <body>
 <script src="js/config.js"></script>
@@ -19,15 +22,17 @@
 <main id="contingut">
   <header class="cap-pagina">
     <div class="contenidor">
-      <h1>Notícies</h1>
-      <p>Resultats, avisos i tot el que passa al club.</p>
+      <h1 id="titolPagina"><span lang="ca">Notícies</span><span lang="es">Noticias</span><span lang="en">News</span></h1>
+      <p lang="ca">Resultats, avisos i tot el que passa al club.</p>
+      <p lang="es">Resultados, avisos y todo lo que pasa en el club.</p>
+      <p lang="en">Results, announcements and everything happening at the club.</p>
     </div>
     <div class="onada" aria-hidden="true"></div>
   </header>
 
   <section class="seccio">
     <div class="contenidor">
-      <div class="graella" id="llista"><p>Carregant notícies…</p></div>
+      <div class="graella" id="llista"></div>
       <div id="article"></div>
     </div>
   </section>

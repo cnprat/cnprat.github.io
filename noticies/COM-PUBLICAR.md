@@ -34,6 +34,27 @@ Cada notícia és un fitxer `.json` dins d'aquesta carpeta (`noticies/`).
 | `imagen_miniatura` | No | Foto petita de la llista. Si falta, es fa servir `imagen`. |
 | `imagen` | No | Foto gran de la notícia. Pot ser una ruta (`imatges/noticies/...`) o un enllaç `https://...`. |
 | `contenido` | Sí | `\n\n` = paràgraf nou. `\n` = salt de línia. Els enllaços `https://...` es tornen clicables sols. |
+| `titulo_es`, `contenido_es` | No | Traducció al castellà. |
+| `titulo_en`, `contenido_en` | No | Traducció a l'anglès. |
+
+## Traduccions
+
+`titulo` i `contenido` són el text en català. Per traduir una notícia, afegeix-hi els camps amb sufix `_es` (castellà) i `_en` (anglès):
+
+```json
+{
+  "titulo": "Trofeu Ciutat del Prat",
+  "fecha": "15/01/27",
+  "imagen": "imatges/noticies/trofeu.jpg",
+  "contenido": "Text en català.",
+  "titulo_es": "Trofeo Ciudad del Prat",
+  "contenido_es": "Texto en castellano.",
+  "titulo_en": "Ciutat del Prat Trophy",
+  "contenido_en": "Text in English."
+}
+```
+
+Si una traducció falta, en aquell idioma la notícia surt en català.
 
 ## Errors típics en JSON
 
