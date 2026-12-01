@@ -43,17 +43,6 @@
 
 <!-- Les dades són a dades/botiga.js -->
 <script src="dades/botiga.js"></script>
-<!-- Visor de la foto ampliada -->
-<dialog class="visor" id="visor">
-  <div class="visor-cos">
-    <img id="visor-img" alt="">
-    <button class="fletxa ant" type="button" data-pas="-1"></button>
-    <button class="fletxa seg" type="button" data-pas="1"></button>
-    <button class="visor-tanca" type="button" id="visor-tanca">&times;</button>
-    <div class="visor-peu" id="visor-peu"></div>
-  </div>
-</dialog>
-
 <script>
 (function () {
   const L = window.IDIOMA, tr = window.tr, camp = window.camp;
@@ -66,7 +55,6 @@
     ant:   {ca: 'Foto anterior', es: 'Foto anterior', en: 'Previous photo'},
     seg:   {ca: 'Foto següent', es: 'Foto siguiente', en: 'Next photo'},
     amplia:{ca: 'Amplia la foto', es: 'Amplía la foto', en: 'Enlarge photo'},
-    tanca: {ca: 'Tanca', es: 'Cerrar', en: 'Close'},
   };
   const FL = {
     '-1': '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -81,9 +69,9 @@
     const nom = camp(a, 'nom'), fotos = fotosDe(a);
     const reserva = `<div class="sense-img" aria-hidden="true">${esc(nom)}</div>`;
     const img = fotos.length
-      ? `<div class="fotos" data-idx="${idx}" data-foto="0">
+      ? `<div class="producte-fotos" data-idx="${idx}" data-foto="0">
           <button class="fotos-obre" type="button" aria-label="${tr(T.amplia)}: ${esc(nom)}">
-            <img src="${esc(fotos[0])}" alt="${esc(altFoto(nom, 0, fotos.length))}" loading="lazy" onerror="this.closest('.fotos').outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">
+            <img src="${esc(fotos[0])}" alt="${esc(altFoto(nom, 0, fotos.length))}" loading="lazy" onerror="this.closest('.producte-fotos').outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">
           </button>
           ${fotos.length > 1 ? fletxa(-1) + fletxa(1) + `<div class="punts" aria-hidden="true">${fotos.map((_, i) => `<span${i ? '' : ' class="actiu"'}></span>`).join('')}</div>` : ''}
         </div>`
@@ -117,45 +105,24 @@
     fotosDe(B.articles[e.target.dataset.idx]).slice(1).forEach(src => { new Image().src = src; });
     precarrega.unobserve(e.target);
   }), {rootMargin: '200px'});
-  llista.querySelectorAll('.fotos').forEach(c => { if (c.querySelector('.fletxa')) precarrega.observe(c); });
+  llista.querySelectorAll('.producte-fotos').forEach(c => { if (c.querySelector('.fletxa')) precarrega.observe(c); });
 
   llista.addEventListener('click', e => {
-    const caixa = e.target.closest('.fotos');
+    const caixa = e.target.closest('.producte-fotos');
     if (!caixa) return;
     const f = e.target.closest('.fletxa');
     if (f) mostra(caixa, +caixa.dataset.foto + +f.dataset.pas);
     else if (e.target.closest('.fotos-obre')) obre(caixa);
   });
 
-  // Visor
-  const visor = document.getElementById('visor'), vImg = document.getElementById('visor-img'), vPeu = document.getElementById('visor-peu');
-  const vFletxes = visor.querySelectorAll('.fletxa');
-  vFletxes.forEach(b => { b.innerHTML = FL[b.dataset.pas]; b.setAttribute('aria-label', tr(+b.dataset.pas < 0 ? T.ant : T.seg)); });
-  const tanca = document.getElementById('visor-tanca');
-  tanca.setAttribute('aria-label', tr(T.tanca));
-  let actual = null;
-  const pinta = () => {
-    const a = B.articles[actual.dataset.idx], fotos = fotosDe(a), i = +actual.dataset.foto, nom = camp(a, 'nom');
-    vImg.src = fotos[i];
-    vImg.alt = altFoto(nom, i, fotos.length);
-    vPeu.textContent = fotos.length > 1 ? `${nom} · ${i + 1}/${fotos.length}` : nom;
-    vFletxes.forEach(b => { b.hidden = fotos.length < 2; });
-  };
+  // Foto ampliada amb el visor comú (js/visor.js); en passar-les allà, la targeta les segueix
   function obre(caixa) {
-    actual = caixa;
-    pinta();
-    if (typeof visor.showModal === 'function') visor.showModal(); else window.open(vImg.src, '_blank');
+    const a = B.articles[caixa.dataset.idx], fotos = fotosDe(a), nom = camp(a, 'nom');
+    window.obreVisor(fotos.map(src => ({ src, text: nom })), +caixa.dataset.foto, {
+      clar: true, retorn: caixa.querySelector('.fotos-obre'), onCanvi: i => mostra(caixa, i),
+    });
   }
-  const passa = pas => { if (actual) { mostra(actual, +actual.dataset.foto + pas); pinta(); } };
-  vFletxes.forEach(b => b.addEventListener('click', () => passa(+b.dataset.pas)));
-  tanca.addEventListener('click', () => visor.close());
-  // Clicar fora de la foto tanca el visor
-  visor.addEventListener('click', e => { if (e.target === visor || e.target.classList.contains('visor-cos')) visor.close(); });
-  visor.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') passa(-1);
-    if (e.key === 'ArrowRight') passa(1);
-  });
-  visor.addEventListener('close', () => { const b = actual && actual.querySelector('.fotos-obre'); if (b) b.focus(); });
+
 })();
 </script>
 </body>

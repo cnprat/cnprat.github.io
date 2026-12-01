@@ -167,4 +167,9 @@
     </footer>`);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', peu); else peu();
+
+  // Visor de fotos ampliades (fletxes per passar-les, es tanca clicant): js/visor.js
+  const visor = document.createElement('script');
+  visor.src = ARREL + 'js/visor.js';
+  document.head.appendChild(visor);
 })();

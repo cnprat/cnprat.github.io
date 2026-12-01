@@ -29,7 +29,15 @@
     noTrobada: { ca: "No s'ha trobat aquesta notícia.", es: 'No se ha encontrado esta noticia.', en: 'This news item could not be found.' },
     noticia: { ca: 'Notícia', es: 'Noticia', en: 'News' },
     error: { ca: "No s'han pogut carregar les notícies.", es: 'No se han podido cargar las noticias.', en: 'News could not be loaded.' },
+    anys: { ca: 'Filtra per any', es: 'Filtrar por año', en: 'Filter by year' },
+    totesAnys: { ca: 'Totes', es: 'Todas', en: 'All' },
+    pagines: { ca: 'Pàgines de notícies', es: 'Páginas de noticias', en: 'News pages' },
+    anterior: { ca: 'Anterior', es: 'Anterior', en: 'Previous' },
+    seguent: { ca: 'Següent', es: 'Siguiente', en: 'Next' },
+    pagina: { ca: 'Pàgina', es: 'Página', en: 'Page' },
+    capAny: { ca: "No hi ha notícies d'aquest any.", es: 'No hay noticias de este año.', en: 'No news from this year.' },
   };
+  const PER_PAGINA = 9;
   const esc = s => (s || '').toString().replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // Les imatges poden ser un enllaç complet (https://...) o una ruta dins la web (imatges/noticies/foto.jpg)
@@ -105,19 +113,20 @@
       </div></a>`;
   }
 
-  // Galeria: la resta de fotos de la notícia (camp galeria); cada foto s'obre en gran
+  // Galeria: la resta de fotos de la notícia (camp galeria). Les fotos s'obren al visor (js/visor.js)
+  // i es passen amb fletxes, començant per la foto principal.
   function galeria(fotos) {
     const llista = (Array.isArray(fotos) ? fotos : []).map(rutaImatge).filter(Boolean);
     return llista.length ? `<div class="noticia-galeria">${llista.map(f =>
-      `<a href="${esc(f)}" target="_blank" rel="noopener"><img src="${esc(f)}" alt="" loading="lazy"></a>`).join('')}</div>` : '';
+      `<a href="${esc(f)}"><img src="${esc(f)}" alt="" loading="lazy"></a>`).join('')}</div>` : '';
   }
 
   function article(n) {
     const img = rutaImatge(n.imagen);
-    return `<article class="noticia">
+    return `<article class="noticia" data-visor-grup>
       <p class="noticia-data">${dataNoticia(n)}</p>
       <h1>${esc(n.titol)}</h1>
-      ${img ? `<img class="noticia-img" src="${esc(img)}" alt="">` : ''}
+      ${img ? `<a class="noticia-img-enllac" href="${esc(img)}"><img class="noticia-img" src="${esc(img)}" alt="${esc(n.titol)}"></a>` : ''}
       <div class="text">${contingutHTML(n.text)}</div>
       ${galeria(n.galeria)}
       <p><a class="boto boto-secundari" href="${ARREL}noticies.html">${tr(T.totes)}</a></p>
@@ -138,10 +147,102 @@
     } catch (e) { error(el, e); }
   };
 
+  /* Números del paginador: 1 … 4 5 [6] 7 8 … 33 (null = punts suspensius) */
+  function numerosPagina(actual, total) {
+    const v = new Set([1, total]);
+    const marge = matchMedia('(max-width:600px)').matches ? 1 : 2;   // al mòbil, menys números perquè hi càpiguen
+    for (let i = actual - marge; i <= actual + marge; i++) if (i > 1 && i < total) v.add(i);
+    const ordenats = [...v].sort((a, b) => a - b), res = [];
+    ordenats.forEach((n, i) => {
+      if (i && n - ordenats[i - 1] === 2) res.push(n - 1);       // un sol forat: millor el número que "…"
+      else if (i && n - ordenats[i - 1] > 2) res.push(null);
+      res.push(n);
+    });
+    return res;
+  }
+
+  /* Llista paginada amb filtre per any. L'estat va a l'adreça (?any=2024&p=2):
+     el botó enrere del navegador funciona i es pot compartir l'enllaç. */
+  function llistaPaginada(elLlista, totes) {
+    const anys = [...new Set(totes.filter(n => n.data).map(n => n.data.getFullYear()))].sort((a, b) => b - a);
+    const filtre = document.createElement('div');
+    filtre.className = 'filtre-anys';
+    filtre.setAttribute('role', 'group');
+    filtre.setAttribute('aria-label', tr(T.anys));
+    const nav = document.createElement('nav');
+    nav.className = 'paginador';
+    nav.setAttribute('aria-label', tr(T.pagines));
+    elLlista.before(filtre);
+    elLlista.after(nav);
+
+    const llegeixEstat = () => {
+      const P = new URLSearchParams(location.search);
+      const any = anys.includes(+P.get('any')) ? +P.get('any') : null;
+      return { any, p: Math.max(1, parseInt(P.get('p'), 10) || 1) };
+    };
+    const url = ({ any, p }) => {
+      const P = new URLSearchParams();
+      if (any) P.set('any', any);
+      if (p > 1) P.set('p', p);
+      const lang = new URLSearchParams(location.search).get('lang');
+      if (lang) P.set('lang', lang);
+      const q = P.toString();
+      return location.pathname + (q ? '?' + q : '');
+    };
+
+    function pinta({ any, p }) {
+      const llista = any ? totes.filter(n => n.data && n.data.getFullYear() === any) : totes;
+      const total = Math.max(1, Math.ceil(llista.length / PER_PAGINA));
+      p = Math.min(p, total);
+      filtre.innerHTML = [null, ...anys].map(a =>
+        `<button type="button" class="xip" data-any="${a || ''}" aria-pressed="${a === any}">${a || tr(T.totesAnys)}</button>`).join('');
+      const pagina = llista.slice((p - 1) * PER_PAGINA, p * PER_PAGINA);
+      elLlista.innerHTML = pagina.length ? pagina.map(targeta).join('') : `<p>${tr(any ? T.capAny : T.cap)}</p>`;
+      const enllac = (n, text, cls, etiq) => `<a class="${cls}" href="${esc(url({ any, p: n }))}" data-p="${n}"${etiq ? ` aria-label="${etiq}"` : ''}>${text}</a>`;
+      nav.hidden = total < 2;
+      nav.innerHTML = total < 2 ? '' : [
+        p > 1 ? enllac(p - 1, '‹ ' + tr(T.anterior), 'pag-fletxa') : `<span class="pag-fletxa" aria-disabled="true">‹ ${tr(T.anterior)}</span>`,
+        '<span class="pag-numeros">' + numerosPagina(p, total).map(n => n === null ? '<span class="pag-punts" aria-hidden="true">…</span>'
+          : n === p ? `<span class="pag-num" aria-current="page">${n}</span>`
+          : enllac(n, n, 'pag-num', `${tr(T.pagina)} ${n}`)).join('') + '</span>',
+        p < total ? enllac(p + 1, tr(T.seguent) + ' ›', 'pag-fletxa') : `<span class="pag-fletxa" aria-disabled="true">${tr(T.seguent)} ›</span>`,
+      ].join('');
+      return { any, p };
+    }
+
+    let estat = pinta(llegeixEstat());
+    const canvia = nou => {
+      estat = pinta(nou);
+      history.pushState(null, '', url(estat));
+      // Torna a dalt de la llista (sota la capçalera fixa)
+      const dalt = filtre.getBoundingClientRect().top + scrollY - 100;
+      if (scrollY > dalt) scrollTo({ top: dalt, behavior: 'smooth' });
+    };
+    filtre.addEventListener('click', e => {
+      const b = e.target.closest('.xip');
+      if (!b) return;
+      canvia({ any: +b.dataset.any || null, p: 1 });
+      const actiu = filtre.querySelector('[aria-pressed="true"]');
+      if (actiu) actiu.focus({ preventScroll: true });
+    });
+    nav.addEventListener('click', e => {
+      const a = e.target.closest('a[data-p]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // obrir en pestanya nova: normal
+      e.preventDefault();
+      canvia({ any: estat.any, p: +a.dataset.p });
+      const primera = elLlista.querySelector('a');
+      if (primera) primera.focus({ preventScroll: true });
+    });
+    addEventListener('popstate', () => { estat = pinta(llegeixEstat()); });
+  }
+
   /* Pàgina noticies.html: llista o, amb ?n=AAAAMMDD-titol, la notícia sencera */
   window.paginaNoticies = async function (elLlista, elArticle) {
     const id = new URLSearchParams(location.search).get('n');
-    if (!id) return window.mostraNoticies(elLlista);
+    if (!id) {
+      try { llistaPaginada(elLlista, await carregaNoticies()); } catch (e) { error(elLlista, e); }
+      return;
+    }
     elLlista.hidden = true;
     try {
       const n = (await carregaNoticies()).find(x => x.id === id);
