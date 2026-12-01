@@ -97,10 +97,15 @@ p{margin:0 0 1em}
   .menu.obert{display:block}
   .menu>ul{flex-direction:column;align-items:stretch;gap:4px}
   .menu a,.menu .mes-boto{font-size:1.25rem;padding:12px 16px;width:100%}
-  .submenu{position:static;box-shadow:none;border:0;padding:0 0 0 16px;min-width:0;display:block!important}
+  /* .menu .submenu (i no només .submenu) perquè guanyi a [hidden]{display:none!important} de pàgines com la de marques */
+  .menu .submenu{position:static;box-shadow:none;border:0;padding:0 0 0 16px;min-width:0;display:block!important}
+  .menu{line-height:1.6}
   .menu .mes-boto svg{display:none}
   .menu .mes-boto{pointer-events:none;color:var(--gris);font-size:1rem;text-transform:uppercase;letter-spacing:.06em;padding-top:18px}
   body.menu-obert{overflow:hidden}
+  /* El backdrop-filter de la capçalera fa que el menú (position:fixed) es posicioni dins la capçalera
+     en lloc de la pantalla i quedi tallat: amb el menú obert es treu */
+  body.menu-obert .cap{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
 }
 
 /* ---------- Botons ---------- */
@@ -195,6 +200,15 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
 .peu-final{border-top:1px solid rgba(255,255,255,.12);padding:16px 20px 24px;font-size:.9rem;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 .peu .corxera{opacity:.9}
 @media (max-width:760px){.peu-in{grid-template-columns:1fr}}
+
+/* ---------- Patrocinadors (a sobre del peu, a totes les pàgines) ---------- */
+.patrocinadors{padding:56px 0 8px;text-align:center}
+.patrocinadors h2{font-size:1rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);margin:0 0 20px}
+.patrocinadors ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.patrocinadors li>*{display:flex;align-items:center;justify-content:center;width:240px;height:120px;padding:14px;background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);transition:transform .2s}
+.patrocinadors a:hover{transform:translateY(-3px)}
+.patrocinadors img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:8px}
+@media (max-width:560px){.patrocinadors li>*{width:150px;height:84px;padding:10px}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

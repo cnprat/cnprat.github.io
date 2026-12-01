@@ -8,8 +8,8 @@ window.CLUB = {
   nom: 'Club Natació Prat',
 
   // Xarxes socials (deixa '' per amagar-ne una)
-  instagram: 'https://www.instagram.com/',   // PENDENT: posa el perfil del club
-  facebook:  'https://www.facebook.com/',    // PENDENT
+  instagram: 'https://www.instagram.com/c.n.prat/',
+  facebook:  'https://www.facebook.com/club.natacio.prat',
   youtube:   '',                             // canal (opcional)
 
   // Vídeo de presentació de la pàgina d'inici.
@@ -23,11 +23,19 @@ window.CLUB = {
   },
 
   // Contacte (surt al peu de pàgina). Deixa '' per amagar una línia.
-  adreca: {                                           // PENDENT: adreça completa
-    ca: 'Piscina municipal, El Prat de Llobregat',
-    es: 'Piscina municipal, El Prat de Llobregat',
-    en: 'Municipal swimming pool, El Prat de Llobregat',
+  adreca: {
+    ca: "CEM Fondo d'en Peixo, Plaça Mestre Ventura i Tort s/n, 08820 El Prat de Llobregat",
+    es: "CEM Fondo d'en Peixo, Plaça Mestre Ventura i Tort s/n, 08820 El Prat de Llobregat",
+    en: "CEM Fondo d'en Peixo, Plaça Mestre Ventura i Tort s/n, 08820 El Prat de Llobregat, Spain",
   },
-  email:   '',                                        // PENDENT: p. ex. info@cnprat.cat
-  telefon: '',                                        // PENDENT
+  // Patrocinadors principals: surten a sobre del peu de totes les pàgines, en aquest ordre.
+  // logo: fitxer a imatges/patrocinadors/ · web: enllaç (deixa '' si no en té)
+  patrocinadors: [
+    { nom: 'Arias Clínica Dental', logo: 'imatges/patrocinadors/arias.png', web: 'https://www.ariasclinicadental.com/' },
+    { nom: 'Cooperativa Agrícola del Prat', logo: 'imatges/patrocinadors/cooperativa-agricola-del-prat.png', web: 'https://cooperativaagricoladelprat.cat/' },
+    { nom: 'Llamarada', logo: 'imatges/patrocinadors/llamarada.jpg', web: 'https://restaurantellamarada.com/' },
+  ],
+
+  email:   'info@cnprat.cat',
+  telefon: '93 478 31 76',
 };

@@ -15,9 +15,9 @@
 
 window.BOTIGA = {
   // Com es compra (surt a sota dels articles)
-  comComprar:    "Pots comprar els articles a l'oficina del club en horari d'atenció o demanar-los per correu electrònic. [PENDENT: concreta horaris i forma de pagament]",
-  comComprar_es: 'Puedes comprar los artículos en la oficina del club en horario de atención o pedirlos por correo electrónico. [PENDIENTE: concretar horarios y forma de pago]',
-  comComprar_en: "You can buy items at the club office during opening hours or order them by email. [PENDING: opening hours and payment method]",
+  comComprar:    "Pots comprar els articles a l'oficina del club en horari d'atenció o demanar-los per correu electrònic a info@cnprat.cat. [PENDENT: concreta horaris i forma de pagament]",
+  comComprar_es: 'Puedes comprar los artículos en la oficina del club en horario de atención o pedirlos por correo electrónico a info@cnprat.cat. [PENDIENTE: concretar horarios y forma de pago]',
+  comComprar_en: "You can buy items at the club office during opening hours or order them by email at info@cnprat.cat. [PENDING: opening hours and payment method]",
 
   articles: [
     { nom: 'Banyador oficial', nom_es: 'Bañador oficial', nom_en: 'Official swimsuit',

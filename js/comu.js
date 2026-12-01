@@ -42,6 +42,7 @@
     seccions: { ca: 'Seccions', es: 'Secciones', en: 'Sections' },
     mesInfo: { ca: 'Més informació', es: 'Más información', en: 'More information' },
     legal: { ca: 'Avís legal i privacitat', es: 'Aviso legal y privacidad', en: 'Legal notice and privacy' },
+    patrocinadors: { ca: 'Patrocinadors', es: 'Patrocinadores', en: 'Sponsors' },
   };
   const NOMS_IDIOMA = { ca: 'Català', es: 'Castellano', en: 'English' };
 
@@ -133,7 +134,20 @@
     const totes = MENU.flatMap(i => Array.isArray(i[1]) ? i[1] : [i]);
     const meitat = Math.ceil(totes.length / 2);
     const llista = arr => arr.map(([t, p]) => `<li><a href="${url(p)}">${esc(tr(t))}</a></li>`).join('');
-    document.body.insertAdjacentHTML('beforeend', `
+    // Patrocinadors (js/config.js): franja de logos a sobre del peu
+    const patro = (C.patrocinadors || []).filter(p => p && p.logo).map(p => {
+      const img = `<img src="${url(p.logo)}" alt="${esc(p.nom)}" loading="lazy">`;
+      return p.web
+        ? `<li><a href="${esc(p.web)}" target="_blank" rel="noopener" title="${esc(p.nom)}">${img}</a></li>`
+        : `<li><span title="${esc(p.nom)}">${img}</span></li>`;
+    }).join('');
+    document.body.insertAdjacentHTML('beforeend', `${patro ? `
+    <section class="patrocinadors" aria-labelledby="titolPatrocinadors">
+      <div class="contenidor">
+        <h2 id="titolPatrocinadors">${tr(T.patrocinadors)}</h2>
+        <ul>${patro}</ul>
+      </div>
+    </section>` : ''}
     <footer class="peu">
       <div class="senefa" aria-hidden="true"></div>
       <div class="contenidor peu-in">
