@@ -23,8 +23,8 @@
     [{ ca: 'Notícies', es: 'Noticias', en: 'News' }, 'noticies.html'],
     // futur=1: amaga les competicions passades · filtres=0: sense panell de filtres
     [{ ca: 'Calendari', es: 'Calendario', en: 'Calendar' }, 'calendari/index.html?futur=1&filtres=0'],
-    [{ ca: 'Marques', es: 'Marcas', en: 'Times' }, 'marques/web_publicar/index.html'],
-    [{ ca: 'Categories', es: 'Categorías', en: 'Age groups' }, 'categories.html'],
+    // Marques no surt al menú: s'hi entra des de la pàgina de Categories (i llavors Categories surt marcat)
+    [{ ca: 'Categories', es: 'Categorías', en: 'Age groups' }, 'categories.html', ['marques/web_publicar/index.html']],
     [{ ca: 'Botiga', es: 'Tienda', en: 'Shop' }, 'botiga.html'],
     [{ ca: 'Més', es: 'Más', en: 'More' }, [
       [{ ca: "Casal d'estiu", es: 'Casal de verano', en: 'Summer camp' }, 'casal.html'],
@@ -73,8 +73,10 @@
   const idiomes = `<div class="idiomes" role="group" aria-label="${tr(T.idioma)}">${(window.IDIOMES || ['ca', 'es', 'en']).map(k =>
     `<a href="${esc(window.urlIdioma ? window.urlIdioma(k) : '?lang=' + k)}" hreflang="${k}" title="${NOMS_IDIOMA[k]}" aria-label="${NOMS_IDIOMA[k]}"${k === L ? ' aria-current="true"' : ''}>${k.toUpperCase()}</a>`).join('')}</div>`;
 
-  function enllac([text, p]) {
-    return `<li><a href="${url(p)}"${esActual(p) ? ' aria-current="page"' : ''}>${esc(tr(text))}</a></li>`;
+  // [text, pàgina, subpàgines opcionals que també marquen l'enllaç com a actiu]
+  function enllac([text, p, sub]) {
+    const actual = esActual(p) ? ' aria-current="page"' : (sub || []).some(esActual) ? ' aria-current="true"' : '';
+    return `<li><a href="${url(p)}"${actual}>${esc(tr(text))}</a></li>`;
   }
 
   // Un element amb una llista en lloc d'una pàgina és un desplegable ("El club", "Més")

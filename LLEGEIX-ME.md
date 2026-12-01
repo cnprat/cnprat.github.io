@@ -50,7 +50,7 @@ Els requadres taronges amb vora discontínua ("Contingut d'exemple") marquen el 
 
 ## Marques
 
-La secció **Marques** del menú obre `marques/web_publicar/index.html`, que genera el procés de `marques/`:
+La pàgina de **Marques** no surt al menú: s'hi entra amb el botó de la capçalera de Categories. Obre `marques/web_publicar/index.html`, que genera el procés de `marques/`:
 
 1. `marques/actualizar.bat` descarrega els resultats nous, els processa i executa `publicar_web.py`.
 2. `publicar_web.py` **esborra i torna a crear** `marques/web_publicar/`: copia la plantilla `marques/web/index.html` i hi desa les dades a `dades/`.

@@ -24,9 +24,9 @@ window.CLUB = {
 
   // Contacte (surt al peu de pàgina). Deixa '' per amagar una línia.
   adreca: {
-    ca: "CEM Fondo d'en Peixo, Plaça Mestre Ventura i Tort s/n, 08820 El Prat de Llobregat",
-    es: "CEM Fondo d'en Peixo, Plaça Mestre Ventura i Tort s/n, 08820 El Prat de Llobregat",
-    en: "CEM Fondo d'en Peixo, Plaça Mestre Ventura i Tort s/n, 08820 El Prat de Llobregat, Spain",
+    ca: "CEM Fondo d'en Peixo, Plaça del Mestre Ventura i Tort, 5-7, 08820 El Prat de Llobregat",
+    es: "CEM Fondo d'en Peixo, Plaça del Mestre Ventura i Tort, 5-7, 08820 El Prat de Llobregat",
+    en: "CEM Fondo d'en Peixo, Plaça del Mestre Ventura i Tort, 5-7, 08820 El Prat de Llobregat, Spain",
   },
   // Patrocinadors principals: surten a sobre del peu de totes les pàgines, en aquest ordre.
   // logo: fitxer a imatges/patrocinadors/ · web: enllaç (deixa '' si no en té)
