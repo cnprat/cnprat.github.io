@@ -1,7 +1,7 @@
 {
   "titulo": "Campionat de Catalunya Júnior - 29è Ciutat de Mataró",
   "fecha": "19/07/2021",
-  "nomes_any": true,
+  "nomes_any": false,
   "imagen_miniatura": "/imatges/noticies/antigues/20210719-campionat-de-catalunya-junior-29e-ciutat-de-mataro-mini.jpg",
   "imagen": "/imatges/noticies/antigues/20210719-campionat-de-catalunya-junior-29e-ciutat-de-mataro-1.jpg",
   "galeria": [

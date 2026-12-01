@@ -1,7 +1,7 @@
 {
   "titulo": "Final de temporada 23/24",
   "fecha": "15/07/2024",
-  "nomes_any": true,
+  "nomes_any": false,
   "imagen_miniatura": "/imatges/noticies/antigues/20240715-final-de-temporada-23-24-mini.jpg",
   "imagen": "/imatges/noticies/antigues/20240715-final-de-temporada-23-24-1.jpg",
   "galeria": [
