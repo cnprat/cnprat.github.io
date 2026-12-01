@@ -1,17 +1,16 @@
 <!doctype html>
 <html lang="ca"
   data-titol-es="Categorías | Club Natació Prat" data-titol-en="Age groups | Club Natació Prat"
-  data-desc-es="Las categorías y los nadadores del Club Natació Prat." data-desc-en="The age groups and swimmers of Club Natació Prat.">
+  data-desc-es="Las categorías del Club Natació Prat: entrenadores y horarios de entrenamiento." data-desc-en="Club Natació Prat age groups: coaches and training times.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Categories | Club Natació Prat</title>
-<meta name="description" content="Les categories i els nedadors del Club Natació Prat.">
+<meta name="description" content="Les categories del Club Natació Prat: entrenadors i horaris d'entrenament.">
 <meta name="theme-color" content="#003179">
 <link rel="icon" href="imatges/logo/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tipografies.css">
 <link rel="stylesheet" href="css/estil.css">
 <script src="js/idioma.js"></script>
 </head>
@@ -23,9 +22,9 @@
   <header class="cap-pagina">
     <div class="contenidor">
       <h1 lang="ca">Categories</h1><h1 lang="es">Categorías</h1><h1 lang="en">Age groups</h1>
-      <p lang="ca">Els nostres equips de competició, de prebenjamí a màster.</p>
-      <p lang="es">Nuestros equipos de competición, de prebenjamín a máster.</p>
-      <p lang="en">Our competition teams, from the youngest swimmers to masters.</p>
+      <p lang="ca">De l'escola, per als més petits, als equips de competició i màster.</p>
+      <p lang="es">De la escuela, para los más pequeños, a los equipos de competición y máster.</p>
+      <p lang="en">From our swim school for the youngest to our competition and masters teams.</p>
       <a class="boto boto-blanc cap-boto" href="marques/web_publicar/index.html"><span lang="ca">Accedeix a les marques dels nedadors del club</span><span lang="es">Acceder a las marcas de los nadadores del club</span><span lang="en">See the club swimmers' times</span> →</a>
     </div>
     <div class="onada" aria-hidden="true"></div>
@@ -54,6 +53,37 @@
   const tr = window.tr, camp = window.camp;
   const esc = s => (s || '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const cats = window.CATEGORIES || [];
+
+  // Horaris d'entrenament
+  const DIES = {
+    dl: {ca: 'Dilluns', es: 'Lunes', en: 'Monday'},
+    dt: {ca: 'Dimarts', es: 'Martes', en: 'Tuesday'},
+    dc: {ca: 'Dimecres', es: 'Miércoles', en: 'Wednesday'},
+    dj: {ca: 'Dijous', es: 'Jueves', en: 'Thursday'},
+    dv: {ca: 'Divendres', es: 'Viernes', en: 'Friday'},
+    ds: {ca: 'Dissabte', es: 'Sábado', en: 'Saturday'},
+    dg: {ca: 'Diumenge', es: 'Domingo', en: 'Sunday'},
+  };
+  const i_ = tr({ca: ' i ', es: ' y ', en: ' and '});
+  const minuscules = tr({ca: 'sí', es: 'sí', en: 'no'}) === 'sí';  // "Dilluns, dimecres i divendres" però "Monday, Wednesday and Friday"
+  const dies = llista => {
+    const noms = llista.map((d, n) => { const t = tr(DIES[d] || {ca: d}); return n && minuscules ? t.toLowerCase() : t; });
+    return noms.length < 2 ? noms.join('') : noms.slice(0, -1).join(', ') + i_ + noms[noms.length - 1];
+  };
+  const hora = h => esc(h).replace('-', '–');
+  const fila = f => `<tr><td>${f.grup ? `<span class="horari-grup">${esc(tr(f.grup))}</span> ` : ''}${esc(dies(f.dies || []))}</td><td>${hora(f.hora)}</td></tr>`;
+  function taulaHoraris(horaris, text) {
+    if (!horaris.length && !text) return '';
+    const aigua = horaris.filter(f => !f.sec), sec = horaris.filter(f => f.sec);
+    const temporada = window.TEMPORADA_HORARIS ? ` <span class="horaris-temporada">${tr({ca: 'Temporada', es: 'Temporada', en: 'Season'})} ${esc(window.TEMPORADA_HORARIS)}</span>` : '';
+    return `<div class="horaris">
+      <h3>${tr({ca: 'Horaris d\'entrenament', es: 'Horarios de entrenamiento', en: 'Training times'})}${temporada}</h3>
+      ${aigua.length ? `<table><tbody>${aigua.map(fila).join('')}</tbody></table>` : ''}
+      ${text ? `<p class="horaris-text">${esc(text)}</p>` : ''}
+      ${sec.length ? `<h4>${tr({ca: 'Treball en sec', es: 'Trabajo en seco', en: 'Dry-land training'})}</h4>
+      <table><tbody>${sec.map(fila).join('')}</tbody></table>` : ''}
+    </div>`;
+  }
   const salts = document.getElementById('salts');
   salts.setAttribute('aria-label', tr({ca: 'Ves a la categoria', es: 'Ir a la categoría', en: 'Go to age group'}));
   salts.innerHTML = cats.map(c => `<a href="#${esc(c.id)}">${esc(camp(c, 'nom'))}</a>`).join('');
@@ -63,17 +93,44 @@
     const foto = c.foto
       ? `<img class="targeta-img" src="${esc(c.foto)}" alt="${esc(tr({ca: "Foto de l'equip", es: 'Foto del equipo', en: 'Team photo'}))} ${esc(nom)}" loading="lazy" onerror="this.outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">`
       : reserva;
-    const ent = (c.entrenadors || []).length
-      ? `<p class="entrenadors">${tr({ca: 'Entrenadors', es: 'Entrenadores', en: 'Coaches'})}: ${c.entrenadors.map(esc).join(', ')}</p>` : '';
-    return `<article class="targeta categoria" id="${esc(c.id)}">
-      ${foto}
-      <div class="targeta-cos">
-        ${c.anys ? `<span class="etiqueta etiqueta-taronja">${esc(c.anys)}</span>` : ''}
+    const ents = c.entrenadors || [];
+    const ent = ents.length
+      ? `<p class="entrenadors"><strong>${ents.length > 1 ? tr({ca: 'Entrenadors', es: 'Entrenadores', en: 'Coaches'}) : tr({ca: 'Entrenador/a', es: 'Entrenador/a', en: 'Coach'})}:</strong> ${ents.map(esc).join(', ')}</p>` : '';
+    const anys = camp(c, 'anys');
+    const etiqueta = anys ? `<span class="etiqueta etiqueta-taronja">${esc(anys)}</span>` : '';
+    const desc = [].concat(tr(c.descripcio) || []);
+    const icona = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const davant = `${etiqueta}
         <h2>${esc(nom)}</h2>
         ${ent}
-        ${(c.nedadors || []).length ? `<ul class="nedadors">${c.nedadors.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+        ${taulaHoraris(c.horaris || [], c.horarisText ? tr(c.horarisText) : '')}`;
+    if (!desc.length) return `<article class="targeta categoria" id="${esc(c.id)}">${foto}<div class="targeta-cos">${davant}</div></article>`;
+    // Amb descripció: el costat del text és una targeta que gira (davant: horaris; darrere: descripció)
+    return `<article class="targeta categoria" id="${esc(c.id)}">
+      ${foto}
+      <div class="gir">
+        <div class="cara targeta-cos cara-davant">
+          ${davant}
+          <button type="button" class="gira-boto">${icona}${tr({ca: 'Coneix la categoria', es: 'Conoce la categoría', en: 'About this group'})}</button>
+        </div>
+        <div class="cara targeta-cos cara-darrere" inert>
+          ${etiqueta}
+          <h2>${esc(nom)}</h2>
+          <div class="categoria-desc">${desc.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+          <button type="button" class="gira-boto">${icona}${tr({ca: 'Torna als horaris', es: 'Volver a los horarios', en: 'Back to training times'})}</button>
+        </div>
       </div></article>`;
   }).join('');
+
+  // Girar la targeta: clic a qualsevol lloc del costat del text (o al botó, amb el teclat)
+  document.getElementById('categories').addEventListener('click', e => {
+    const gir = e.target.closest('.gir');
+    if (!gir || (!e.target.closest('.gira-boto') && String(getSelection()).length)) return;
+    const girada = gir.classList.toggle('girada');
+    const [davant, darrere] = gir.querySelectorAll('.cara');
+    davant.inert = girada; darrere.inert = !girada;
+    if (e.detail === 0) (girada ? darrere : davant).querySelector('.gira-boto').focus({ preventScroll: true });
+  });
 })();
 </script>
 </body>

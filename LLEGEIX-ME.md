@@ -11,7 +11,7 @@ index.html            Inici: portada, vídeo, últimes notícies, properes compe
 historia.html         El club · Història del club
 piscina.html          El club · La piscina (fotos a imatges/instalacions/)
 noticies.html         Llista de notícies i notícia sencera (noticies.html?n=AAAAMMDD-titol)
-categories.html       Categories i nedadors         → dades a dades/categories.js
+categories.html       Categories: entrenadors, horaris i descripció → dades a dades/categories.js
 botiga.html           Botiga del club                → dades a dades/botiga.js
 casal.html            Més · Casal d'estiu
 tarifes.html          Més · Tarifes
@@ -25,6 +25,7 @@ noticies/             Una notícia = un fitxer JSON + noticies.js generat (instr
 .github/              GitHub Action que optimitza les fotos de notícies i regenera noticies/noticies.js
 dades/                Dades de categories i botiga
 css/estil.css         Colors, tipografies i estils de tota la web
+css/tipografies.css   Tipografies allotjades al web (fitxers a fonts/)
 js/idioma.js          Idioma actiu (català, castellà, anglès)
 js/config.js          Xarxes socials, vídeo de YouTube i contacte
 js/comu.js            Menú, selector d'idioma i peu de pàgina (comuns a totes les pàgines)
@@ -40,7 +41,7 @@ imatges/              logo/, noticies/, historia/, categories/, botiga/, casal/,
 | Canviar l'Instagram, el Facebook, el vídeo o el contacte | `js/config.js` |
 | Publicar una notícia | https://app.pagescms.org (vegeu `noticies/COM-PUBLICAR.md`) |
 | Canviar competicions | `calendari/dades.js` |
-| Canviar nedadors o fotos d'una categoria | `dades/categories.js` + `imatges/categories/` |
+| Canviar entrenadors, horaris, descripció o foto d'una categoria | `dades/categories.js` + `imatges/categories/` |
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |
 | Afegir una pàgina al menú | `js/comu.js` (llista `MENU`) |
 | Canviar colors o tipografies | `css/estil.css` (variables a l'inici) |
@@ -89,7 +90,7 @@ Totes les pàgines funcionen obrint-les amb doble clic, sense servidor. Les not�
 ## Disseny
 
 - Colors del logo: blau marí `#003179`, blau `#0049AB`, blau cel `#01AFFC`, taronja `#FD6F02` → `#F94200`.
-- Tipografies (Google Fonts): **Fredoka** per als títols (arrodonida, com la del logo) i **Nunito** per al text.
+- Tipografies (allotjades al web, a `fonts/`, perquè cap visita passi per Google): **Fredoka** per als títols (arrodonida, com la del logo) i **Nunito** per al text.
 - Detalls de piscina: onades animades, corxeres (cordes de carril), rajoles i bombolles.
 - Senefa de potes de gall (gall de pota blava), la mateixa de les publicacions d'Instagram, en vectorial: `imatges/deco/senefa.svg`.
   Per posar-la com a separador entre seccions: `<div class="senefa" aria-hidden="true"></div>` (o `class="senefa senefa-prima"` per a una franja més baixa).

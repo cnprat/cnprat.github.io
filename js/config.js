@@ -16,6 +16,10 @@ window.CLUB = {
   // Enganxa l'enllaç de YouTube sencer (https://www.youtube.com/watch?v=XXXX
   // o https://youtu.be/XXXX). Deixa '' per amagar la secció.
   video: '',
+  // Imatge que es veu abans de clicar el vídeo (desa-la a imatges/). Es guarda al
+  // web perquè YouTube no rebi cap visita fins que l'usuari no prem "reproduir".
+  // Si la deixes buida, es mostra un fons blau amb el botó de reproduir.
+  videoMiniatura: '',
   videoTitol: {
     ca: 'Coneix el Club Natació Prat',
     es: 'Conoce el Club Natació Prat',

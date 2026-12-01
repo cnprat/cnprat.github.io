@@ -228,6 +228,8 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
 .hero-pre{font-family:var(--font-titol);font-weight:600;color:var(--taronja-text);text-transform:uppercase;letter-spacing:.12em;font-size:.95rem;margin-bottom:8px}
 .hero h1{font-size:clamp(2.4rem,5.6vw,4.2rem);font-weight:700;margin-bottom:16px}
 .hero h1 span{display:block;background:linear-gradient(90deg,var(--taronja),var(--taronja-viu));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* "Natació" en blau, com al logo */
+.hero h1 .natacio{font-style:normal;background:linear-gradient(180deg,var(--blau-mig),var(--blau-fosc) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-lead{font-size:1.2rem;color:var(--gris);max-width:44ch;margin-bottom:26px}
 .hero-logo{width:100%;max-width:640px;justify-self:center;filter:drop-shadow(0 22px 30px rgba(0,49,121,.25));animation:flota 6s ease-in-out infinite}
 .hero-xarxes{display:flex;gap:8px;margin-top:22px}
@@ -259,7 +261,7 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
 .video-fila{align-items:center}
 .video{position:relative;aspect-ratio:16/9;border-radius:var(--radi);overflow:hidden;background:var(--blau-nit);box-shadow:var(--ombra-alta)}
 .video iframe,.video-boto,.video-boto img{position:absolute;inset:0;width:100%;height:100%;border:0}
-.video-boto{padding:0;cursor:pointer;background:none}
+.video-boto{padding:0;cursor:pointer;background:linear-gradient(135deg,var(--blau-fosc),var(--blau-cel))}
 .video-boto img{object-fit:cover}
 .video-play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--taronja-boto),var(--taronja-viu));box-shadow:0 0 0 10px rgba(255,255,255,.3);transition:transform .2s}
 .video-play svg{width:40px;height:40px;margin-left:4px}
@@ -370,9 +372,34 @@ a.pag-num:hover,a.pag-fletxa:hover{background:var(--aigua);color:var(--blau-fosc
 .categoria .targeta-cos{padding:26px 28px}
 .categoria h2{margin:0}
 .categoria .entrenadors{color:var(--gris);margin:4px 0 10px}
-.nedadors{columns:2;column-gap:24px;margin:8px 0 0;padding:0;list-style:none}
-.nedadors li{break-inside:avoid;padding:4px 0 4px 22px;position:relative}
-.nedadors li::before{content:"";position:absolute;left:0;top:.75em;width:12px;height:6px;border-radius:6px;background:var(--blau-cel)}
+.categoria .entrenadors strong{color:var(--blau-fosc)}
+.horaris{margin-top:10px}
+/* Targeta de categoria que gira: davant horaris, darrere descripció */
+.categoria .gir{display:grid;perspective:1400px;cursor:pointer}
+.categoria .cara{grid-area:1/1;background:var(--blanc,#fff);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.4,.2,.2,1)}
+.categoria .cara-darrere{transform:rotateY(180deg)}
+.categoria .gir.girada .cara-davant{transform:rotateY(-180deg)}
+.categoria .gir.girada .cara-darrere{transform:rotateY(0)}
+.categoria .categoria-desc p{margin:0 0 10px;color:inherit}
+.gira-boto{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;gap:8px;font:inherit;font-family:var(--font-titol);font-weight:600;font-size:.95rem;color:var(--blau-fosc);background:var(--aigua);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.categoria .cara .gira-boto{margin-top:auto;position:relative;top:14px}
+.gira-boto:hover{background:var(--blau-cel);color:#fff}
+.categoria .gir:hover .gira-boto svg{transform:rotate(-90deg)}
+.gira-boto svg{transition:transform .3s}
+@media (prefers-reduced-motion:reduce){
+  .categoria .cara{transition:opacity .2s;transform:none!important}
+  .categoria .cara-darrere,.categoria .gir.girada .cara-davant{opacity:0;visibility:hidden}
+  .categoria .gir.girada .cara-darrere{opacity:1;visibility:visible}
+}
+.horaris .horaris-text{margin:0;color:inherit}
+.horaris h3{font-size:1.1rem;margin:0 0 8px;color:var(--blau-fosc);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.horaris-temporada{font-family:var(--font-text);font-size:.8rem;font-weight:600;color:var(--gris)}
+.horaris h4{font-size:.95rem;margin:14px 0 6px;color:var(--taronja-text)}
+.horaris table{width:100%;border-collapse:collapse}
+.horaris td{padding:7px 0;border-bottom:1px solid var(--aigua);vertical-align:top}
+.horaris tr:last-child td{border-bottom:0}
+.horaris td:last-child{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;padding-left:14px}
+.horari-grup{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--aigua);color:var(--blau-fosc);border-radius:6px;padding:1px 7px;margin-right:4px}
 @media (max-width:760px){.categoria{grid-template-columns:1fr}.categoria .sense-img{min-height:0;aspect-ratio:16/10}}
 
 /* ---------- Botiga ---------- */

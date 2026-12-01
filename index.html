@@ -10,9 +10,8 @@
 <meta name="description" content="Club Natació Prat, El Prat de Llobregat. Escola de natació, competició, casal d'estiu i molt més.">
 <meta name="theme-color" content="#003179">
 <link rel="icon" href="imatges/logo/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tipografies.css">
 <link rel="stylesheet" href="css/estil.css">
 <script src="js/idioma.js"></script>
 </head>
@@ -42,9 +41,9 @@
     <div class="contenidor hero-in">
       <div class="hero-text">
         <p class="hero-pre">El Prat de Llobregat</p>
-        <h1 lang="ca">Neda amb el <span>Club Natació Prat</span></h1>
-        <h1 lang="es">Nada con el <span>Club Natació Prat</span></h1>
-        <h1 lang="en">Swim with <span>Club Natació Prat</span></h1>
+        <h1 lang="ca">Neda amb el <span>Club <em class="natacio">Natació</em> Prat</span></h1>
+        <h1 lang="es">Nada con el <span>Club <em class="natacio">Natació</em> Prat</span></h1>
+        <h1 lang="en">Swim with <span>Club <em class="natacio">Natació</em> Prat</span></h1>
         <p class="hero-lead" lang="ca">Escola, competició i màster. Una piscina plena de gent que s'estima l'aigua.</p>
         <p class="hero-lead" lang="es">Escuela, competición y máster. Una piscina llena de gente que ama el agua.</p>
         <p class="hero-lead" lang="en">Swimming school, competition and masters. A pool full of people who love the water.</p>
@@ -123,9 +122,9 @@
         <a class="targeta acces" href="categories.html">
           <span class="acces-icona" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></span>
           <h3 lang="ca">Categories</h3><h3 lang="es">Categorías</h3><h3 lang="en">Age groups</h3>
-          <p lang="ca">Els nostres equips, de prebenjamí a màster.</p>
-          <p lang="es">Nuestros equipos, de prebenjamín a máster.</p>
-          <p lang="en">Our teams, from the youngest swimmers to masters.</p>
+          <p lang="ca">Els nostres equips, de l'escola a màster.</p>
+          <p lang="es">Nuestros equipos, de la escuela a máster.</p>
+          <p lang="en">Our teams, from swim school to masters.</p>
         </a>
         <a class="targeta acces" href="botiga.html">
           <span class="acces-icona" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
@@ -183,7 +182,7 @@
   document.getElementById('segueixBotons').innerHTML = ['instagram', 'facebook'].filter(k => C[k]).map(k =>
     `<a class="boto boto-blanc" href="${esc(C[k])}" target="_blank" rel="noopener">${window.ICONES_XARXES[k]} ${k === 'instagram' ? 'Instagram' : 'Facebook'}</a>`).join('');
 
-  /* Vídeo de YouTube: es mostra una miniatura i el reproductor només es carrega en fer clic */
+  /* Vídeo de YouTube: res de YouTube es carrega (ni la miniatura) fins que l'usuari fa clic */
   const idVideo = (/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(C.video || '') || [])[1];
   if (idVideo) {
     const titol = tr(C.videoTitol) || 'Club Natació Prat';
@@ -192,7 +191,7 @@
     document.getElementById('videoEnllac').href = 'https://www.youtube.com/watch?v=' + idVideo;
     const v = document.getElementById('video');
     v.innerHTML = `<button type="button" class="video-boto" aria-label="${tr({ca: 'Reprodueix el vídeo', es: 'Reproducir el vídeo', en: 'Play video'})}: ${esc(titol)}">
-      <img src="https://i.ytimg.com/vi/${idVideo}/hqdefault.jpg" alt="" loading="lazy">
+      ${C.videoMiniatura ? `<img src="${esc(C.videoMiniatura)}" alt="" loading="lazy">` : ''}
       <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button>`;
     v.querySelector('button').onclick = () => {
       v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${idVideo}?autoplay=1&rel=0&hl=${L}" title="${esc(titol)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
