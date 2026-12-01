@@ -8,7 +8,8 @@ El fitxer buit `.nojekyll` fa que GitHub publiqui els fitxers tal com són. No l
 
 ```
 index.html            Inici: portada, vídeo, últimes notícies, properes competicions
-historia.html         Història del club
+historia.html         El club · Història del club
+piscina.html          El club · La piscina (fotos a imatges/instalacions/)
 noticies.html         Llista de notícies i notícia sencera (noticies.html?n=AAAAMMDD-titol)
 categories.html       Categories i nedadors         → dades a dades/categories.js
 botiga.html           Botiga del club                → dades a dades/botiga.js
@@ -28,7 +29,8 @@ js/idioma.js          Idioma actiu (català, castellà, anglès)
 js/config.js          Xarxes socials, vídeo de YouTube i contacte
 js/comu.js            Menú, selector d'idioma i peu de pàgina (comuns a totes les pàgines)
 js/noticies.js        Lectura de les notícies
-imatges/              logo/, noticies/, historia/, categories/, botiga/
+js/visor.js           Visor de fotos ampliades (a totes les pàgines)
+imatges/              logo/, noticies/, historia/, categories/, botiga/, casal/, instalacions/
 ```
 
 ## Què s'edita on

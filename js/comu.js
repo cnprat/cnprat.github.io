@@ -16,7 +16,10 @@
 
   const MENU = [
     [{ ca: 'Inici', es: 'Inicio', en: 'Home' }, 'index.html'],
-    [{ ca: 'Història', es: 'Historia', en: 'History' }, 'historia.html'],
+    [{ ca: 'El club', es: 'El club', en: 'The club' }, [
+      [{ ca: 'Història', es: 'Historia', en: 'History' }, 'historia.html'],
+      [{ ca: 'La piscina', es: 'La piscina', en: 'Our pool' }, 'piscina.html'],
+    ]],
     [{ ca: 'Notícies', es: 'Noticias', en: 'News' }, 'noticies.html'],
     // futur=1: amaga les competicions passades · filtres=0: sense panell de filtres
     [{ ca: 'Calendari', es: 'Calendario', en: 'Calendar' }, 'calendari/index.html?futur=1&filtres=0'],
@@ -74,14 +77,15 @@
     return `<li><a href="${url(p)}"${esActual(p) ? ' aria-current="page"' : ''}>${esc(tr(text))}</a></li>`;
   }
 
-  const items = MENU.map(item => {
+  // Un element amb una llista en lloc d'una pàgina és un desplegable ("El club", "Més")
+  const items = MENU.map((item, i) => {
     if (!Array.isArray(item[1])) return enllac(item);
     const actiu = item[1].some(([, p]) => esActual(p));
     return `<li class="mes">
-      <button type="button" class="mes-boto" aria-expanded="false" aria-controls="submenu"${actiu ? ' data-actiu' : ''}>${esc(tr(item[0]))}
+      <button type="button" class="mes-boto" aria-expanded="false" aria-controls="submenu-${i}"${actiu ? ' data-actiu' : ''}>${esc(tr(item[0]))}
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       </button>
-      <ul class="submenu" id="submenu" hidden>${item[1].map(enllac).join('')}</ul>
+      <ul class="submenu" id="submenu-${i}" hidden>${item[1].map(enllac).join('')}</ul>
     </li>`;
   }).join('');
 
@@ -111,17 +115,22 @@
     document.body.classList.toggle('menu-obert', obert);
   });
 
-  // Desplegable "Més"
-  const mesBoto = document.querySelector('.mes-boto');
-  const submenu = document.getElementById('submenu');
-  const tancaSub = () => { mesBoto.setAttribute('aria-expanded', 'false'); submenu.hidden = true; };
-  mesBoto.addEventListener('click', e => {
+  // Desplegables ("El club", "Més"): només n'hi pot haver un d'obert
+  const botons = [...document.querySelectorAll('.mes-boto')];
+  const tanca = (b) => { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; };
+  botons.forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
-    const obert = mesBoto.getAttribute('aria-expanded') !== 'true';
-    mesBoto.setAttribute('aria-expanded', obert); submenu.hidden = !obert;
+    const obert = b.getAttribute('aria-expanded') !== 'true';
+    botons.filter(x => x !== b).forEach(tanca);
+    b.setAttribute('aria-expanded', obert);
+    document.getElementById(b.getAttribute('aria-controls')).hidden = !obert;
+  }));
+  document.addEventListener('click', e => { if (!e.target.closest('.mes')) botons.forEach(tanca); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const obert = botons.find(b => b.getAttribute('aria-expanded') === 'true');
+    if (obert) { tanca(obert); obert.focus({ preventScroll: true }); }
   });
-  document.addEventListener('click', e => { if (!e.target.closest('.mes')) tancaSub(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { tancaSub(); mesBoto.focus({ preventScroll: true }); } });
 
   // Peu de pàgina (quan el document ja s'ha carregat)
   function peu() {

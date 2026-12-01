@@ -31,17 +31,9 @@ button,select,input{font:inherit;color:inherit}
 [hidden]{display:none !important}
 
 /* Capçalera */
-.top{color:#fff;padding:44px 0 84px;position:relative;overflow:hidden;
-  background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.06) 46px 48px),
-    radial-gradient(120% 140% at 85% 0%,var(--blau-mig) 0%,transparent 55%),
-    linear-gradient(135deg,var(--blau-nit),var(--blau-fosc) 45%,var(--blau))}
-.top h1{font-family:var(--font-titol);font-weight:600;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.05;margin:0;color:#fff}
-.top p{margin:10px 0 0;font-size:1.1rem;color:#D3E6FA;max-width:60ch}
-.top a{color:#fff}
-.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:56px;display:block}
 
 /* Panell de cerca */
-.panel{background:var(--card);border-radius:var(--radius);margin-top:-44px;position:relative;z-index:5;padding:18px;
+.panel{background:var(--card);border-radius:var(--radius);margin-top:36px;position:relative;z-index:5;padding:18px;
   box-shadow:0 1px 0 var(--line),0 8px 24px -14px rgba(19,44,84,.35);display:grid;gap:14px}
 .flabel{font-weight:600;font-size:.9rem;color:var(--muted);margin-bottom:8px;display:block}
 .searchrow{display:grid;gap:14px;grid-template-columns:1fr}
@@ -145,15 +137,12 @@ main>footer{margin:34px 0 40px;color:var(--muted);font-size:.9rem}
 <script src="../../js/config.js"></script>
 <script src="../../js/comu.js"></script>
 
-<header class="top">
+<header class="cap-pagina">
   <div class="wrap">
     <h1>Marques dels nedadors</h1>
     <p>Club Natació Prat · Resultats publicats a les competicions de la Federació Catalana de Natació.</p>
   </div>
-  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 30 C 180 6, 360 6, 540 26 S 900 50, 1080 28 S 1320 8, 1440 22 L1440 56 L0 56 Z" fill="#F6FAFE"/>
-    <path d="M0 30 C 180 6, 360 6, 540 26 S 900 50, 1080 28 S 1320 8, 1440 22" fill="none" stroke="#FD6F02" stroke-width="3"/>
-  </svg>
+  <div class="onada" aria-hidden="true"></div>
 </header>
 
 <main class="wrap" id="contingut">
