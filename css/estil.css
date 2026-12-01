@@ -227,7 +227,7 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
 .hero-in{position:relative;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:32px}
 .hero-pre{font-family:var(--font-titol);font-weight:600;color:var(--taronja-text);text-transform:uppercase;letter-spacing:.12em;font-size:.95rem;margin-bottom:8px}
 .hero h1{font-size:clamp(2.4rem,5.6vw,4.2rem);font-weight:700;margin-bottom:16px}
-.hero h1 span{display:block;background:linear-gradient(90deg,var(--taronja),var(--taronja-viu));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 span{display:block;white-space:nowrap;font-size:min(.9em,9.5vw);background:linear-gradient(90deg,var(--taronja),var(--taronja-viu));-webkit-background-clip:text;background-clip:text;color:transparent}
 /* "Natació" en blau, com al logo */
 .hero h1 .natacio{font-style:normal;background:linear-gradient(180deg,var(--blau-mig),var(--blau-fosc) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-lead{font-size:1.2rem;color:var(--gris);max-width:44ch;margin-bottom:26px}
