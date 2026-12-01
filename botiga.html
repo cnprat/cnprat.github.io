@@ -43,6 +43,17 @@
 
 <!-- Les dades són a dades/botiga.js -->
 <script src="dades/botiga.js"></script>
+<!-- Visor de la foto ampliada -->
+<dialog class="visor" id="visor">
+  <div class="visor-cos">
+    <img id="visor-img" alt="">
+    <button class="fletxa ant" type="button" data-pas="-1"></button>
+    <button class="fletxa seg" type="button" data-pas="1"></button>
+    <button class="visor-tanca" type="button" id="visor-tanca">&times;</button>
+    <div class="visor-peu" id="visor-peu"></div>
+  </div>
+</dialog>
+
 <script>
 (function () {
   const L = window.IDIOMA, tr = window.tr, camp = window.camp;
@@ -51,11 +62,31 @@
   const locale = {ca: 'ca-ES', es: 'es-ES', en: 'en-GB'}[L];
   const preu = p => typeof p === 'number' ? p.toLocaleString(locale, {style: 'currency', currency: 'EUR'})
     : tr({ca: 'Consulta el preu', es: 'Consulta el precio', en: 'Ask for price'});
-  document.getElementById('articles').innerHTML = B.articles.map(a => {
-    const nom = camp(a, 'nom');
+  const T = {
+    ant:   {ca: 'Foto anterior', es: 'Foto anterior', en: 'Previous photo'},
+    seg:   {ca: 'Foto següent', es: 'Foto siguiente', en: 'Next photo'},
+    amplia:{ca: 'Amplia la foto', es: 'Amplía la foto', en: 'Enlarge photo'},
+    tanca: {ca: 'Tanca', es: 'Cerrar', en: 'Close'},
+  };
+  const FL = {
+    '-1': '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    '1':  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  };
+  const fletxa = pas => `<button class="fletxa ${pas < 0 ? 'ant' : 'seg'}" type="button" data-pas="${pas}" aria-label="${tr(pas < 0 ? T.ant : T.seg)}">${FL[pas]}</button>`;
+  const fotosDe = a => a.imatges || (a.imatge ? [a.imatge] : []);
+  const altFoto = (nom, i, n) => n > 1 ? `${nom} (${i + 1}/${n})` : nom;
+
+  const llista = document.getElementById('articles');
+  llista.innerHTML = B.articles.map((a, idx) => {
+    const nom = camp(a, 'nom'), fotos = fotosDe(a);
     const reserva = `<div class="sense-img" aria-hidden="true">${esc(nom)}</div>`;
-    const img = a.imatge
-      ? `<img class="targeta-img" src="${esc(a.imatge)}" alt="${esc(nom)}" loading="lazy" onerror="this.outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">`
+    const img = fotos.length
+      ? `<div class="fotos" data-idx="${idx}" data-foto="0">
+          <button class="fotos-obre" type="button" aria-label="${tr(T.amplia)}: ${esc(nom)}">
+            <img src="${esc(fotos[0])}" alt="${esc(altFoto(nom, 0, fotos.length))}" loading="lazy" onerror="this.closest('.fotos').outerHTML=this.dataset.reserva" data-reserva="${esc(reserva)}">
+          </button>
+          ${fotos.length > 1 ? fletxa(-1) + fletxa(1) + `<div class="punts" aria-hidden="true">${fotos.map((_, i) => `<span${i ? '' : ' class="actiu"'}></span>`).join('')}</div>` : ''}
+        </div>`
       : reserva;
     return `<article class="targeta producte">
       ${img}
@@ -68,6 +99,63 @@
       </div></article>`;
   }).join('');
   document.getElementById('comComprar').textContent = camp(B, 'comComprar');
+
+  // Fletxes de la targeta i obrir el visor
+  const mostra = (caixa, i) => {
+    const a = B.articles[caixa.dataset.idx], fotos = fotosDe(a), n = fotos.length;
+    i = (i + n) % n;
+    caixa.dataset.foto = i;
+    const img = caixa.querySelector('img');
+    img.src = fotos[i];
+    img.alt = altFoto(camp(a, 'nom'), i, n);
+    caixa.querySelectorAll('.punts span').forEach((p, j) => p.classList.toggle('actiu', j === i));
+    return i;
+  };
+  // Precarrega la segona foto quan la targeta és a prop, perquè la fletxa sigui immediata
+  const precarrega = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    fotosDe(B.articles[e.target.dataset.idx]).slice(1).forEach(src => { new Image().src = src; });
+    precarrega.unobserve(e.target);
+  }), {rootMargin: '200px'});
+  llista.querySelectorAll('.fotos').forEach(c => { if (c.querySelector('.fletxa')) precarrega.observe(c); });
+
+  llista.addEventListener('click', e => {
+    const caixa = e.target.closest('.fotos');
+    if (!caixa) return;
+    const f = e.target.closest('.fletxa');
+    if (f) mostra(caixa, +caixa.dataset.foto + +f.dataset.pas);
+    else if (e.target.closest('.fotos-obre')) obre(caixa);
+  });
+
+  // Visor
+  const visor = document.getElementById('visor'), vImg = document.getElementById('visor-img'), vPeu = document.getElementById('visor-peu');
+  const vFletxes = visor.querySelectorAll('.fletxa');
+  vFletxes.forEach(b => { b.innerHTML = FL[b.dataset.pas]; b.setAttribute('aria-label', tr(+b.dataset.pas < 0 ? T.ant : T.seg)); });
+  const tanca = document.getElementById('visor-tanca');
+  tanca.setAttribute('aria-label', tr(T.tanca));
+  let actual = null;
+  const pinta = () => {
+    const a = B.articles[actual.dataset.idx], fotos = fotosDe(a), i = +actual.dataset.foto, nom = camp(a, 'nom');
+    vImg.src = fotos[i];
+    vImg.alt = altFoto(nom, i, fotos.length);
+    vPeu.textContent = fotos.length > 1 ? `${nom} · ${i + 1}/${fotos.length}` : nom;
+    vFletxes.forEach(b => { b.hidden = fotos.length < 2; });
+  };
+  function obre(caixa) {
+    actual = caixa;
+    pinta();
+    if (typeof visor.showModal === 'function') visor.showModal(); else window.open(vImg.src, '_blank');
+  }
+  const passa = pas => { if (actual) { mostra(actual, +actual.dataset.foto + pas); pinta(); } };
+  vFletxes.forEach(b => b.addEventListener('click', () => passa(+b.dataset.pas)));
+  tanca.addEventListener('click', () => visor.close());
+  // Clicar fora de la foto tanca el visor
+  visor.addEventListener('click', e => { if (e.target === visor || e.target.classList.contains('visor-cos')) visor.close(); });
+  visor.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') passa(-1);
+    if (e.key === 'ArrowRight') passa(1);
+  });
+  visor.addEventListener('close', () => { const b = actual && actual.querySelector('.fotos-obre'); if (b) b.focus(); });
 })();
 </script>
 </body>
