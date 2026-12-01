@@ -183,4 +183,12 @@
   const visor = document.createElement('script');
   visor.src = ARREL + 'js/visor.js';
   document.head.appendChild(visor);
+
+  // Estadística de visites (GoatCounter, sense galetes ni dades personals).
+  // Tauler: https://cnprat.goatcounter.com · No compta les visites en local (file:// o localhost).
+  const gc = document.createElement('script');
+  gc.async = true;
+  gc.dataset.goatcounter = 'https://cnprat.goatcounter.com/count';
+  gc.src = ARREL + 'js/goatcounter.js';
+  document.head.appendChild(gc);
 })();

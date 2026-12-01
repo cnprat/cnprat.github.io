@@ -26,6 +26,7 @@ noticies/             Una notícia = un fitxer JSON + noticies.js generat (instr
 dades/                Dades de categories i botiga
 css/estil.css         Colors, tipografies i estils de tota la web
 css/tipografies.css   Tipografies allotjades al web (fitxers a fonts/)
+js/goatcounter.js     Estadística de visites sense galetes → tauler a https://cnprat.goatcounter.com
 js/idioma.js          Idioma actiu (català, castellà, anglès)
 js/config.js          Xarxes socials, vídeo de YouTube i contacte
 js/comu.js            Menú, selector d'idioma i peu de pàgina (comuns a totes les pàgines)
