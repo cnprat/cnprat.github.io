@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ca"
   data-titol-es="Tarifas | Club Natació Prat" data-titol-en="Fees | Club Natació Prat"
-  data-desc-es="Matrícula y cuotas del Club Natació Prat." data-desc-en="Registration and membership fees at Club Natació Prat.">
+  data-desc-es="Matrícula, cuotas y licencia de cada categoría del Club Natació Prat." data-desc-en="Registration, fees and licence for each age group at Club Natació Prat.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tarifes | Club Natació Prat</title>
-<meta name="description" content="Matrícula i quotes del Club Natació Prat.">
+<meta name="description" content="Matrícula, quotes i llicència de cada categoria del Club Natació Prat.">
 <meta name="theme-color" content="#003179">
 <link rel="icon" href="imatges/logo/favicon.png">
 <link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,7 +18,7 @@
 <script src="js/config.js"></script>
 <script src="js/comu.js"></script>
 
-<!-- Cada text té tres versions: lang="ca", lang="es" i lang="en". Els imports només s'escriuen una vegada. -->
+<!-- Cada text té tres versions: lang="ca", lang="es" i lang="en". Els imports són a dades/tarifes.js. -->
 <main id="contingut">
   <header class="cap-pagina">
     <div class="contenidor">
@@ -33,50 +33,85 @@
 
   <section class="seccio">
     <div class="contenidor">
-      <div class="avis-pendent"><div><strong>Contingut d'exemple.</strong> Posa els imports reals de la temporada i esborra aquest avís.</div></div>
-
-      <div class="titol-seccio"><h2><span lang="ca">Temporada</span><span lang="es">Temporada</span><span lang="en">Season</span> 2026-27</h2></div>
+      <div class="titol-seccio">
+        <h2 id="titolTemporada"></h2>
+        <p lang="ca">La quota es pot pagar en 4 trimestres o en 12 mensualitats, com prefereixis. La llicència federativa catalana és anual.</p>
+        <p lang="es">La cuota se puede pagar en 4 trimestres o en 12 mensualidades, como prefieras. La licencia federativa catalana es anual.</p>
+        <p lang="en">The fee can be paid in 4 quarterly or 12 monthly instalments, whichever you prefer. The Catalan federation licence is paid yearly.</p>
+      </div>
       <div class="taula-wrap">
-        <table class="taula">
+        <table class="taula taula-tarifes">
           <thead><tr>
             <th scope="col"><span lang="ca">Categoria</span><span lang="es">Categoría</span><span lang="en">Age group</span></th>
             <th scope="col"><span lang="ca">Matrícula</span><span lang="es">Matrícula</span><span lang="en">Registration</span></th>
-            <th scope="col"><span lang="ca">Quota mensual</span><span lang="es">Cuota mensual</span><span lang="en">Monthly fee</span></th>
-            <th scope="col"><span lang="ca">Llicència federativa</span><span lang="es">Licencia federativa</span><span lang="en">Federation licence</span></th>
+            <th scope="col"><span lang="ca">Quota trimestral</span><span lang="es">Cuota trimestral</span><span lang="en">Quarterly fee</span><small lang="ca">4 pagaments</small><small lang="es">4 pagos</small><small lang="en">4 payments</small></th>
+            <th scope="col"><span lang="ca">o quota mensual</span><span lang="es">o cuota mensual</span><span lang="en">or monthly fee</span><small lang="ca">12 pagaments</small><small lang="es">12 pagos</small><small lang="en">12 payments</small></th>
+            <th scope="col"><span lang="ca">Llicència catalana</span><span lang="es">Licencia catalana</span><span lang="en">Catalan licence</span><small lang="ca">anual</small><small lang="es">anual</small><small lang="en">per year</small></th>
           </tr></thead>
-          <tbody>
-            <tr><td><span lang="ca">Prebenjamí</span><span lang="es">Prebenjamín</span><span lang="en">Pre-benjamin</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td><span lang="ca">Benjamí</span><span lang="es">Benjamín</span><span lang="en">Benjamin</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td><span lang="ca">Aleví</span><span lang="es">Alevín</span><span lang="en">Alevin</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td>Infantil</td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td><span lang="ca">Júnior i absolut</span><span lang="es">Júnior y absoluto</span><span lang="en">Junior and senior</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-            <tr><td><span lang="ca">Màster</span><span lang="es">Máster</span><span lang="en">Masters</span></td><td class="preu">XX €</td><td class="preu">XX €</td><td class="preu">XX €</td></tr>
-          </tbody>
+          <tbody id="tarifes"></tbody>
         </table>
       </div>
 
       <div class="graella" style="margin-top:36px">
         <div class="targeta"><div class="targeta-cos">
-          <h3 lang="ca">Descomptes</h3><h3 lang="es">Descuentos</h3><h3 lang="en">Discounts</h3>
-          <p lang="ca">[P. ex. germans, famílies nombroses o monoparentals.]</p>
-          <p lang="es">[P. ej. hermanos, familias numerosas o monoparentales.]</p>
-          <p lang="en">[E.g. siblings, large families or single-parent families.]</p>
+          <h3 lang="ca">Màster: vine a provar-ho</h3><h3 lang="es">Máster: ven a probarlo</h3><h3 lang="en">Masters: come and try</h3>
+          <p lang="ca">Pots venir a un entrenament oficial per veure com funciona. Tria un dia i avisa'ns amb 2 dies d'antelació perquè et puguem donar entrada a la instal·lació.</p>
+          <p lang="es">Puedes venir a un entrenamiento oficial para ver cómo funciona. Elige un día y avísanos con 2 días de antelación para que podamos darte entrada a la instalación.</p>
+          <p lang="en">You're welcome to join an official training session to see how it works. Pick a day and let us know 2 days in advance so we can arrange your entry to the pool.</p>
+          <p class="contacte-tarifes"></p>
         </div></div>
         <div class="targeta"><div class="targeta-cos">
-          <h3 lang="ca">Forma de pagament</h3><h3 lang="es">Forma de pago</h3><h3 lang="en">Payment</h3>
-          <p lang="ca">[Domiciliació bancària, terminis…]</p>
-          <p lang="es">[Domiciliación bancaria, plazos…]</p>
-          <p lang="en">[Direct debit, instalments…]</p>
+          <h3 lang="ca">Natació adaptada</h3><h3 lang="es">Natación adaptada</h3><h3 lang="en">Para swimming</h3>
+          <p lang="ca">Escriu-nos o truca'ns i t'informarem de les condicions.</p>
+          <p lang="es">Escríbenos o llámanos y te informaremos de las condiciones.</p>
+          <p lang="en">Write or call us and we'll tell you about fees and conditions.</p>
+          <p class="contacte-tarifes"></p>
         </div></div>
         <div class="targeta"><div class="targeta-cos">
-          <h3 lang="ca">Baixes</h3><h3 lang="es">Bajas</h3><h3 lang="en">Cancellations</h3>
-          <p lang="ca">[Com i quan comunicar una baixa.]</p>
-          <p lang="es">[Cómo y cuándo comunicar una baja.]</p>
-          <p lang="en">[How and when to cancel your membership.]</p>
+          <h3 lang="ca">Horaris</h3><h3 lang="es">Horarios</h3><h3 lang="en">Training times</h3>
+          <p lang="ca">Els horaris d'entrenament de cada categoria són a la pàgina de categories.</p>
+          <p lang="es">Los horarios de entrenamiento de cada categoría están en la página de categorías.</p>
+          <p lang="en">Training times for each age group are on the age groups page.</p>
+          <p><a class="boto boto-secundari" href="categories.html"><span lang="ca">Veure les categories</span><span lang="es">Ver las categorías</span><span lang="en">See age groups</span></a></p>
         </div></div>
       </div>
     </div>
   </section>
 </main>
+
+<!-- Els imports són a dades/tarifes.js -->
+<script src="dades/tarifes.js"></script>
+<script>
+(function () {
+  const tr = window.tr, C = window.CLUB || {};
+  const esc = s => (s || '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // 50 € / 152,44 € / 59,20 € (ca, es) · €50 / €152.44 (en)
+  const fmt = new Intl.NumberFormat(tr({ca: 'ca', es: 'es', en: 'en-GB'}), {style: 'currency', currency: 'EUR'});
+  const eur = n => Number.isInteger(n) ? fmt.format(n).replace(/[.,]00/, '') : fmt.format(n);
+  const txt = v => (v && typeof v === 'object') ? tr(v) : (v || '');
+  const cap = '<span class="sense">—</span>';
+
+  document.getElementById('titolTemporada').textContent = tr({ca: 'Temporada', es: 'Temporada', en: 'Season'}) + ' ' + (window.TEMPORADA_TARIFES || '');
+
+  document.getElementById('tarifes').innerHTML = (window.TARIFES || []).map(t => {
+    const nom = esc(tr(t.nom)), anys = txt(t.anys), detall = txt(t.detall);
+    const llic = t.llicencia == null
+      ? `<span class="sense">${tr({ca: 'No cal', es: 'No procede', en: 'Not needed'})}</span>`
+      : Array.isArray(t.llicencia)
+        ? t.llicencia.map(l => `${eur(l.import)} <small>${esc(tr(l.nota))}</small>`).join('<br>')
+        : eur(t.llicencia);
+    const quota = t.anual != null
+      ? `<td class="preu" colspan="2">${eur(t.anual)} <small>${tr({ca: "a l'any, en un sol pagament", es: 'al año, en un solo pago', en: 'per year, single payment'})}</small></td>`
+      : `<td class="preu">${t.trimestre != null ? eur(t.trimestre) : cap}</td><td class="preu">${t.mes != null ? eur(t.mes) : cap}</td>`;
+    return `<tr>
+      <th scope="row">${t.enllac ? `<a href="categories.html#${esc(t.enllac)}">${nom}</a>` : nom}${anys ? ` <span class="etiqueta etiqueta-taronja">${esc(anys)}</span>` : ''}${detall ? `<small class="detall">${esc(detall)}</small>` : ''}</th>
+      <td class="preu">${eur(t.matricula)}</td>${quota}<td class="preu">${llic}</td></tr>`;
+  }).join('');
+
+  const contacte = [C.email && `<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>`,
+                    C.telefon && `<a href="tel:+34${esc(C.telefon.replace(/\s/g, ''))}">${esc(C.telefon)}</a>`].filter(Boolean).join(' · ');
+  document.querySelectorAll('.contacte-tarifes').forEach(p => p.innerHTML = contacte);
+})();
+</script>
 </body>
 </html>

@@ -17,8 +17,11 @@
      horaris      llista de franges d'entrenament:
                     { dies: ['dl','dc','dv'], hora: '17:30-18:15' }
                   Dies: dl dt dc dj dv ds dg
-                  Opcional: grup: { ca: 'Petits', es: 'Pequeños', en: '...' }
-                            sec: true  -> és treball en sec (fora de l'aigua)
+                  Opcional: grup: '2019' o { ca: 'Petits', es: 'Pequeños', en: '...' }
+                            sec: true    -> treball en sec / gimnàs (fora de l'aigua)
+                            lliure: true -> accés lliure a la instal·lació (sense entrenador)
+     notaHoraris  { ca, es, en } nota sota els horaris (opcional). Per posar-hi un enllaç:
+                  [text](pagina.html)
      horarisText  { ca, es, en } horari en text lliure, si no hi ha franges fixes (opcional)
      descripcio   { ca: [...], es: [...], en: [...] } paràgrafs que es veuen en girar
                   la targeta (clicant la part del text). Opcional.
@@ -80,9 +83,9 @@ window.CATEGORIES = [
       ],
     },
     horaris: [
-      { grup: { ca: 'Petits', es: 'Pequeños', en: 'Younger' }, dies: ['dl', 'dc', 'dv'], hora: '17:30-18:15' },
-      { grup: { ca: 'Grans', es: 'Mayores', en: 'Older' }, dies: ['dt', 'dj'], hora: '17:20-18:05' },
-      { grup: { ca: 'Grans', es: 'Mayores', en: 'Older' }, dies: ['dv'], hora: '17:30-18:15' },
+      { grup: '2019', dies: ['dl', 'dc', 'dv'], hora: '17:30-18:15' },
+      { grup: '2018', dies: ['dt', 'dj'], hora: '17:20-18:05' },
+      { grup: '2018', dies: ['dv'], hora: '17:30-18:15' },
     ],
   },
   {
@@ -112,6 +115,11 @@ window.CATEGORIES = [
       { dies: ['dl', 'dc', 'dv'], hora: '18:15-19:15' },
       { dies: ['dt', 'dj'], hora: '18:05-18:55' },
     ],
+    notaHoraris: {
+      ca: 'Els nascuts el 2016 entrenen els 5 dies; els del 2017, 4 dies a la setmana a escollir.',
+      es: 'Los nacidos en 2016 entrenan los 5 días; los de 2017, 4 días a la semana a elegir.',
+      en: 'Swimmers born in 2016 train all 5 days; those born in 2017 choose 4 days a week.',
+    },
   },
   {
     id: 'alevi',
@@ -167,7 +175,7 @@ window.CATEGORIES = [
     },
     horaris: [
       { dies: ['dl', 'dc', 'dv'], hora: '15:45-17:45' },
-      { dies: ['dt', 'dj'], hora: '19:15-20:45' },
+      { dies: ['dt', 'dj'], hora: '19:15-21:45' },
       { dies: ['ds'], hora: '8:00-10:30' },
       { sec: true, dies: ['dl', 'dc', 'dv'], hora: '17:45-18:45' },
       { sec: true, dies: ['dt', 'dj'], hora: '18:15-19:15' },
@@ -197,9 +205,17 @@ window.CATEGORIES = [
       ],
     },
     horaris: [
-      { dies: ['dl', 'dc', 'dv'], hora: '20:45-21:45' },
-      { dies: ['dt', 'dj'], hora: '21:00-22:00' },
+      { dies: ['dl', 'dt', 'dc', 'dj', 'dv'], hora: '20:45-21:45' },
+      { sec: true, dies: ['dt', 'dj'], hora: '19:45-20:45' },
+      { lliure: true, dies: ['dt', 'dj'], hora: '15:45-16:45' },
+      { lliure: true, dies: ['ds'], hora: '17:00-20:00' },
+      { lliure: true, dies: ['dg'], hora: '9:00-11:00' },
     ],
+    notaHoraris: {
+      ca: "Horaris de l'opció A (entrenament amb el club). Hi ha altres opcions: mira-les a [Tarifes](tarifes.html).",
+      es: 'Horarios de la opción A (entrenamiento con el club). Hay otras opciones: consúltalas en [Tarifas](tarifes.html).',
+      en: 'Times for option A (training with the club). Other options are listed under [Fees](tarifes.html).',
+    },
   },
   {
     id: 'adaptada',

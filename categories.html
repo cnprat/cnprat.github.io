@@ -67,14 +67,17 @@
   const i_ = tr({ca: ' i ', es: ' y ', en: ' and '});
   const minuscules = tr({ca: 'sí', es: 'sí', en: 'no'}) === 'sí';  // "Dilluns, dimecres i divendres" però "Monday, Wednesday and Friday"
   const dies = llista => {
+    if (llista.join() === 'dl,dt,dc,dj,dv') return tr({ca: 'De dilluns a divendres', es: 'De lunes a viernes', en: 'Monday to Friday'});
     const noms = llista.map((d, n) => { const t = tr(DIES[d] || {ca: d}); return n && minuscules ? t.toLowerCase() : t; });
     return noms.length < 2 ? noms.join('') : noms.slice(0, -1).join(', ') + i_ + noms[noms.length - 1];
   };
+  // Notes: [text](pàgina.html) es converteix en un enllaç
+  const ambEnllacos = t => esc(t).replace(/\[([^\]]+)\]\(([\w./#?=-]+)\)/g, '<a href="$2">$1</a>');
   const hora = h => esc(h).replace('-', '–');
-  const fila = f => `<tr><td>${f.grup ? `<span class="horari-grup">${esc(tr(f.grup))}</span> ` : ''}${esc(dies(f.dies || []))}</td><td>${hora(f.hora)}</td></tr>`;
-  function taulaHoraris(horaris, text) {
+  const fila = f => `<tr><td>${f.grup ? `<span class="horari-grup">${esc(typeof f.grup === 'object' ? tr(f.grup) : f.grup)}</span> ` : ''}${esc(dies(f.dies || []))}</td><td>${hora(f.hora)}</td></tr>`;
+  function taulaHoraris(horaris, text, nota) {
     if (!horaris.length && !text) return '';
-    const aigua = horaris.filter(f => !f.sec), sec = horaris.filter(f => f.sec);
+    const aigua = horaris.filter(f => !f.sec && !f.lliure), sec = horaris.filter(f => f.sec), lliure = horaris.filter(f => f.lliure);
     const temporada = window.TEMPORADA_HORARIS ? ` <span class="horaris-temporada">${tr({ca: 'Temporada', es: 'Temporada', en: 'Season'})} ${esc(window.TEMPORADA_HORARIS)}</span>` : '';
     return `<div class="horaris">
       <h3>${tr({ca: 'Horaris d\'entrenament', es: 'Horarios de entrenamiento', en: 'Training times'})}${temporada}</h3>
@@ -82,6 +85,9 @@
       ${text ? `<p class="horaris-text">${esc(text)}</p>` : ''}
       ${sec.length ? `<h4>${tr({ca: 'Treball en sec', es: 'Trabajo en seco', en: 'Dry-land training'})}</h4>
       <table><tbody>${sec.map(fila).join('')}</tbody></table>` : ''}
+      ${lliure.length ? `<h4>${tr({ca: 'Accés lliure a la instal·lació', es: 'Acceso libre a la instalación', en: 'Open pool access'})}</h4>
+      <table><tbody>${lliure.map(fila).join('')}</tbody></table>` : ''}
+      ${nota ? `<p class="horaris-nota">${ambEnllacos(nota)}</p>` : ''}
     </div>`;
   }
   const salts = document.getElementById('salts');
@@ -103,7 +109,7 @@
     const davant = `${etiqueta}
         <h2>${esc(nom)}</h2>
         ${ent}
-        ${taulaHoraris(c.horaris || [], c.horarisText ? tr(c.horarisText) : '')}`;
+        ${taulaHoraris(c.horaris || [], c.horarisText ? tr(c.horarisText) : '', c.notaHoraris ? tr(c.notaHoraris) : '')}`;
     if (!desc.length) return `<article class="targeta categoria" id="${esc(c.id)}">${foto}<div class="targeta-cos">${davant}</div></article>`;
     // Amb descripció: el costat del text és una targeta que gira (davant: horaris; darrere: descripció)
     return `<article class="targeta categoria" id="${esc(c.id)}">
