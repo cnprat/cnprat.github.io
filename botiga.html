@@ -54,7 +54,14 @@
     ant:   {ca: 'Foto anterior', es: 'Foto anterior', en: 'Previous photo'},
     seg:   {ca: 'Foto següent', es: 'Foto siguiente', en: 'Next photo'},
     amplia:{ca: 'Amplia la foto', es: 'Amplía la foto', en: 'Enlarge photo'},
+    talles:{ca: 'Talles', es: 'Tallas', en: 'Sizes'},
+    junior:{ca: 'Júnior', es: 'Júnior', en: 'Junior'},
+    adult: {ca: 'Adult', es: 'Adulto', en: 'Adult'},
   };
+  // Una fila de talles; amb etiqueta ("Júnior"/"Adult") quan l'article té els dos models
+  const filaTalles = (llista, etiq) => (llista || []).length
+    ? `<div class="talles" aria-label="${tr(T.talles)}${etiq ? ' ' + tr(etiq) : ''}">${etiq ? `<b class="talles-model">${tr(etiq)}</b>` : ''}${llista.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
+    : '';
   const FL = {
     '-1': '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     '1':  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
@@ -78,11 +85,16 @@
     return `<article class="targeta producte">
       ${img}
       ${a.esgotat ? `<span class="etiqueta esgotat">${tr({ca: 'Esgotat', es: 'Agotado', en: 'Sold out'})}</span>` : ''}
+      ${a.poquesTalles ? `<span class="rotul-poques">${tr({ca: 'Poques talles (consulta)', es: 'Pocas tallas (consultar)', en: 'Few sizes left (ask)'})}</span>` : ''}
       <div class="targeta-cos">
         <h3>${esc(nom)}</h3>
         <p>${esc(camp(a, 'descripcio'))}</p>
-        ${(a.talles || []).length ? `<div class="talles" aria-label="${tr({ca: 'Talles', es: 'Tallas', en: 'Sizes'})}">${a.talles.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-        <div class="preu">${preu(a.preu)}</div>
+        ${(a.tallesJunior || []).length
+          ? filaTalles(a.tallesJunior, T.junior) + filaTalles(a.talles, T.adult)
+          : filaTalles(a.talles)}
+        <div class="preu">${typeof a.preuJunior === 'number' && a.preuJunior !== a.preu
+          ? `<span class="preu-model">${tr(T.junior)}</span> ${preu(a.preuJunior)} <span class="preu-model">· ${tr(T.adult)}</span> ${preu(a.preu)}`
+          : preu(a.preu)}</div>
       </div></article>`;
   }).join('');
   document.getElementById('comComprar').textContent = camp(B, 'comComprar');

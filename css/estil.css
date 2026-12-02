@@ -409,8 +409,13 @@ a.pag-num:hover,a.pag-fletxa:hover{background:var(--aigua);color:var(--blau-fosc
 .producte .preu{font-family:var(--font-titol);font-weight:700;font-size:1.5rem;color:var(--blau-fosc);margin-top:auto;padding-top:10px}
 .talles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .talles span{font-size:.82rem;font-weight:700;border:1.5px solid var(--linia);border-radius:8px;padding:1px 8px;color:var(--gris)}
+.talles-model{font-family:var(--font-titol);font-size:.82rem;font-weight:700;color:var(--blau-fosc);align-self:center;min-width:4.2em}
+.preu-model{font-size:.9rem;font-weight:600;color:var(--gris)}
 .producte{position:relative}
 .producte .esgotat{position:absolute;top:14px;left:14px;background:var(--tinta);color:#fff;z-index:2}
+/* Rètol en diagonal a la cantonada (p. ex. "Poques talles") */
+.rotul-poques{position:absolute;top:74px;right:-58px;width:300px;transform:rotate(45deg);background:#C8102E;color:#fff;text-align:center;font-family:var(--font-titol);font-weight:700;font-size:1rem;line-height:1.2;padding:8px 0;letter-spacing:.01em;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2;pointer-events:none}
+.producte .fletxa{z-index:3}
 /* Fotos del producte: es passen amb fletxes i s'amplien en clicar */
 .producte-fotos{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 45%,#fff 0%,var(--aigua) 75%)}
 .fotos-obre{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
