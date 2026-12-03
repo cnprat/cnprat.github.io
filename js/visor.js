@@ -8,7 +8,8 @@
      data-visor-grup o les classes .fotos, .galeria, .noticia-galeria.
    - Es tanca clicant la foto o fora, amb la ×, o amb Esc.
    - Des d'una altra pàgina: window.obreVisor(fotos, index, opcions)
-       fotos   [{ src, text }]
+       fotos   [{ src, text }]  ·  un vídeo: { src, text, video: true, portada }
+               opcional: enllac: { href, text } (surt al peu, al costat del text)
        opcions { onCanvi(index)    avisa quan es canvia de foto
                  clar: true        fons clar darrere la foto (PNG transparents) }
    ===================================================================== */
@@ -24,7 +25,7 @@
   const ES_IMATGE = /\.(jpe?g|png|webp|gif|avif)([?#].*)?$/i;
   const GRUP = '[data-visor-grup], .fotos, .galeria, .noticia-galeria';
 
-  let dlg, img, peu, compta, fletxes, fotos = [], idx = 0, opcions = {};
+  let dlg, img, vid, peu, enllac, compta, fletxes, fotos = [], idx = 0, opcions = {};
 
   function crea() {
     dlg = document.createElement('dialog');
@@ -32,20 +33,23 @@
     dlg.setAttribute('aria-label', tr(T.visor));
     dlg.innerHTML = `<div class="visor-cos">
         <img class="visor-img" alt="">
+        <video class="visor-img visor-video" controls playsinline preload="metadata" hidden></video>
         <button class="visor-fletxa ant" type="button" data-pas="-1" aria-label="${tr(T.ant)}">${FLETXA(-1)}</button>
         <button class="visor-fletxa seg" type="button" data-pas="1" aria-label="${tr(T.seg)}">${FLETXA(1)}</button>
         <button class="visor-tanca" type="button" aria-label="${tr(T.tanca)}">&times;</button>
-        <div class="visor-peu"><span class="visor-text"></span><span class="visor-compta"></span></div>
+        <div class="visor-peu"><span class="visor-text"></span><a class="visor-enllac" hidden></a><span class="visor-compta"></span></div>
       </div>`;
     document.body.appendChild(dlg);
-    img = dlg.querySelector('.visor-img');
+    img = dlg.querySelector('img.visor-img');
+    vid = dlg.querySelector('video');
     peu = dlg.querySelector('.visor-text');
+    enllac = dlg.querySelector('.visor-enllac');
     compta = dlg.querySelector('.visor-compta');
     fletxes = dlg.querySelectorAll('.visor-fletxa');
 
     fletxes.forEach(b => b.addEventListener('click', () => passa(+b.dataset.pas)));
-    // Qualsevol clic que no sigui una fletxa (la foto, el fons, la ×) tanca el visor
-    dlg.addEventListener('click', e => { if (!e.target.closest('.visor-fletxa')) dlg.close(); });
+    // Qualsevol clic que no sigui una fletxa ni el vídeo (la foto, el fons, la ×) tanca el visor
+    dlg.addEventListener('click', e => { if (!e.target.closest('.visor-fletxa, video')) dlg.close(); });
     dlg.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft') { e.preventDefault(); passa(-1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); passa(1); }
@@ -60,6 +64,8 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { passa(dx < 0 ? 1 : -1); e.preventDefault(); }
     });
     dlg.addEventListener('close', () => {
+      vid.pause();
+      vid.removeAttribute('src'); vid.load();   // atura la descàrrega del vídeo
       document.documentElement.classList.remove('visor-obert');
       if (opcions.retorn && opcions.retorn.focus) opcions.retorn.focus({ preventScroll: true });
     });
@@ -67,13 +73,31 @@
 
   function pinta() {
     const f = fotos[idx];
-    img.src = f.src;
+    img.hidden = !!f.video;
+    vid.hidden = !f.video;
+    if (f.video) {
+      img.removeAttribute('src');
+      vid.poster = f.portada || '';
+      vid.src = f.src;
+      vid.setAttribute('aria-label', f.text || '');
+      const p = vid.play();
+      if (p && p.catch) p.catch(() => {});   // si el navegador no deixa reproduir sol, es queda amb el botó de play
+    } else {
+      if (!vid.paused) vid.pause();
+      vid.removeAttribute('src');
+      img.src = f.src;
+    }
     img.alt = f.text || '';
     peu.textContent = f.text || '';
+    enllac.hidden = !f.enllac;
+    if (f.enllac) { enllac.href = f.enllac.href; enllac.textContent = f.enllac.text + ' →'; }
     compta.textContent = fotos.length > 1 ? `${idx + 1} / ${fotos.length}` : '';
     fletxes.forEach(b => { b.hidden = fotos.length < 2; });
     // Precarrega les fotos del costat perquè el canvi sigui immediat
-    if (fotos.length > 1) [idx + 1, idx - 1].forEach(i => { new Image().src = fotos[(i + fotos.length) % fotos.length].src; });
+    if (fotos.length > 1) [idx + 1, idx - 1].forEach(i => {
+      const v = fotos[(i + fotos.length) % fotos.length];
+      if (!v.video) new Image().src = v.src;
+    });
   }
 
   function passa(pas) {

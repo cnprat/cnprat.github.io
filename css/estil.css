@@ -74,6 +74,7 @@ p{margin:0 0 1em}
 .menu ul{list-style:none;margin:0;padding:0}
 .menu>ul{display:flex;align-items:center;gap:2px}
 .menu a,.menu .mes-boto{display:flex;align-items:center;gap:6px;font-family:var(--font-titol);font-weight:500;font-size:1.05rem;color:var(--blau-fosc);text-decoration:none;padding:8px 13px;border-radius:999px;background:none;border:0;cursor:pointer;white-space:nowrap}
+@media (max-width:1340px){.menu a,.menu .mes-boto{padding:8px 9px;gap:4px}}
 .menu a:hover,.menu .mes-boto:hover{background:var(--aigua);color:var(--blau-fosc)}
 .menu a[aria-current="page"],.menu a[aria-current="true"]{background:var(--blau-fosc);color:#fff}
 .menu .mes-boto[data-actiu]{box-shadow:inset 0 0 0 2px var(--blau-fosc)}
@@ -459,6 +460,8 @@ html.visor-obert{overflow:hidden}
 .visor-fletxa:focus-visible,.visor-tanca:focus-visible{outline:3px solid var(--blau-cel);outline-offset:2px}
 .visor-peu{position:absolute;left:80px;right:80px;bottom:18px;display:flex;justify-content:center;gap:14px;color:#fff;font-family:var(--font-titol);font-weight:500;text-align:center;pointer-events:none}
 .visor-compta{opacity:.75;white-space:nowrap}
+.visor-enllac{pointer-events:auto;color:#fff;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.visor-enllac:hover{color:var(--blau-cel)}
 @media (max-width:600px){
   .visor-cos{padding:64px 8px 78px}
   .visor-img{max-width:calc(100vw - 16px);max-height:calc(100vh - 142px);max-height:calc(100dvh - 142px)}
@@ -581,3 +584,63 @@ html[lang="en"] body [lang]:not([lang="en"]){display:none!important}
   .idiomes{margin-left:auto}
   .hamburguesa{margin-left:8px}
 }
+
+/* ---------- Galeria: mosaic de fotos i vídeos agrupats per mes ---------- */
+.galeria-barra{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 24px}
+.galeria-barra .filtre-anys{margin:0}
+.filtre-tipus{display:flex;gap:6px;padding:4px;background:#fff;border:1.5px solid var(--linia);border-radius:999px}
+.filtre-tipus .xip{border:0;min-height:34px;padding:4px 14px}
+.galeria-resum{margin:14px 0 6px;color:var(--gris);font-weight:700;font-size:.95rem}
+.galeria-resum:empty{display:none}
+/* Mode neteja (galeria.html?edita): marcar fotos per amagar-les */
+.galeria-neteja{position:sticky;top:calc(var(--alt-capcalera) + 8px);z-index:6;margin:0 0 18px;padding:14px 18px;border-radius:16px;background:#fff4f0;border:2px solid #C8102E;box-shadow:0 12px 26px -18px rgba(0,0,0,.5)}
+.galeria-neteja p{margin:0 0 10px}
+.galeria-neteja-accions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.galeria-neteja-accions .boto{padding:9px 18px;font-size:.98rem}
+.galeria-neteja-accions .boto:disabled{opacity:.45;cursor:default;transform:none}
+.galeria-neteja-compta{font-weight:800;color:#C8102E}
+.galeria-neteja-surt{margin-left:auto;font-weight:600}
+.galeria-neteja-llista{display:block;width:100%;min-height:110px;margin-top:10px;font:.85rem/1.4 monospace}
+.tessela.marcada img{filter:grayscale(1);opacity:.55}
+.tessela.marcada::after{content:"✕";opacity:1;display:grid;place-items:center;background:rgba(200,16,46,.35);color:#fff;font-size:2.6rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.tessela.marcada{outline:4px solid #C8102E;outline-offset:-4px}
+.gal-mes{margin-top:34px}
+.gal-mes-cap{position:sticky;top:var(--alt-capcalera);z-index:5;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;
+  padding:14px 0 12px;margin-bottom:10px;background:rgba(246,250,254,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:2px solid var(--linia)}
+.gal-mes-cap h2{margin:0;font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.05;color:var(--blau-fosc)}
+.gal-mes-nom{text-transform:capitalize}
+.gal-mes-any{color:var(--taronja-text)}
+.gal-mes-compta{color:var(--gris);font-weight:700;font-size:.95rem}
+/* Mosaic justificat: cada peça és tan ampla com li toca per la seva proporció (--ar) i
+   les files s'estiren fins a omplir l'amplada. L'última fila no s'estira (::after). */
+.galeria-mesos{--alt:230px;--gap:8px}
+.mosaic{display:flex;flex-wrap:wrap;gap:var(--gap)}
+.mosaic::after{content:"";flex-grow:1000000}
+.tessela{position:relative;display:block;flex-basis:calc(var(--ar) * var(--alt));min-width:0;max-height:calc(var(--alt) * 1.5);overflow:hidden;border-radius:14px;
+  background:linear-gradient(135deg,var(--aigua-2),var(--aigua));isolation:isolate;
+  opacity:0;transform:translateY(14px) scale(.98);transition:opacity .5s ease var(--d,0ms),transform .5s cubic-bezier(.2,.7,.3,1) var(--d,0ms),box-shadow .25s}
+.tessela.llesta{opacity:1;transform:none}
+.tessela::before{content:"";display:block;padding-bottom:calc(100% / var(--ar))}   /* manté la proporció: totes les peces d'una fila fan la mateixa alçada */
+.tessela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.3,1),filter .3s}
+.tessela::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,36,92,.55));opacity:0;transition:opacity .3s;pointer-events:none}
+.tessela:hover,.tessela:focus-visible{box-shadow:0 16px 30px -16px rgba(0,49,121,.7);z-index:1}
+.tessela:hover img,.tessela:focus-visible img{transform:scale(1.07)}
+.tessela:hover::after,.tessela:focus-visible::after{opacity:1}
+.tessela:focus-visible{outline:3px solid var(--blau-cel);outline-offset:2px}
+.tessela-play{position:absolute;left:50%;top:50%;z-index:1;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-items:center;
+  color:var(--taronja-viu);background:rgba(255,255,255,.93);box-shadow:0 10px 26px -8px rgba(0,0,0,.55);transition:transform .3s,background .3s,color .3s}
+.tessela-play svg{width:28px;height:28px;margin-left:3px}
+.tessela:hover .tessela-play{transform:scale(1.12);background:var(--taronja-viu);color:#fff}
+.tessela-durada{position:absolute;right:10px;bottom:10px;z-index:1;font-family:var(--font-titol);font-weight:600;font-size:.82rem;color:#fff;background:rgba(0,20,52,.72);border-radius:999px;padding:2px 9px}
+.es-video::after{opacity:.6}
+.visor-video{cursor:auto;background:#000}
+.visor-video:focus{outline:none}
+@media (max-width:900px){.galeria-mesos{--alt:180px}}
+@media (max-width:600px){
+  .galeria-mesos{--alt:120px;--gap:5px}
+  .tessela{border-radius:9px}
+  .tessela-play{width:42px;height:42px;margin:-21px 0 0 -21px}.tessela-play svg{width:20px;height:20px}
+  .galeria-barra{flex-direction:column-reverse}
+  .filtre-tipus{align-self:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.tessela{transition:none;transform:none}.tessela img{transition:none}}

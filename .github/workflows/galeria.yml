@@ -1,0 +1,63 @@
+# Cada cop que es puja, canvia o esborra una foto o un vídeo de la galeria
+# (per exemple des de Pages CMS), es corregeix una data (galeria/correccions.json)
+# o s'amaga una foto (galeria/amagades.json):
+#   1. Llegeix la data de les fotos i vídeos nous, els optimitza (sense dades GPS)
+#      i en fa les miniatures del mosaic.
+#   2. Afegeix les fotos de les notícies (amb la data de la notícia) i les de la pàgina
+#      Història (galeria/historia.json), i en fa les miniatures.
+#   3. Regenera galeria/galeria.js, que és el que llegeix la pàgina galeria.html.
+# També s'executa quan acaba "Actualitzar notícies" (que optimitza abans les fotos noves).
+# Instruccions: galeria/COM-PUBLICAR.md
+name: Actualitzar galeria
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'imatges/galeria/**'
+      - 'imatges/historia/**'
+      - 'galeria/correccions.json'
+      - 'galeria/historia.json'
+      - 'galeria/amagades.json'
+      - 'galeria/galeria.json'
+  workflow_run:
+    workflows: ['Actualitzar notícies']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: galeria
+  cancel-in-progress: false
+
+jobs:
+  galeria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50   # per saber quin dia es va pujar cada fitxer (si no té data pròpia)
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepara les fotos i vídeos i genera galeria.js
+        run: |
+          pip install --quiet pillow imageio-ffmpeg
+          python .github/scripts/galeria.py
+
+      - name: Desa els canvis
+        run: |
+          git add -A imatges/galeria imatges/galeria-mini galeria
+          if git diff --cached --quiet; then
+            echo "No hi ha res a actualitzar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualitza la galeria"
+          git pull --rebase origin main
+          git push origin HEAD:main

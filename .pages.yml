@@ -11,8 +11,51 @@ media:
     output: /imatges/noticies
     extensions: [jpg, jpeg, png, webp]   # els navegadors no mostren HEIC: el mòbil l'ha de convertir a JPG
     rename: safe
+  - name: galeria
+    label: Galeria (fotos i vídeos)
+    input: imatges/galeria
+    output: /imatges/galeria
+    # En desar, una GitHub Action (.github/workflows/galeria.yml) llegeix la data de cada foto,
+    # les optimitza i converteix els vídeos a MP4. Instruccions: galeria/COM-PUBLICAR.md
+    extensions: [jpg, jpeg, png, webp, mp4, mov, m4v]
+    rename: safe
 
 content:
+  - name: galeria-correccions
+    label: "Galeria: corregir dates"
+    type: file
+    path: galeria/correccions.json
+    format: json
+    fields:
+      - name: correccions
+        label: Fotos o vídeos amb la data equivocada
+        description: Tria la foto o el vídeo i posa-hi la data bona (n'hi ha prou que el mes sigui correcte). En desar, la galeria es reordena sola en un parell de minuts.
+        type: object
+        list: true
+        fields:
+          - name: element
+            label: Foto o vídeo
+            type: file
+            required: true
+            options: { media: galeria }
+          - name: data
+            label: Data correcta
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+
+  - name: galeria-amagades
+    label: "Galeria: amagar fotos"
+    type: file
+    path: galeria/amagades.json
+    format: json
+    fields:
+      - name: fotos
+        label: Fotos que no han de sortir a la galeria
+        description: Una foto per línia. La llista es fa a la galeria en mode neteja (galeria.html?edita), amb el botó "Copia la llista", i s'enganxa aquí al final. Per tornar a mostrar una foto, esborra'n la línia. Les fotos continuen a la seva notícia.
+        type: text
+
   - name: noticies
     label: Notícies
     type: collection

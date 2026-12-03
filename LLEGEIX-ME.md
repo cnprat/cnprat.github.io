@@ -11,6 +11,7 @@ index.html            Inici: portada, vídeo, últimes notícies, properes compe
 historia.html         El club · Història del club
 piscina.html          El club · La piscina (fotos a imatges/instalacions/)
 noticies.html         Llista de notícies i notícia sencera (noticies.html?n=AAAAMMDD-titol)
+galeria.html          Galeria: fotos i vídeos propis + fotos de notícies i d'Història, per mes (instruccions a galeria/COM-PUBLICAR.md)
 categories.html       Categories: entrenadors, horaris i descripció → dades a dades/categories.js
 botiga.html           Botiga del club                → dades a dades/botiga.js
 casal.html            Més · Casal d'estiu
@@ -21,8 +22,9 @@ avis-legal.html       Més · Avís legal
 calendari/            Calendari de competicions (instruccions a calendari/EDITAR.md)
 marques/              Marques dels nedadors (vegeu "Marques" més avall)
 noticies/             Una notícia = un fitxer JSON + noticies.js generat (instruccions a noticies/COM-PUBLICAR.md)
-.pages.yml            Configuració de Pages CMS (panell per publicar notícies)
-.github/              GitHub Action que optimitza les fotos de notícies i regenera noticies/noticies.js
+galeria/              Dates de la galeria (galeria.json), correccions i galeria.js generat
+.pages.yml            Configuració de Pages CMS (panell per publicar notícies i fotos de la galeria)
+.github/              GitHub Actions que optimitzen les fotos i regeneren noticies/noticies.js i galeria/galeria.js
 dades/                Dades de categories i botiga
 css/estil.css         Colors, tipografies i estils de tota la web
 css/tipografies.css   Tipografies allotjades al web (fitxers a fonts/)
@@ -31,8 +33,9 @@ js/idioma.js          Idioma actiu (català, castellà, anglès)
 js/config.js          Xarxes socials, vídeo de YouTube i contacte
 js/comu.js            Menú, selector d'idioma i peu de pàgina (comuns a totes les pàgines)
 js/noticies.js        Lectura de les notícies
-js/visor.js           Visor de fotos ampliades (a totes les pàgines)
-imatges/              logo/, noticies/, historia/, categories/, botiga/, casal/, instalacions/
+js/galeria.js         Mosaic de la galeria
+js/visor.js           Visor de fotos i vídeos ampliats (a totes les pàgines)
+imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), historia/, categories/, botiga/, casal/, instalacions/
 ```
 
 ## Què s'edita on
@@ -41,6 +44,7 @@ imatges/              logo/, noticies/, historia/, categories/, botiga/, casal/,
 |---|---|
 | Canviar l'Instagram, el Facebook, el vídeo o el contacte | `js/config.js` |
 | Publicar una notícia | https://app.pagescms.org (vegeu `noticies/COM-PUBLICAR.md`) |
+| Afegir fotos o vídeos a la galeria, o corregir-ne la data | https://app.pagescms.org (vegeu `galeria/COM-PUBLICAR.md`) |
 | Canviar competicions | `calendari/dades.js` |
 | Canviar entrenadors, horaris, descripció o foto d'una categoria | `dades/categories.js` + `imatges/categories/` |
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |

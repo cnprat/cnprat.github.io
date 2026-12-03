@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ca"
+  data-titol-es="Galería | Club Natació Prat" data-titol-en="Gallery | Club Natació Prat"
+  data-desc-es="Fotos y vídeos del Club Natació Prat." data-desc-en="Photos and videos from Club Natació Prat.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria | Club Natació Prat</title>
+<meta name="description" content="Fotos i vídeos del Club Natació Prat.">
+<meta name="theme-color" content="#003179">
+<link rel="icon" href="imatges/logo/favicon.png">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tipografies.css">
+<link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/comu.js"></script>
+
+<main id="contingut">
+  <header class="cap-pagina">
+    <div class="contenidor">
+      <h1><span lang="ca">Galeria</span><span lang="es">Galería</span><span lang="en">Gallery</span></h1>
+      <p lang="ca">Entrenaments, competicions, trofeus i bons moments: el dia a dia del club en fotos i vídeos.</p>
+      <p lang="es">Entrenamientos, competiciones, trofeos y buenos momentos: el día a día del club en fotos y vídeos.</p>
+      <p lang="en">Training, competitions, trophies and good times: club life in photos and videos.</p>
+    </div>
+    <div class="onada" aria-hidden="true"></div>
+  </header>
+
+  <section class="seccio">
+    <div class="contenidor" id="galeria"></div>
+  </section>
+</main>
+
+<!-- Les fotos i vídeos són a imatges/galeria/ i la llista la genera .github/scripts/galeria.py -->
+<script src="galeria/galeria.js"></script>
+<script src="js/galeria.js"></script>
+</body>
+</html>
