@@ -56,6 +56,12 @@
     desmarca: { ca: 'Desmarca-les totes', es: 'Desmarcarlas todas', en: 'Unmark all' },
     surt: { ca: 'Surt del mode neteja', es: 'Salir del modo limpieza', en: 'Leave clean-up mode' },
     marca: { ca: 'Marca per amagar', es: 'Marcar para ocultar', en: 'Mark to hide' },
+    clau: { ca: 'Contrasenya', es: 'Contraseña', en: 'Password' },
+    clauAjuda: { ca: 'Escriu la contrasenya per marcar les fotos que no han de sortir a la galeria.',
+      es: 'Escribe la contraseña para marcar las fotos que no deben salir en la galería.',
+      en: 'Enter the password to mark the photos that should not appear in the gallery.' },
+    entra: { ca: 'Entra', es: 'Entrar', en: 'Enter' },
+    clauMal: { ca: 'Contrasenya incorrecta', es: 'Contraseña incorrecta', en: 'Wrong password' },
   };
   const NETEJA = new URLSearchParams(location.search).has('edita');
   const CLAU_NETEJA = 'galeria-amagar';
@@ -330,8 +336,45 @@
   }
 
   const arrel = document.getElementById('galeria');
-  try { munta(arrel); } catch (e) {
-    arrel.innerHTML = `<div class="avis-pendent"><div><strong>${tr(T.error)}</strong> <code>galeria/galeria.js</code></div></div>`;
-    console.error(e);
+  function inicia() {
+    try { munta(arrel); } catch (e) {
+      arrel.innerHTML = `<div class="avis-pendent"><div><strong>${tr(T.error)}</strong> <code>galeria/galeria.js</code></div></div>`;
+      console.error(e);
+    }
   }
+
+  // El mode neteja demana una contrasenya. Només se'n guarda el resum SHA-256 (per canviar-la:
+  // printf '%s' 'NovaClau' | sha256sum). No és seguretat de veritat (la web és pública i estàtica):
+  // el mode neteja només fa una llista; amagar fotos de debò requereix entrar a Pages CMS.
+  const RESUM_CLAU = '4e8e5032bbd4198e700ac9d73f049a295a38d019553457c833f3e0c63d81f081';
+  const CLAU_OK = 'galeria-neteja-ok';
+  async function resum(text) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  function demanaClau() {
+    arrel.innerHTML = `<form class="galeria-neteja galeria-clau">
+        <p><strong>${tr(T.netejaTitol)}.</strong> ${tr(T.clauAjuda)}</p>
+        <div class="galeria-neteja-accions">
+          <input type="password" autocomplete="current-password" aria-label="${tr(T.clau)}" placeholder="${tr(T.clau)}" required>
+          <button type="submit" class="boto boto-primari">${tr(T.entra)}</button>
+          <span class="galeria-neteja-compta" aria-live="polite"></span>
+          <a class="galeria-neteja-surt" href="${esc(location.pathname)}">${tr(T.surt)}</a>
+        </div>
+      </form>`;
+    const form = arrel.querySelector('form'), camp = form.querySelector('input');
+    camp.focus();
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (await resum(camp.value) === RESUM_CLAU) {
+        sessionStorage.setItem(CLAU_OK, RESUM_CLAU);
+        inicia();
+      } else {
+        form.querySelector('.galeria-neteja-compta').textContent = tr(T.clauMal);
+        camp.select();
+      }
+    });
+  }
+
+  if (NETEJA && sessionStorage.getItem(CLAU_OK) !== RESUM_CLAU) demanaClau(); else inicia();
 })();

@@ -600,6 +600,8 @@ html[lang="en"] body [lang]:not([lang="en"]){display:none!important}
 .galeria-neteja-accions .boto:disabled{opacity:.45;cursor:default;transform:none}
 .galeria-neteja-compta{font-weight:800;color:#C8102E}
 .galeria-neteja-surt{margin-left:auto;font-weight:600}
+.galeria-clau{position:static;max-width:640px}
+.galeria-clau input{font:inherit;padding:9px 14px;border:2px solid var(--blau-fosc);border-radius:999px;min-width:0;flex:1 1 180px}
 .galeria-neteja-llista{display:block;width:100%;min-height:110px;margin-top:10px;font:.85rem/1.4 monospace}
 .tessela.marcada img{filter:grayscale(1);opacity:.55}
 .tessela.marcada::after{content:"✕";opacity:1;display:grid;place-items:center;background:rgba(200,16,46,.35);color:#fff;font-size:2.6rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.5)}

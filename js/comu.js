@@ -21,13 +21,13 @@
       [{ ca: 'La piscina', es: 'La piscina', en: 'Our pool' }, 'piscina.html'],
     ]],
     [{ ca: 'Notícies', es: 'Noticias', en: 'News' }, 'noticies.html'],
-    [{ ca: 'Galeria', es: 'Galería', en: 'Gallery' }, 'galeria.html'],
     // futur=1: amaga les competicions passades · filtres=0: sense panell de filtres
     [{ ca: 'Calendari', es: 'Calendario', en: 'Calendar' }, 'calendari/index.html?futur=1&filtres=0'],
     // Marques no surt al menú: s'hi entra des de la pàgina de Categories (i llavors Categories surt marcat)
     [{ ca: 'Categories', es: 'Categorías', en: 'Age groups' }, 'categories.html', ['marques/web_publicar/index.html']],
     [{ ca: 'Botiga', es: 'Tienda', en: 'Shop' }, 'botiga.html'],
     [{ ca: 'Més', es: 'Más', en: 'More' }, [
+      [{ ca: 'Galeria', es: 'Galería', en: 'Gallery' }, 'galeria.html'],
       [{ ca: "Casal d'estiu", es: 'Casal de verano', en: 'Summer camp' }, 'casal.html'],
       [{ ca: 'Tarifes', es: 'Tarifas', en: 'Fees' }, 'tarifes.html'],
       [{ ca: 'Documentació', es: 'Documentación', en: 'Documents' }, 'documentacio.html'],

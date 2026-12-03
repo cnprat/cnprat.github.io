@@ -64,7 +64,9 @@ mes (`"2021-12"`). Són dates aproximades: si en saps la bona, canvia-la. Per af
 Serveix per a totes les fotos: les de la galeria, les de les notícies i les d'Història. La foto **no s'esborra**:
 continua a la seva notícia o a Història, però deixa de sortir a la galeria.
 
-1. Obre la galeria en **mode neteja**: https://cnprat.github.io/galeria.html?edita
+1. Obre la galeria en **mode neteja**: https://cnprat.github.io/galeria.html?edita i escriu-hi la
+   contrasenya (la té la persona que porta la web; no l'apuntis aquí, que aquest fitxer és públic).
+   Mentre no tanquis la pestanya, no la tornarà a demanar.
 2. Toca les fotos que no vols (es posen en vermell amb una ✕; si t'equivoques, torna-la a tocar). Pots canviar
    d'any i de pàgina: les marcades es recorden en aquest navegador.
 3. Clica **Copia la llista**.
