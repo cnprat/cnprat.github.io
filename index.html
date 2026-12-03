@@ -40,10 +40,15 @@
     </script>
     <div class="contenidor hero-in">
       <div class="hero-text">
-        <p class="hero-pre">El Prat de Llobregat</p>
-        <h1 lang="ca">Neda amb el <span>Club <em class="natacio">Natació</em> Prat</span></h1>
-        <h1 lang="es">Nada con el <span>Club <em class="natacio">Natació</em> Prat</span></h1>
-        <h1 lang="en">Swim with <span>Club <em class="natacio">Natació</em> Prat</span></h1>
+        <p class="hero-pre"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>El Prat de Llobregat</p>
+        <!-- Lema amb l'estil del logo: majúscules i doble contorn (data-t = el text, per dibuixar el contorn).
+             El nom del club no es veu (ja surt al logo), però hi és per als cercadors i els lectors de pantalla. -->
+        <h1 class="hero-marca">
+          <span class="ocult">Club Natació Prat. </span>
+          <span lang="ca"><span class="lletra-logo blau" data-t="VINE" style="--r:-5deg;--d:0.0s"><b>VINE</b></span> <span class="lletra-logo blau" data-t="A" style="--r:2deg;--d:0.1s"><b>A</b></span> <span class="lletra-logo" data-t="NEDAR" style="--r:-3deg;--d:0.2s"><b>NEDAR</b></span> <i class="salt"></i> <span class="lletra-logo blau" data-t="AMB" style="--r:4deg;--d:0.3s"><b>AMB</b></span> <span class="lletra-logo" data-t="NOSALTRES!" style="--r:-2deg;--d:0.4s"><b>NOSALTRES!</b></span></span>
+          <span lang="es"><span class="lletra-logo blau" data-t="¡VEN" style="--r:-5deg;--d:0.0s"><b>¡VEN</b></span> <span class="lletra-logo blau" data-t="A" style="--r:2deg;--d:0.1s"><b>A</b></span> <span class="lletra-logo" data-t="NADAR" style="--r:-3deg;--d:0.2s"><b>NADAR</b></span> <i class="salt"></i> <span class="lletra-logo blau" data-t="CON" style="--r:4deg;--d:0.3s"><b>CON</b></span> <span class="lletra-logo" data-t="NOSOTROS!" style="--r:-2deg;--d:0.4s"><b>NOSOTROS!</b></span></span>
+          <span lang="en"><span class="lletra-logo blau" data-t="COME" style="--r:-5deg;--d:0.0s"><b>COME</b></span> <span class="lletra-logo" data-t="SWIM" style="--r:2deg;--d:0.1s"><b>SWIM</b></span> <i class="salt"></i> <span class="lletra-logo blau" data-t="WITH" style="--r:-3deg;--d:0.2s"><b>WITH</b></span> <span class="lletra-logo" data-t="US!" style="--r:4deg;--d:0.3s"><b>US!</b></span></span>
+        </h1>
         <p class="hero-lead" lang="ca">Escola, competició i màster. Una piscina plena de gent que s'estima l'aigua.</p>
         <p class="hero-lead" lang="es">Escuela, competición y máster. Una piscina llena de gente que ama el agua.</p>
         <p class="hero-lead" lang="en">Swimming school, competition and masters. A pool full of people who love the water.</p>
@@ -102,6 +107,95 @@
       </div>
       <div class="properes" id="properes"></div>
     </div>
+  </section>
+
+  <!-- LA CANÇÓ DEL CLUB: quan la secció entra a la pantalla, les paraules s'il·luminen com en un
+       karaoke i el crit final surt amb l'estil del logo i un esquitx. La lletra és l'original (en castellà). -->
+  <section class="canco" id="canco">
+    <div class="canco-llum" aria-hidden="true"></div>
+    <div class="contenidor canco-in">
+      <p class="canco-pre"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3v10.6A4 4 0 1 0 11 17V7h8V3H9z"/></svg>
+        <span lang="ca">La cançó del club</span><span lang="es">La canción del club</span><span lang="en">The club song</span></p>
+      <p class="canco-intro" lang="ca">La cantem tots junts abans de saltar a l'aigua a cada competició.</p>
+      <p class="canco-intro" lang="es">La cantamos todos juntos antes de saltar al agua en cada competición.</p>
+      <p class="canco-intro" lang="en">We sing it together before diving in at every competition.</p>
+      <blockquote class="canco-lletra">
+        <p>Tenemos un equipo, un equipo de verdad,</p>
+        <p>que cuando salta al agua no para de nadar.</p>
+        <p>Si alguna vez perdemos será casualidad.</p>
+        <p>Por eso siempre digo…</p>
+        <p class="canco-crit">¡Que el Prat va a ganar!</p>
+      </blockquote>
+      <button type="button" class="boto boto-blanc canco-torna" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+        <span lang="ca">Canta-la un altre cop</span><span lang="es">Cántala otra vez</span><span lang="en">Sing it again</span>
+      </button>
+    </div>
+    <script>
+    /* Karaoke de la cançó. PAS = segons per paraula; PAUSA = entre línies. */
+    (function () {
+      const PAS = 0.24, PAUSA = 0.4;
+      const sec = document.getElementById('canco');
+      const linies = [...sec.querySelectorAll('.canco-lletra p')];
+      const crit = sec.querySelector('.canco-crit');
+      const torna = sec.querySelector('.canco-torna');
+      // Cada paraula en un <span>; les del crit, amb l'estil del logo (PRAT i GANAR en taronja)
+      linies.forEach(p => {
+        const esCrit = p === crit;
+        p.innerHTML = p.textContent.trim().split(/\s+/).map((w, i) => {
+          const t = esCrit ? w.toUpperCase() : w;
+          return esCrit
+            ? `<span class="lletra-logo${/PRAT|GANAR/.test(t) ? '' : ' blau'}" data-t="${t}" style="--r:${[-6, 4, -3, 5, -4, 3][i % 6]}deg"><b>${t}</b></span>`
+            : `<span>${t}</span>`;
+        }).join(' ');
+        if (esCrit) p.setAttribute('aria-label', p.textContent.replace(/\s+/g, ' '));
+      });
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (quiet) { sec.classList.add('cantada'); return; }
+
+      let rellotges = [];
+      function canta() {
+        rellotges.forEach(clearTimeout); rellotges = [];
+        sec.classList.remove('cantada', 'esclata');
+        sec.querySelectorAll('.canco-lletra span').forEach(s => s.classList.remove('on'));
+        sec.querySelectorAll('.esquitx').forEach(e => e.remove());
+        torna.hidden = true;
+        let t = 0.3;
+        linies.forEach(p => {
+          const ws = [...p.children];
+          if (p === crit) t += PAUSA;
+          ws.forEach(w => {
+            rellotges.push(setTimeout(() => w.classList.add('on'), t * 1000));
+            t += p === crit ? 0.16 : PAS;
+          });
+          t += PAUSA;
+        });
+        // Final: sacsejada i esquitx de gotes
+        rellotges.push(setTimeout(() => { sec.classList.add('esclata'); esquitx(); }, (t - PAUSA) * 1000));
+        rellotges.push(setTimeout(() => { sec.classList.add('cantada'); torna.hidden = false; }, (t + 0.8) * 1000));
+      }
+      function esquitx() {
+        const e = document.createElement('div');
+        e.className = 'esquitx';
+        e.setAttribute('aria-hidden', 'true');
+        const colors = ['#FF7A1A', '#2F7BE0', '#fff', '#FFB347', '#7FC8FF'];
+        let html = '';
+        for (let i = 0; i < 42; i++) {
+          const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260;
+          html += `<i style="--dx:${(Math.cos(a) * d * 1.6).toFixed(0)}px;--dy:${(Math.sin(a) * d - 60).toFixed(0)}px;--s:${(6 + Math.random() * 12).toFixed(0)}px;--c:${colors[i % colors.length]};--t:${(0.7 + Math.random() * 0.6).toFixed(2)}s"></i>`;
+        }
+        e.innerHTML = html;
+        crit.appendChild(e);
+        setTimeout(() => e.remove(), 1800);
+      }
+      // Comença quan la secció es veu bé (només el primer cop; després, amb el botó)
+      const obs = new IntersectionObserver(es => {
+        if (es.some(x => x.isIntersecting)) { obs.disconnect(); canta(); }
+      }, { threshold: 0.45 });
+      obs.observe(sec.querySelector('.canco-lletra'));
+      torna.addEventListener('click', canta);
+    })();
+    </script>
   </section>
 
   <div class="senefa" aria-hidden="true"></div>
