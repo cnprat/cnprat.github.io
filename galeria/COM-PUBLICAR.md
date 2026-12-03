@@ -3,8 +3,9 @@
 La galeria (`galeria.html`) mostra en un mosaic, **agrupades per mes** i de la més nova a la més antiga:
 
 - les **fotos i vídeos de la galeria**, que es pugen des de **Pages CMS** (https://app.pagescms.org), com s'explica a sota;
-- **totes les fotos de les notícies**, amb la data de cada notícia. Surten soles: no cal fer res. Al visor hi ha
-  l'enllaç a la notícia. Les notícies antigues que només tenen l'any surten agrupades per any ("sense data exacta");
+- **les fotos de les notícies**, amb la data de cada notícia. Surten soles, llevat que a la notícia es desmarqui
+  **Fotos a la galeria** (Pages CMS). Al visor hi ha
+  l'enllaç a la notícia. Les notícies antigues que només tenen l'any surten agrupades per any, al final de l'any;
 - les **fotos de la pàgina Història**, amb una data aproximada (vegeu el punt 3).
 
 La posada en marxa de Pages CMS i com donar accés a altres persones són a `noticies/COM-PUBLICAR.md` (punts 1 i 2).
@@ -59,21 +60,36 @@ Les fotos de `imatges/historia/` que surten a la galeria, i la seva data, són a
 mes (`"2021-12"`). Són dates aproximades: si en saps la bona, canvia-la. Per afegir-hi una foto nova, posa-la a
 `imatges/historia/` i afegeix-ne una línia.
 
-## 4. Treure fotos de la galeria (neteja)
+## 4. Treure fotos de la galeria (mode neteja)
 
 Serveix per a totes les fotos: les de la galeria, les de les notícies i les d'Història. La foto **no s'esborra**:
 continua a la seva notícia o a Història, però deixa de sortir a la galeria.
 
-1. Obre la galeria en **mode neteja**: https://cnprat.github.io/galeria.html?edita i escriu-hi la
-   contrasenya (la té la persona que porta la web; no l'apuntis aquí, que aquest fitxer és públic).
-   Mentre no tanquis la pestanya, no la tornarà a demanar.
-2. Toca les fotos que no vols (es posen en vermell amb una ✕; si t'equivoques, torna-la a tocar). Pots canviar
-   d'any i de pàgina: les marcades es recorden en aquest navegador.
-3. Clica **Copia la llista**.
-4. A Pages CMS, **Galeria: amagar fotos**: posa't al final del quadre de text, **enganxa** (`Ctrl + V`) i **Save**.
-5. En un parell de minuts ja no surten. Torna al mode neteja i clica **Desmarca-les totes** si en queda alguna.
+1. Obre https://cnprat.github.io/galeria.html?edita
+2. El primer cop, enganxa-hi el teu **token de GitHub** (vegeu a sota) i clica **Entra**. Es queda guardat
+   en aquest navegador; per esborrar-lo, **Desconnecta**.
+3. Toca les fotos que no vols (es posen en vermell amb una ✕; si t'equivoques, torna-la a tocar). Pots canviar
+   d'any i de pàgina.
+4. Clica **Amaga-les**. En 2-3 minuts ja no surten a la galeria pública.
 
-Per tornar a mostrar una foto, esborra'n la línia a **Galeria: amagar fotos**.
+Per tornar a mostrar fotos: al mode neteja, **Amagades** → toca-les → **Torna-les a mostrar**.
+
+**Qui pot fer-ho**: qualsevol compte de GitHub amb permís d'escriptura al repositori (els mateixos que poden
+entrar a Pages CMS). Es gestiona a GitHub: repositori → *Settings* → *Collaborators* (o els equips de
+l'organització `cnprat`). Un token d'un compte sense permís no pot desar res.
+
+**Crear el token** (un cop per persona; caduca, com a molt, en un any):
+1. Amb el teu compte de GitHub, obre https://github.com/settings/personal-access-tokens/new
+2. *Token name*: per exemple «Galeria CN Prat». *Expiration*: el que vulguis.
+3. *Resource owner*: **cnprat**. *Repository access*: *Only select repositories* → **cnprat.github.io**.
+4. *Permissions* → *Add permissions* → **Contents** → **Read and write**.
+5. *Generate token*, copia'l (comença per `github_pat_`) i enganxa'l a la galeria. No el comparteixis.
+
+Si a *Resource owner* no surt `cnprat`, o el token queda "pending": un administrador de l'organització ha de
+permetre els tokens (*Organization settings* → *Personal access tokens* → *Allow access via fine-grained
+personal access tokens*) i, si cal, aprovar-lo a *Pending requests*.
+
+La llista de fotos amagades és a `galeria/amagades.json`; també es pot editar a Pages CMS, **Galeria: amagar fotos**.
 
 Per esborrar del tot una foto o un vídeo propi de la galeria (per exemple, si no s'havia de pujar):
 a Pages CMS, **Galeria (fotos i vídeos)** → menú `⋯` de la foto → **Delete**.
@@ -102,6 +118,6 @@ anys; amb vídeos, cal anar amb compte.
 | `galeria/galeria.json` | Data, mida i tipus de cada element (`origen` diu d'on ha sortit la data: `exif`, `video`, `nom`, `pujada`, `fitxer`, `manual` o `correccio`). |
 | `galeria/correccions.json` | Dates corregides des de Pages CMS. Manen sobre `galeria.json`. |
 | `galeria/historia.json` | Fotos de la pàgina Història i la seva data aproximada. |
-| `galeria/amagades.json` | Fotos que no surten a la galeria (una ruta per línia). Es fa des de Pages CMS. |
+| `galeria/amagades.json` | Fotos que no surten a la galeria (una ruta per línia). El desa el mode neteja (`galeria.html?edita`). |
 | `galeria/galeria.js` | El que llegeix la web. Es genera sol: no l'editis. |
 | `.github/scripts/galeria.py` | L'script que fa tot això. Es pot executar a l'ordinador des de l'arrel de la web: `python .github/scripts/galeria.py` (cal `pip install pillow imageio-ffmpeg`). |

@@ -53,7 +53,7 @@ content:
     fields:
       - name: fotos
         label: Fotos que no han de sortir a la galeria
-        description: Una foto per línia. La llista es fa a la galeria en mode neteja (galeria.html?edita), amb el botó "Copia la llista", i s'enganxa aquí al final. Per tornar a mostrar una foto, esborra'n la línia. Les fotos continuen a la seva notícia.
+        description: Una foto per línia. Normalment ho desa el mode neteja de la galeria (galeria.html?edita), on es marquen les fotos tocant-les. Per tornar a mostrar una foto, esborra'n la línia. Les fotos continuen a la seva notícia.
         type: text
 
   - name: noticies
@@ -87,6 +87,11 @@ content:
         description: Per a notícies antigues sense data exacta.
         type: boolean
         default: false
+      - name: a_la_galeria
+        label: Fotos a la galeria
+        description: Si està marcat, les fotos d'aquesta notícia surten també a la pàgina Galeria (amb la data de la notícia). Per treure'n només alguna, fes servir el mode neteja de la galeria.
+        type: boolean
+        default: true
       - name: imagen_miniatura
         label: Miniatura
         description: Foto petita de la llista i de la portada. Si la deixes buida, es fa servir la foto gran.

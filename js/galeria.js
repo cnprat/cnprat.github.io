@@ -6,10 +6,11 @@
    a galeria/COM-PUBLICAR.md). No cal tocar aquest fitxer per afegir fotos.
    L'estat va a l'adreça (?any=2026&tipus=video&p=2): el botó enrere
    funciona i es pot compartir l'enllaç.
-   MODE NETEJA (galeria.html?edita): tocar una foto la marca per amagar-la
-   (es recorda en aquest navegador, també en canviar de pàgina) i el botó
-   "Copia la llista" copia les rutes per enganxar-les a Pages CMS,
-   "Galeria: amagar fotos" (galeria/amagades.json).
+   MODE NETEJA (galeria.html?edita): per amagar fotos de la galeria (o
+   tornar-les a mostrar). Cal un token de GitHub d'un compte amb permís
+   d'escriptura al repositori (es guarda només en aquest navegador). Tocar
+   una foto la marca, i "Amaga-les" desa la llista a galeria/amagades.json
+   directament a GitHub; la GitHub Action regenera la galeria.
    ===================================================================== */
 (function () {
   const ARREL = window.ARREL_WEB || new URL('../', document.currentScript.src).href;
@@ -43,30 +44,111 @@
     obre: { ca: 'Amplia la foto', es: 'Ampliar la foto', en: 'Enlarge photo' },
     mira: { ca: 'Mira el vídeo', es: 'Ver el vídeo', en: 'Watch the video' },
     continua: { ca: 'continua', es: 'continúa', en: 'continued' },
-    senseMes: { ca: 'sense data exacta', es: 'sin fecha exacta', en: 'no exact date' },
     llegeix: { ca: 'Llegeix la notícia', es: 'Leer la noticia', en: 'Read the story' },
     historia: { ca: 'Història del club', es: 'Historia del club', en: 'Club history' },
     netejaTitol: { ca: 'Mode neteja', es: 'Modo limpieza', en: 'Clean-up mode' },
-    netejaAjuda: { ca: 'Toca les fotos que no vols que surtin a la galeria. Després, copia la llista i enganxa-la a Pages CMS, a «Galeria: amagar fotos».',
-      es: 'Toca las fotos que no quieres que salgan en la galería. Después, copia la lista y pégala en Pages CMS, en «Galeria: amagar fotos».',
-      en: 'Tap the photos you do not want in the gallery. Then copy the list and paste it into Pages CMS, “Galeria: amagar fotos”.' },
+    ajudaGaleria: { ca: 'Toca les fotos que no vols que surtin a la galeria i clica «Amaga-les». Continuaran a la seva notícia.',
+      es: 'Toca las fotos que no quieres que salgan en la galería y pulsa «Ocultarlas». Seguirán en su noticia.',
+      en: 'Tap the photos you do not want in the gallery and click “Hide them”. They stay in their news story.' },
+    ajudaAmagades: { ca: 'Aquestes fotos no surten a la galeria. Toca les que vols tornar a mostrar i clica «Torna-les a mostrar».',
+      es: 'Estas fotos no salen en la galería. Toca las que quieres volver a mostrar y pulsa «Volver a mostrarlas».',
+      en: 'These photos are hidden from the gallery. Tap the ones to show again and click “Show them again”.' },
+    vistaGaleria: { ca: 'A la galeria', es: 'En la galería', en: 'In the gallery' },
+    vistaAmagades: { ca: 'Amagades', es: 'Ocultas', en: 'Hidden' },
     marcades: { ca: ['foto marcada', 'fotos marcades'], es: ['foto marcada', 'fotos marcadas'], en: ['photo marked', 'photos marked'] },
-    copia: { ca: 'Copia la llista', es: 'Copiar la lista', en: 'Copy the list' },
-    copiada: { ca: 'Copiada!', es: '¡Copiada!', en: 'Copied!' },
-    desmarca: { ca: 'Desmarca-les totes', es: 'Desmarcarlas todas', en: 'Unmark all' },
+    amaga: { ca: 'Amaga-les', es: 'Ocultarlas', en: 'Hide them' },
+    mostraDeNou: { ca: 'Torna-les a mostrar', es: 'Volver a mostrarlas', en: 'Show them again' },
+    desmarca: { ca: 'Desmarca-les', es: 'Desmarcarlas', en: 'Unmark' },
+    desant: { ca: 'Desant…', es: 'Guardando…', en: 'Saving…' },
+    desat: { ca: 'Desat. La galeria pública s\'actualitzarà en 2-3 minuts.', es: 'Guardado. La galería pública se actualizará en 2-3 minutos.', en: 'Saved. The public gallery will update in 2-3 minutes.' },
+    errorDesa: { ca: "No s'ha pogut desar", es: 'No se ha podido guardar', en: 'Could not save' },
+    connectat: { ca: 'Connectat com a', es: 'Conectado como', en: 'Signed in as' },
+    desconnecta: { ca: 'Desconnecta', es: 'Desconectar', en: 'Sign out' },
     surt: { ca: 'Surt del mode neteja', es: 'Salir del modo limpieza', en: 'Leave clean-up mode' },
-    marca: { ca: 'Marca per amagar', es: 'Marcar para ocultar', en: 'Mark to hide' },
-    clau: { ca: 'Contrasenya', es: 'Contraseña', en: 'Password' },
-    clauAjuda: { ca: 'Escriu la contrasenya per marcar les fotos que no han de sortir a la galeria.',
-      es: 'Escribe la contraseña para marcar las fotos que no deben salir en la galería.',
-      en: 'Enter the password to mark the photos that should not appear in the gallery.' },
+    marca: { ca: 'Marca', es: 'Marcar', en: 'Mark' },
+    connectant: { ca: 'Connectant amb GitHub…', es: 'Conectando con GitHub…', en: 'Connecting to GitHub…' },
+    tokenAjuda: { ca: 'Per amagar fotos de la galeria cal un compte de GitHub amb permís per modificar la web. Enganxa-hi el teu token (només es guarda en aquest navegador).',
+      es: 'Para ocultar fotos de la galería hace falta una cuenta de GitHub con permiso para modificar la web. Pega tu token (solo se guarda en este navegador).',
+      en: 'Hiding gallery photos needs a GitHub account allowed to edit the website. Paste your token (it is only stored in this browser).' },
+    tokenCamp: { ca: 'Token de GitHub', es: 'Token de GitHub', en: 'GitHub token' },
+    tokenCrea: { ca: 'Com es crea el token (només el primer cop)', es: 'Cómo se crea el token (solo la primera vez)', en: 'How to create the token (first time only)' },
+    tokenPassos: {
+      ca: ['Entra a GitHub amb el teu compte i obre <a href="{url}" target="_blank" rel="noopener">aquesta pàgina</a> (Fine-grained token).',
+        '<b>Token name</b>: per exemple «Galeria CN Prat». <b>Expiration</b>: el que vulguis (màxim 1 any).',
+        '<b>Resource owner</b>: <b>cnprat</b>. <b>Repository access</b>: <i>Only select repositories</i> → <b>cnprat.github.io</b>.',
+        '<b>Permissions</b> → <i>Add permissions</i> → <b>Contents</b> → <b>Read and write</b>.',
+        '<b>Generate token</b>, copia el codi (comença per <code>github_pat_</code>) i enganxa\'l aquí.'],
+      es: ['Entra en GitHub con tu cuenta y abre <a href="{url}" target="_blank" rel="noopener">esta página</a> (Fine-grained token).',
+        '<b>Token name</b>: por ejemplo «Galeria CN Prat». <b>Expiration</b>: lo que quieras (máximo 1 año).',
+        '<b>Resource owner</b>: <b>cnprat</b>. <b>Repository access</b>: <i>Only select repositories</i> → <b>cnprat.github.io</b>.',
+        '<b>Permissions</b> → <i>Add permissions</i> → <b>Contents</b> → <b>Read and write</b>.',
+        '<b>Generate token</b>, copia el código (empieza por <code>github_pat_</code>) y pégalo aquí.'],
+      en: ['Sign in to GitHub and open <a href="{url}" target="_blank" rel="noopener">this page</a> (Fine-grained token).',
+        '<b>Token name</b>: e.g. “CN Prat gallery”. <b>Expiration</b>: as you like (1 year max).',
+        '<b>Resource owner</b>: <b>cnprat</b>. <b>Repository access</b>: <i>Only select repositories</i> → <b>cnprat.github.io</b>.',
+        '<b>Permissions</b> → <i>Add permissions</i> → <b>Contents</b> → <b>Read and write</b>.',
+        '<b>Generate token</b>, copy the code (it starts with <code>github_pat_</code>) and paste it here.'],
+    },
     entra: { ca: 'Entra', es: 'Entrar', en: 'Enter' },
-    clauMal: { ca: 'Contrasenya incorrecta', es: 'Contraseña incorrecta', en: 'Wrong password' },
+    tokenMal: { ca: 'Aquest token no és vàlid o ha caducat.', es: 'Este token no es válido o ha caducado.', en: 'This token is invalid or has expired.' },
+    sensePermis: { ca: 'Aquest compte no té permís per modificar la web.', es: 'Esta cuenta no tiene permiso para modificar la web.', en: 'This account is not allowed to edit the website.' },
   };
   const NETEJA = new URLSearchParams(location.search).has('edita');
   const CLAU_NETEJA = 'galeria-amagar';
   const marcades = new Set(NETEJA ? JSON.parse(localStorage.getItem(CLAU_NETEJA) || '[]') : []);
   const desaMarcades = () => localStorage.setItem(CLAU_NETEJA, JSON.stringify([...marcades]));
+
+  /* ---------- GitHub (mode neteja) ---------- */
+  const REPO = 'cnprat/cnprat.github.io', BRANCA = 'main', FITXER_AMAGADES = 'galeria/amagades.json';
+  const CLAU_TOKEN = 'galeria-token';
+  const URL_TOKEN = 'https://github.com/settings/personal-access-tokens/new';
+  let token = NETEJA ? localStorage.getItem(CLAU_TOKEN) : null;
+  async function gh(cami, opc = {}) {
+    const r = await fetch('https://api.github.com/' + cami, { ...opc, cache: 'no-store', headers: {
+      Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (!r.ok) {
+      const err = new Error((await r.json().catch(() => ({}))).message || 'HTTP ' + r.status);
+      err.status = r.status;
+      throw err;
+    }
+    return r.json();
+  }
+  const deBase64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  const aBase64 = t => btoa(Array.from(new TextEncoder().encode(t), b => String.fromCharCode(b)).join(''));
+  // Com .github/scripts/galeria.py: una ruta imatges/... per línia (accepta adreces senceres)
+  const rutesDe = text => new Set(String(text || '').split('\n').map(l => (l.match(/imatges\/[^\s?#"]+/) || [])[0]).filter(Boolean));
+
+  async function llegeixAmagades() {
+    try {
+      const d = await gh(`repos/${REPO}/contents/${FITXER_AMAGADES}?ref=${BRANCA}`);
+      const fotos = (JSON.parse(deBase64(d.content)) || {}).fotos;
+      return { sha: d.sha, rutes: rutesDe(Array.isArray(fotos) ? fotos.join('\n') : fotos) };
+    } catch (e) {
+      if (e.status === 404) return { sha: null, rutes: new Set() };
+      throw e;
+    }
+  }
+  // Llegeix el fitxer actual, hi aplica el canvi i el desa (si algú l'ha canviat alhora, ho torna a provar)
+  async function desaAmagades(canvi, missatge) {
+    for (let intent = 0; ; intent++) {
+      const a = await llegeixAmagades();
+      canvi(a.rutes);
+      const contingut = JSON.stringify({ fotos: [...a.rutes].sort().join('\n') }, null, 1) + '\n';
+      try {
+        await gh(`repos/${REPO}/contents/${FITXER_AMAGADES}`, { method: 'PUT', body: JSON.stringify({
+          message: missatge, content: aBase64(contingut), branch: BRANCA, ...(a.sha ? { sha: a.sha } : {}) }) });
+        return a.rutes;
+      } catch (e) {
+        if (!(e.status === 409 || e.status === 422) || intent > 1) throw e;
+      }
+    }
+  }
+  async function connecta() {
+    const usuari = await gh('user');
+    const repo = await gh(`repos/${REPO}`);
+    if (!repo.permissions || !repo.permissions.push) { const e = new Error(tr(T.sensePermis)); e.sensePermis = true; throw e; }
+    return { login: usuari.login, ...(await llegeixAmagades()) };
+  }
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 
   const compta = (n, clau) => `${n} ${tr(T[clau])[n === 1 ? 0 : 1]}`;
@@ -100,11 +182,13 @@
     return { text: dataDe(e) };
   }
 
+  // Elements de la galeria (al mode neteja, també els amagats)
   function carrega() {
     const G = window.GALERIA;
     if (!G || !Array.isArray(G.elements)) throw new Error('No es troba galeria/galeria.js');
     const titols = G.noticies || {};
-    const elements = G.elements.map(e => {
+    const font = NETEJA ? G.elements.concat(G.amagades || []) : G.elements;
+    const elements = font.map(e => {
       const data = new Date(e.data);   // "2026-11-20T18:17:28": hora local
       const nomesAny = e.precisio === 'any';
       return {
@@ -154,34 +238,46 @@
     return `<section class="gal-mes" aria-label="${esc(dataDe(e))}">
       <header class="gal-mes-cap">
         <h2>${e.nomesAny ? '' : `<span class="gal-mes-nom">${MESOS[d.getMonth()]}</span> `}<span class="gal-mes-any">${d.getFullYear()}</span></h2>
-        <span class="gal-mes-compta">${resumDe(totalMes)}${e.nomesAny ? ` · ${tr(T.senseMes)}` : ''}${continua ? ` · ${tr(T.continua)}` : ''}</span>
+        <span class="gal-mes-compta">${resumDe(totalMes)}${continua ? ` · ${tr(T.continua)}` : ''}</span>
       </header>
       <div class="mosaic">${items.map(e => tessela(e, e._i)).join('')}</div>
     </section>`;
   }
 
   /* ---------- pàgina ---------- */
-  function munta(arrel) {
-    const tots = carrega();
-    if (!tots.length) { arrel.innerHTML = `<p>${tr(T.cap)}</p>`; return; }
-    if (NETEJA) {   // les que ja no surten a la galeria (ja amagades) es treuen de la selecció
+  // sessio (només al mode neteja): { login, rutes: Set de les amagades, sha }
+  function munta(arrel, sessio) {
+    const totsEls = carrega();
+    if (!totsEls.length) { arrel.innerHTML = `<p>${tr(T.cap)}</p>`; return; }
+    // Al mode neteja es veu o el que surt a la galeria o el que està amagat (segons amagades.json actual)
+    let vista = 'galeria';
+    const amagada = e => sessio.rutes.has(e.ruta);
+    const visibles = () => NETEJA ? totsEls.filter(e => amagada(e) === (vista === 'amagades')) : totsEls;
+    let tots = visibles();
+    if (NETEJA) {   // les marcades que ja no hi són (ja amagades) es treuen de la selecció
       const rutes = new Set(tots.map(e => e.ruta));
       [...marcades].forEach(r => { if (!rutes.has(r)) marcades.delete(r); });
       desaMarcades();
     }
-    const anys = [...new Set(tots.map(e => e.data.getFullYear()))].sort((a, b) => b - a);
-    const hiHaVideos = tots.some(e => e.video);
+    const anys = [...new Set(totsEls.map(e => e.data.getFullYear()))].sort((a, b) => b - a);
+    const hiHaVideos = totsEls.some(e => e.video);
 
     arrel.innerHTML = `
       ${NETEJA ? `<div class="galeria-neteja">
-        <p><strong>${tr(T.netejaTitol)}.</strong> ${tr(T.netejaAjuda)}</p>
-        <div class="galeria-neteja-accions">
-          <span class="galeria-neteja-compta" aria-live="polite"></span>
-          <button type="button" class="boto boto-primari" data-accio="copia">${tr(T.copia)}</button>
-          <button type="button" class="boto boto-secundari" data-accio="desmarca">${tr(T.desmarca)}</button>
-          <a class="galeria-neteja-surt" href="${esc(location.pathname)}">${tr(T.surt)}</a>
+        <div class="galeria-neteja-cap">
+          <strong>${tr(T.netejaTitol)}</strong>
+          <div class="filtre-vista" role="group"></div>
+          <span class="galeria-neteja-usuari">${tr(T.connectat)} <b>@${esc(sessio.login)}</b> ·
+            <button type="button" class="enllac-boto" data-accio="desconnecta">${tr(T.desconnecta)}</button> ·
+            <a href="${esc(location.pathname)}">${tr(T.surt)}</a></span>
         </div>
-        <textarea class="galeria-neteja-llista" readonly hidden></textarea>
+        <p class="galeria-neteja-ajuda"></p>
+        <div class="galeria-neteja-accions">
+          <span class="galeria-neteja-compta"></span>
+          <button type="button" class="boto boto-primari" data-accio="desa"></button>
+          <button type="button" class="boto boto-secundari" data-accio="desmarca">${tr(T.desmarca)}</button>
+          <span class="galeria-neteja-estat" aria-live="polite"></span>
+        </div>
       </div>` : ''}
       <div class="galeria-barra">
         <div class="filtre-anys" role="group" aria-label="${tr(T.anys)}"></div>
@@ -219,6 +315,7 @@
 
     function pinta(estat) {
       let { any, tipus, p } = estat;
+      tots = visibles();
       const delAny = any ? tots.filter(e => e.data.getFullYear() === any) : tots;
       const filtrats = tipus ? delAny.filter(e => (tipus === 'video') === e.video) : delAny;
       const total = Math.max(1, Math.ceil(filtrats.length / PER_PAGINA));
@@ -300,29 +397,63 @@
       window.obreVisor(pagina.map(x => ({ src: x.src, video: x.video, portada: x.mini, text: x.peu.text, enllac: x.peu.enllac })),
         +a.dataset.i, { retorn: a });
     });
-    // Mode neteja: comptador i botons
+    // Mode neteja: vista (a la galeria / amagades), comptador i botons
     const neteja = arrel.querySelector('.galeria-neteja');
+    let desant = false;
     function pintaNeteja() {
       if (!neteja) return;
+      const nAmagades = totsEls.filter(amagada).length;
+      neteja.querySelector('.filtre-vista').innerHTML = [['galeria', T.vistaGaleria, totsEls.length - nAmagades], ['amagades', T.vistaAmagades, nAmagades]]
+        .map(([v, t, n]) => `<button type="button" class="xip" data-vista="${v}" aria-pressed="${vista === v}">${tr(t)} (${n})</button>`).join('');
+      neteja.querySelector('.galeria-neteja-ajuda').textContent = tr(vista === 'amagades' ? T.ajudaAmagades : T.ajudaGaleria);
       neteja.querySelector('.galeria-neteja-compta').textContent = `${marcades.size} ${tr(T.marcades)[marcades.size === 1 ? 0 : 1]}`;
-      neteja.querySelectorAll('button').forEach(b => { b.disabled = !marcades.size; });
+      const desa = neteja.querySelector('[data-accio="desa"]');
+      desa.textContent = desant ? tr(T.desant) : tr(vista === 'amagades' ? T.mostraDeNou : T.amaga);
+      neteja.querySelectorAll('.galeria-neteja-accions button').forEach(b => { b.disabled = desant || !marcades.size; });
     }
+    const estatNeteja = (text, error) => {
+      const s = neteja.querySelector('.galeria-neteja-estat');
+      s.textContent = text || '';
+      s.classList.toggle('error', !!error);
+    };
+    const buidaMarcades = () => { marcades.clear(); desaMarcades(); };
     if (neteja) {
       pintaNeteja();
       neteja.addEventListener('click', async e => {
-        const b = e.target.closest('button[data-accio]');
-        if (!b) return;
-        if (b.dataset.accio === 'desmarca') {
-          marcades.clear(); desaMarcades(); pintaNeteja();
-          llista.querySelectorAll('.tessela.marcada').forEach(t => { t.classList.remove('marcada'); t.setAttribute('aria-pressed', 'false'); });
-          neteja.querySelector('textarea').hidden = true;
+        const v = e.target.closest('[data-vista]');
+        if (v && v.dataset.vista !== vista && !desant) {
+          vista = v.dataset.vista; buidaMarcades(); estatNeteja('');
+          canvia({ ...estat, p: 1 });
+          pintaNeteja();
           return;
         }
-        const text = [...marcades].sort().join('\n');
-        const area = neteja.querySelector('textarea');
-        area.value = text;
-        try { await navigator.clipboard.writeText(text); b.textContent = tr(T.copiada); setTimeout(() => { b.textContent = tr(T.copia); }, 2000); }
-        catch (_) { area.hidden = false; area.select(); }   // sense permís per copiar: es mostra la llista per copiar-la a mà
+        const b = e.target.closest('button[data-accio]');
+        if (!b) return;
+        if (b.dataset.accio === 'desconnecta') {
+          localStorage.removeItem(CLAU_TOKEN); token = null; buidaMarcades();
+          demanaToken();
+          return;
+        }
+        if (b.dataset.accio === 'desmarca') {
+          buidaMarcades(); pintaNeteja();
+          llista.querySelectorAll('.tessela.marcada').forEach(t => { t.classList.remove('marcada'); t.setAttribute('aria-pressed', 'false'); });
+          return;
+        }
+        // Desa a GitHub: afegeix (amagar) o treu (tornar a mostrar) les marcades de galeria/amagades.json
+        const amagar = vista === 'galeria', llistaMarcades = [...marcades], n = llistaMarcades.length;
+        desant = true; estatNeteja(''); pintaNeteja();
+        try {
+          sessio.rutes = await desaAmagades(rutes => llistaMarcades.forEach(r => amagar ? rutes.add(r) : rutes.delete(r)),
+            `Galeria: ${amagar ? 'amaga' : 'torna a mostrar'} ${n} foto${n === 1 ? '' : 's'} (des del mode neteja, @${sessio.login})`);
+          buidaMarcades();
+          desant = false;
+          estat = pinta(estat);
+          estatNeteja(tr(T.desat));
+        } catch (err) {
+          desant = false;
+          estatNeteja(`${tr(T.errorDesa)}: ${err.message}`, true);
+        }
+        pintaNeteja();
       });
     }
 
@@ -336,45 +467,48 @@
   }
 
   const arrel = document.getElementById('galeria');
-  function inicia() {
-    try { munta(arrel); } catch (e) {
+  function inicia(sessio) {
+    try { munta(arrel, sessio); } catch (e) {
       arrel.innerHTML = `<div class="avis-pendent"><div><strong>${tr(T.error)}</strong> <code>galeria/galeria.js</code></div></div>`;
       console.error(e);
     }
   }
 
-  // El mode neteja demana una contrasenya. Només se'n guarda el resum SHA-256 (per canviar-la:
-  // printf '%s' 'NovaClau' | sha256sum). No és seguretat de veritat (la web és pública i estàtica):
-  // el mode neteja només fa una llista; amagar fotos de debò requereix entrar a Pages CMS.
-  const RESUM_CLAU = '4e8e5032bbd4198e700ac9d73f049a295a38d019553457c833f3e0c63d81f081';
-  const CLAU_OK = 'galeria-neteja-ok';
-  async function resum(text) {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  }
-  function demanaClau() {
+  // Mode neteja: cal un token de GitHub d'un compte amb permís d'escriptura al repositori.
+  // Qui pot amagar fotos es decideix a GitHub (Settings → Collaborators), no aquí.
+  function demanaToken(missatge) {
+    const passos = tr(T.tokenPassos).map(p => `<li>${p.replace('{url}', URL_TOKEN)}</li>`).join('');
     arrel.innerHTML = `<form class="galeria-neteja galeria-clau">
-        <p><strong>${tr(T.netejaTitol)}.</strong> ${tr(T.clauAjuda)}</p>
+        <p><strong>${tr(T.netejaTitol)}.</strong> ${tr(T.tokenAjuda)}</p>
         <div class="galeria-neteja-accions">
-          <input type="password" autocomplete="current-password" aria-label="${tr(T.clau)}" placeholder="${tr(T.clau)}" required>
+          <input type="password" autocomplete="off" spellcheck="false" aria-label="${tr(T.tokenCamp)}" placeholder="${tr(T.tokenCamp)}" required>
           <button type="submit" class="boto boto-primari">${tr(T.entra)}</button>
-          <span class="galeria-neteja-compta" aria-live="polite"></span>
-          <a class="galeria-neteja-surt" href="${esc(location.pathname)}">${tr(T.surt)}</a>
+          <span class="galeria-neteja-estat error" aria-live="polite">${esc(missatge)}</span>
         </div>
+        <details class="galeria-token-passos"><summary>${tr(T.tokenCrea)}</summary><ol>${passos}</ol></details>
+        <p><a href="${esc(location.pathname)}">${tr(T.surt)}</a></p>
       </form>`;
     const form = arrel.querySelector('form'), camp = form.querySelector('input');
     camp.focus();
-    form.addEventListener('submit', async e => {
+    form.addEventListener('submit', e => {
       e.preventDefault();
-      if (await resum(camp.value) === RESUM_CLAU) {
-        sessionStorage.setItem(CLAU_OK, RESUM_CLAU);
-        inicia();
-      } else {
-        form.querySelector('.galeria-neteja-compta').textContent = tr(T.clauMal);
-        camp.select();
-      }
+      token = camp.value.trim();
+      entraNeteja();
     });
   }
+  async function entraNeteja() {
+    if (!token) { demanaToken(); return; }
+    arrel.innerHTML = `<p class="galeria-neteja">${tr(T.connectant)}</p>`;
+    try {
+      const sessio = await connecta();
+      localStorage.setItem(CLAU_TOKEN, token);
+      inicia(sessio);
+    } catch (e) {
+      localStorage.removeItem(CLAU_TOKEN);
+      token = null;
+      demanaToken(e.sensePermis ? tr(T.sensePermis) : e.status === 401 ? tr(T.tokenMal) : e.message);
+    }
+  }
 
-  if (NETEJA && sessionStorage.getItem(CLAU_OK) !== RESUM_CLAU) demanaClau(); else inicia();
+  if (NETEJA) entraNeteja(); else inicia();
 })();

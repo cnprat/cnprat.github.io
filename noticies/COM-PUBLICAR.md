@@ -55,6 +55,7 @@ tenen permís d'escriptura al repositori.
    | **Títol** | Obligatori. Curt i clar: *Trofeu Ciutat del Prat 2027*. |
    | **Data** | La de l'esdeveniment. Ordena les notícies: la més nova surt primer. |
    | **Mostra només l'any** | Deixa-ho desmarcat. Només per a notícies antigues sense data exacta. |
+   | **Fotos a la galeria** | Marcat: les fotos de la notícia surten també a la pàgina Galeria. Desmarca-ho si no hi han de sortir (per treure'n només alguna, vegeu `galeria/COM-PUBLICAR.md`, punt 4). |
    | **Miniatura** | Opcional. Foto de la targeta de la portada i de la llista. Si la deixes buida, es fa servir la foto gran. |
    | **Foto gran** | La foto principal, a dalt de la notícia. |
    | **Galeria** | Més fotos, que surten a sota del text. Se'n poden afegir tantes com vulguis. |

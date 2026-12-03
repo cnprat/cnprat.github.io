@@ -22,9 +22,10 @@ A més, la galeria mostra (sense copiar-les) les fotos de les NOTÍCIES, amb la 
 i les de la pàgina HISTÒRIA, amb la data aproximada de galeria/historia.json. D'aquestes només se'n fa
 la miniatura.
 
-AMAGAR FOTOS: a Pages CMS, "Galeria: amagar fotos" (fitxer galeria/amagades.json), una foto per línia
-(la llista es copia des de galeria.html?edita). No surten a la galeria, però continuen a la notícia o
-a Història, i a galeria.json (per no haver-les de tornar a processar si es tornen a mostrar).
+AMAGAR FOTOS: des del mode neteja de la galeria (galeria.html?edita, amb un token de GitHub), que
+desa galeria/amagades.json (una foto per línia; també es pot editar a Pages CMS, "Galeria: amagar fotos").
+No surten a la galeria, però continuen a la notícia o a Història, i a galeria.json (per no haver-les
+de tornar a processar si es tornen a mostrar). A galeria.js van a part ("amagades") per al mode neteja.
 
 Al final genera galeria/galeria.js, que és el que llegeix la web.
 """
@@ -338,7 +339,8 @@ def fonts_externes():
                 print(f'  [AVÍS] {f}: {err}')
                 continue
             data = data_noticia(n.get('fecha') or n.get('data'), f)
-            if not data:
+            # "Fotos a la galeria" desmarcat a Pages CMS (si no hi és, com les notícies d'abans: sí)
+            if not data or n.get('a_la_galeria') is False:
                 continue
             id_ = f[:-5]
             imatges = [n.get('imagen')] + list(n.get('galeria') or [])
@@ -481,9 +483,12 @@ def main():
     for r in sorted(amagades - {ruta_de(e) for e in elements}):
         print(f'  [AVÍS] amagades.json: no hi ha cap foto {r} a la galeria')
     public = [{k: e[k] for k in camps if k in e} for e in visibles]
+    # Les amagades també hi van (a part), perquè el mode neteja les pugui tornar a mostrar
+    amagats = [{k: e[k] for k in camps if k in e} for e in elements if ruta_de(e) in amagades]
     js = ('/* FITXER GENERAT AUTOMATICAMENT per .github/scripts/galeria.py. No l\'editis: '
           'per corregir una data, galeria/correccions.json (Pages CMS) o galeria/historia.json. */\n'
-          'window.GALERIA = ' + json.dumps({'elements': public, 'noticies': titols}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+          'window.GALERIA = ' + json.dumps({'elements': public, 'amagades': amagats, 'noticies': titols},
+                                            ensure_ascii=False, separators=(',', ':')) + ';\n')
     with open(SORTIDA_JS, 'w', encoding='utf-8', newline='\n') as f:
         f.write(js)
     propis = [e for e in elements if e.get('fitxer')]
