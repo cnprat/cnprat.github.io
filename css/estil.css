@@ -703,7 +703,10 @@ html[lang="en"] body [lang]:not([lang="en"]){display:none!important}
   .galeria-mesos{--alt:120px;--gap:5px}
   .tessela{border-radius:9px}
   .tessela-play{width:42px;height:42px;margin:-21px 0 0 -21px}.tessela-play svg{width:20px;height:20px}
-  .galeria-barra{flex-direction:column-reverse}
+  .galeria-barra{flex-direction:column-reverse;flex-wrap:nowrap}
+  /* La fila d'anys es desplaça de costat (com a Notícies): sense això creixia fins a l'amplada de tots els
+     anys i feia la pàgina més ampla que el mòbil (i el visor de fotos sortia fora de la pantalla) */
+  .galeria-barra .filtre-anys{align-self:stretch;min-width:0;width:auto;margin:0 -20px}
   .filtre-tipus{align-self:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.tessela{transition:none;transform:none}.tessela img{transition:none}}
