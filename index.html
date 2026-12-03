@@ -126,7 +126,7 @@
         <p>Por eso siempre digo…</p>
         <p class="canco-crit">¡Que el Prat va a ganar!</p>
       </blockquote>
-      <button type="button" class="boto boto-blanc canco-torna" hidden>
+      <button type="button" class="boto boto-blanc canco-torna" tabindex="-1">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
         <span lang="ca">Canta-la un altre cop</span><span lang="es">Cántala otra vez</span><span lang="en">Sing it again</span>
       </button>
@@ -151,7 +151,7 @@
         if (esCrit) p.setAttribute('aria-label', p.textContent.replace(/\s+/g, ' '));
       });
       const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (quiet) { sec.classList.add('cantada'); return; }
+      if (quiet) { sec.classList.add('cantada'); torna.remove(); return; }
 
       let rellotges = [];
       function canta() {
@@ -159,7 +159,7 @@
         sec.classList.remove('cantada', 'esclata');
         sec.querySelectorAll('.canco-lletra span').forEach(s => s.classList.remove('on'));
         sec.querySelectorAll('.esquitx').forEach(e => e.remove());
-        torna.hidden = true;
+        torna.tabIndex = -1;
         let t = 0.3;
         linies.forEach(p => {
           const ws = [...p.children];
@@ -172,7 +172,7 @@
         });
         // Final: sacsejada i esquitx de gotes
         rellotges.push(setTimeout(() => { sec.classList.add('esclata'); esquitx(); }, (t - PAUSA) * 1000));
-        rellotges.push(setTimeout(() => { sec.classList.add('cantada'); torna.hidden = false; }, (t + 0.8) * 1000));
+        rellotges.push(setTimeout(() => { sec.classList.add('cantada'); torna.tabIndex = 0; }, (t + 0.8) * 1000));
       }
       function esquitx() {
         const e = document.createElement('div');

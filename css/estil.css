@@ -295,7 +295,9 @@ a.targeta:hover{transform:translateY(-4px);box-shadow:var(--ombra-alta);color:in
 .esquitx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:2}
 .esquitx i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:50%;background:var(--c);box-shadow:0 0 8px rgba(255,255,255,.4);animation:esquitx var(--t) cubic-bezier(.15,.7,.4,1) forwards}
 @keyframes esquitx{0%{transform:translate(0,0) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 140px)) scale(1);opacity:0}}
-.canco-torna{margin-top:30px}
+/* El botó sempre ocupa el seu lloc (així l'alt no canvia quan apareix al final) */
+.canco-torna{margin-top:30px;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s,visibility 0s .4s}
+.canco.cantada .canco-torna{visibility:visible;opacity:1;transform:none;transition:opacity .4s,transform .4s}
 /* Sense moviment o en acabar: tot encès */
 .canco.cantada .canco-lletra span{color:#fff;opacity:1}
 .canco.cantada .canco-crit span{color:transparent;transform:rotate(var(--r,0))}
@@ -493,8 +495,11 @@ a.pag-num:hover,a.pag-fletxa:hover{background:var(--aigua);color:var(--blau-fosc
 /* ---------- Visor de fotos ampliades (js/visor.js, a tota la web) ---------- */
 a[href$=".jpg"] img,a[href$=".jpeg"] img,a[href$=".png"] img,a[href$=".webp"] img{cursor:zoom-in}
 html.visor-obert{overflow:hidden}
-.visor{border:0;padding:0;background:none;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;margin:0;overflow:hidden}
-.visor::backdrop{background:rgba(0,20,52,.9)}
+/* position:fixed explícit: alguns navegadors de mòbil no el posaven sol i el visor sortia a dalt de tot de la pàgina */
+.visor{position:fixed;inset:0;z-index:1000;border:0;padding:0;background:none;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;margin:0;overflow:hidden}
+/* Si el navegador no pinta el fons del <dialog> (::backdrop), el visor el porta ell mateix */
+.visor[open]{background:rgba(0,20,52,.9)}
+.visor[open]::backdrop{background:transparent}
 .visor-cos{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:60px 80px 70px}
 .visor-img{display:block;max-width:calc(100vw - 160px);max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);object-fit:contain;border-radius:var(--radi-petit);box-shadow:0 20px 60px -20px rgba(0,0,0,.6);cursor:zoom-out}
 .visor.clar .visor-img{background:radial-gradient(circle at 50% 45%,#fff 0%,var(--aigua) 80%);padding:3%;border-radius:var(--radi)}

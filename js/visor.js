@@ -115,8 +115,11 @@
     dlg.classList.toggle('clar', !!opcions.clar);
     pinta();
     if (typeof dlg.showModal === 'function') {
+      const y = scrollY;
       if (!dlg.open) dlg.showModal();
+      dlg.querySelector('.visor-tanca').focus({ preventScroll: true });
       document.documentElement.classList.add('visor-obert');
+      if (scrollY !== y) scrollTo(0, y);   // que obrir el visor no mogui la pàgina de sota
     } else window.open(fotos[idx].src, '_blank');
   };
 
