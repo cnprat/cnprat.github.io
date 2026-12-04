@@ -127,3 +127,7 @@ content:
         label: Text (anglès)
         type: rich-text
         options: { format: html, media: noticies }
+      - name: instagram
+        label: Publicació d'Instagram
+        description: S'omple sol quan la notícia s'importa d'Instagram (etiquetes #cnpratnoticiasgaleria o #cnpratnoticias). No cal tocar-lo.
+        type: string

@@ -1,0 +1,58 @@
+# Cada mitja hora mira les últimes publicacions d'Instagram del club i converteix en notícia
+# les que porten una de les etiquetes de instagram/config.json:
+#   #cnpratnoticiasgaleria  notícia + fotos a la Galeria
+#   #cnpratnoticias         només notícia
+# Després llança "Actualitzar notícies" (que optimitza les fotos i regenera noticies.js),
+# i aquest, en acabar, "Actualitzar galeria".
+# Necessita el secret INSTAGRAM_TOKEN. Instruccions: noticies/COM-PUBLICAR.md, punt 6.
+name: Importar d'Instagram
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # cada mitja hora (GitHub pot endarrerir-ho uns minuts)
+  workflow_dispatch:         # botó "Run workflow" a Actions, per no haver d'esperar
+
+permissions:
+  contents: write
+  actions: write   # per llançar "Actualitzar notícies"
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  importa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Importa les publicacions noves
+        id: importa
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: python .github/scripts/instagram.py
+
+      - name: Desa les notícies noves
+        if: steps.importa.outputs.noves != '0'
+        run: |
+          git add noticies instagram imatges/noticies/instagram
+          if git diff --cached --quiet; then
+            echo "No hi ha res a desar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Notícies importades d'Instagram"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      # Un push fet des d'una Action no en llança d'altres: es llança a mà.
+      - name: Actualitza notícies i galeria
+        if: steps.importa.outputs.noves != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run noticies.yml --ref main

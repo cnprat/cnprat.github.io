@@ -8,6 +8,7 @@ No cal instal·lar res ni saber programar.
 - [3. Publicar una notícia](#3-publicar-una-notícia) ← el que fan els editors
 - [4. Fotos](#4-fotos)
 - [5. Si alguna cosa no surt](#5-si-alguna-cosa-no-surt)
+- [6. Notícies des d'Instagram](#6-notícies-des-dinstagram) ← publicar a Instagram i que surti a la web
 - [Annex: format dels fitxers](#annex-format-dels-fitxers)
 
 ---
@@ -107,6 +108,57 @@ Es pot seguir a la pestanya **Actions** del repositori (cal compte de GitHub).
 | La foto no es veu | Comprova que és JPG/PNG/WebP i que no s'ha esborrat ni canviat de nom a **Fotos de notícies**. |
 | Un editor no pot entrar | Ha d'entrar amb l'adreça exacta on va rebre la invitació. Si cal, esborra'l i torna'l a convidar. |
 | Algú ha esborrat una notícia per error | Tot queda a l'historial de GitHub: una persona amb accés al repositori la pot recuperar. |
+
+## 6. Notícies des d'Instagram
+
+Una publicació d'Instagram del club es converteix sola en notícia si al text hi ha una d'aquestes etiquetes:
+
+| Etiqueta | Què fa |
+|---|---|
+| `#cnpratnoticiasgaleria` | Crea la notícia i les fotos surten també a la **Galeria**. |
+| `#cnpratnoticias` | Només crea la notícia (les fotos no surten a la Galeria). |
+
+Les publicacions sense cap d'aquestes etiquetes no es toquen. Si en porta totes dues, guanya `#cnpratnoticias`.
+
+**Com queda la notícia**
+- **Títol**: la primera línia del text, sense emojis. Si és molt llarga, s'escurça (i el text sencer va al cos).
+- **Text**: la resta. Les línies en blanc fan paràgrafs i els enllaços `https://…` es poden clicar.
+  Les etiquetes del club i la tira d'etiquetes del final (`#natacio #elprat…`) no hi surten.
+- **Data**: la de la publicació.
+- **Fotos**: totes les del carrusel, descarregades a la web (`imatges/noticies/instagram/`). La primera és la
+  foto gran. Dels vídeos només se'n posa la portada.
+- **Idiomes**: només català (el text de la publicació). Les traduccions es poden afegir després.
+
+Per això convé escriure la publicació amb **una primera línia curta que faci de títol**, una línia en blanc i
+després el text.
+
+**Quan surt**: GitHub mira Instagram **cada mitja hora** (procés **Importar d'Instagram**,
+`.github/workflows/instagram.yml`). Després d'importar-la, la notícia triga 2-3 minuts més a sortir a la web.
+Per no esperar: a GitHub, **Actions → Importar d'Instagram → Run workflow**.
+
+**Corregir-la**: és una notícia normal. S'obre a Pages CMS (punt 3) i es corregeix el títol, el text, les fotos
+o s'hi afegeixen les traduccions. Editar la publicació d'Instagram després **no** canvia la notícia.
+
+Bo de saber:
+- Cada publicació s'importa **un sol cop**. Si s'esborra la notícia de la web, no torna a sortir
+  (queda apuntada a `instagram/importades.json`; per tornar-la a importar, esborra'n la línia).
+- Si t'oblides l'etiqueta, pots **editar el text de la publicació a Instagram** i afegir-la: s'importa a la
+  propera passada (només es miren les 30 publicacions més recents).
+- Les etiquetes i el nombre de publicacions que es miren es canvien a `instagram/config.json`.
+
+**Si deixa de funcionar** (a *Actions*, *Importar d'Instagram* surt en vermell amb un error de token o de
+permisos): el token d'Instagram ha caducat o s'ha revocat. Cal fer-ne un de nou:
+
+1. https://developers.facebook.com → **Les meves aplicacions** → **CN Prat web** → **Casos d'ús** →
+   API d'Instagram → **Personalitzar** → **API setup with Unified login**.
+2. Apartat **2. Genera identificadors d'accés** → al costat de `c.n.prat`, **Generar identificador**
+   (cal que al pas 1 hi hagi una configuració seleccionada).
+3. Copia'l i desa'l a GitHub, substituint l'antic:
+   https://github.com/cnprat/cnprat.github.io/settings/secrets/actions → `INSTAGRAM_TOKEN` → **Update**.
+
+El token no s'ha de copiar enlloc més: dona accés al compte d'Instagram (també als missatges directes).
+L'aplicació de Meta és del portfoli empresarial **C.N.Prat** i el compte d'Instagram hi té el rol de
+*tester d'Instagram*.
 
 ---
 
