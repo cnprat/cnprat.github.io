@@ -45,7 +45,7 @@ imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), hi
 |---|---|
 | Canviar l'Instagram, el Facebook, el vídeo o el contacte | `js/config.js` |
 | Publicar una notícia | https://app.pagescms.org (vegeu `noticies/COM-PUBLICAR.md`) |
-| Convertir una publicació d'Instagram en notícia | Etiqueta `#cnpratnoticiasgaleria` (amb galeria) o `#cnpratnoticias` (sense) al text de la publicació (vegeu `noticies/COM-PUBLICAR.md`, punt 6) |
+| Convertir una publicació d'Instagram en notícia | Etiqueta `#cnpratnoticiesgaleria` (amb galeria) o `#cnpratnoticies` (sense) al text de la publicació (vegeu `noticies/COM-PUBLICAR.md`, punt 6) |
 | Afegir fotos o vídeos a la galeria, o corregir-ne la data | https://app.pagescms.org (vegeu `galeria/COM-PUBLICAR.md`) |
 | Canviar competicions | `calendari/dades.js` |
 | Canviar entrenadors, horaris, descripció o foto d'una categoria | `dades/categories.js` + `imatges/categories/` |

@@ -115,10 +115,10 @@ Una publicació d'Instagram del club es converteix sola en notícia si al text h
 
 | Etiqueta | Què fa |
 |---|---|
-| `#cnpratnoticiasgaleria` | Crea la notícia i les fotos surten també a la **Galeria**. |
-| `#cnpratnoticias` | Només crea la notícia (les fotos no surten a la Galeria). |
+| `#cnpratnoticiesgaleria` | Crea la notícia i les fotos surten també a la **Galeria**. |
+| `#cnpratnoticies` | Només crea la notícia (les fotos no surten a la Galeria). |
 
-Les publicacions sense cap d'aquestes etiquetes no es toquen. Si en porta totes dues, guanya `#cnpratnoticias`.
+Les publicacions sense cap d'aquestes etiquetes no es toquen. Si en porta totes dues, guanya `#cnpratnoticies`.
 
 **Com queda la notícia**
 - **Títol**: la primera línia del text, sense emojis. Si és molt llarga, s'escurça (i el text sencer va al cos).

@@ -129,5 +129,5 @@ content:
         options: { format: html, media: noticies }
       - name: instagram
         label: Publicació d'Instagram
-        description: S'omple sol quan la notícia s'importa d'Instagram (etiquetes #cnpratnoticiasgaleria o #cnpratnoticias). No cal tocar-lo.
+        description: S'omple sol quan la notícia s'importa d'Instagram (etiquetes #cnpratnoticiesgaleria o #cnpratnoticies). No cal tocar-lo.
         type: string

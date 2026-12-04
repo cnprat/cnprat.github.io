@@ -1,7 +1,7 @@
 # Cada mitja hora mira les últimes publicacions d'Instagram del club i converteix en notícia
 # les que porten una de les etiquetes de instagram/config.json:
-#   #cnpratnoticiasgaleria  notícia + fotos a la Galeria
-#   #cnpratnoticias         només notícia
+#   #cnpratnoticiesgaleria  notícia + fotos a la Galeria
+#   #cnpratnoticies         només notícia
 # Després llança "Actualitzar notícies" (que optimitza les fotos i regenera noticies.js),
 # i aquest, en acabar, "Actualitzar galeria".
 # Necessita el secret INSTAGRAM_TOKEN. Instruccions: noticies/COM-PUBLICAR.md, punt 6.
