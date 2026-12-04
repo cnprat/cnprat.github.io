@@ -111,14 +111,29 @@ Es pot seguir a la pestanya **Actions** del repositori (cal compte de GitHub).
 
 ## 6. Notícies des d'Instagram
 
-Una publicació d'Instagram del club es converteix sola en notícia si al text hi ha una d'aquestes etiquetes:
+Una publicació d'Instagram del club es pot convertir en notícia de dues maneres. Les publicacions que no
+s'importen per cap de les dues no es toquen.
+
+**A. Amb una etiqueta, en publicar** (quan ja se sap que serà notícia). Al text de la publicació hi poses:
 
 | Etiqueta | Què fa |
 |---|---|
 | `#cnpratnoticiesgaleria` | Crea la notícia i les fotos surten també a la **Galeria**. |
 | `#cnpratnoticies` | Només crea la notícia (les fotos no surten a la Galeria). |
 
-Les publicacions sense cap d'aquestes etiquetes no es toquen. Si en porta totes dues, guanya `#cnpratnoticies`.
+Si en porta totes dues, guanya `#cnpratnoticies`. Majúscules o minúscules, igual.
+
+**B. Amb l'enllaç, després** (per a publicacions que ja hi són, sense etiqueta):
+
+1. A Instagram, a la publicació: **⋯ → Copia l'enllaç** (al navegador, l'adreça de la publicació).
+2. A Pages CMS (https://app.pagescms.org → **cnprat.github.io**), **Importar d'Instagram**.
+3. **Add an entry**, enganxa l'enllaç a **Enllaç de la publicació** i marca o desmarca **Fotos a la galeria**.
+   Se'n poden posar diverses alhora.
+4. **Save**. En 2-3 minuts la notícia surt a la web i la línia desapareix de la llista.
+   Si la línia es queda amb un missatge a **Resultat** (per exemple, que no s'ha trobat), corregeix l'enllaç i
+   torna a desar, o esborra-la.
+
+Ha de ser una publicació del compte del club, i de les 500 més recents.
 
 **Com queda la notícia**
 - **Títol**: la primera línia del text, sense emojis. Si és molt llarga, s'escurça (i el text sencer va al cos).
@@ -132,18 +147,19 @@ Les publicacions sense cap d'aquestes etiquetes no es toquen. Si en porta totes 
 Per això convé escriure la publicació amb **una primera línia curta que faci de títol**, una línia en blanc i
 després el text.
 
-**Quan surt**: GitHub mira Instagram **cada mitja hora** (procés **Importar d'Instagram**,
-`.github/workflows/instagram.yml`). Després d'importar-la, la notícia triga 2-3 minuts més a sortir a la web.
+**Quan surt**: per enllaç, quan es desa a Pages CMS. Per etiqueta, GitHub mira Instagram **cada mitja hora**
+(procés **Importar d'Instagram**, `.github/workflows/instagram.yml`; GitHub ho pot endarrerir una mica).
+Després d'importar-la, la notícia triga 2-3 minuts més a sortir a la web.
 Per no esperar: a GitHub, **Actions → Importar d'Instagram → Run workflow**.
 
 **Corregir-la**: és una notícia normal. S'obre a Pages CMS (punt 3) i es corregeix el títol, el text, les fotos
 o s'hi afegeixen les traduccions. Editar la publicació d'Instagram després **no** canvia la notícia.
 
 Bo de saber:
-- Cada publicació s'importa **un sol cop**. Si s'esborra la notícia de la web, no torna a sortir
-  (queda apuntada a `instagram/importades.json`; per tornar-la a importar, esborra'n la línia).
-- Si t'oblides l'etiqueta, pots **editar el text de la publicació a Instagram** i afegir-la: s'importa a la
-  propera passada (només es miren les 30 publicacions més recents).
+- Cada publicació s'importa **un sol cop**: si ja és a la web, enganxar-ne l'enllaç no la duplica. Si s'esborra
+  la notícia, l'etiqueta no la torna a importar, però l'enllaç sí (queda apuntada a `instagram/importades.json`).
+- Si t'oblides l'etiqueta, fes servir l'enllaç (B). També es pot editar el text de la publicació a Instagram i
+  afegir-la, però per etiqueta només es miren les 30 publicacions més recents.
 - Les etiquetes i el nombre de publicacions que es miren es canvien a `instagram/config.json`.
 
 **Si deixa de funcionar** (a *Actions*, *Importar d'Instagram* surt en vermell amb un error de token o de

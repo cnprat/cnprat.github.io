@@ -21,6 +21,32 @@ media:
     rename: safe
 
 content:
+  - name: instagram-importar
+    label: Importar d'Instagram
+    type: file
+    path: instagram/importar.json
+    format: json
+    fields:
+      - name: publicacions
+        label: Publicacions per convertir en notícia
+        description: Enganxa l'enllaç de la publicació (Instagram → ⋯ → Copia l'enllaç) i desa. En 2-3 minuts surt a Notícies i la línia desapareix d'aquí. Si es queda amb un missatge a "Resultat", no s'ha pogut importar.
+        type: object
+        list: true
+        fields:
+          - name: enllac
+            label: Enllaç de la publicació
+            type: string
+            required: true
+          - name: galeria
+            label: Fotos a la galeria
+            description: Marcat, les fotos surten també a la pàgina Galeria.
+            type: boolean
+            default: true
+          - name: resultat
+            label: Resultat
+            description: S'omple sol si la publicació no s'ha pogut importar. Esborra la línia quan l'hagis vist.
+            type: string
+
   - name: galeria-correccions
     label: "Galeria: corregir dates"
     type: file
