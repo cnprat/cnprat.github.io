@@ -40,12 +40,7 @@ window.CLUB = {
     { nom: 'Llamarada', logo: 'imatges/patrocinadors/llamarada.jpg', web: 'https://restaurantellamarada.com/' },
   ],
 
-  // Tema de Nadal (gorro al logo, neu, garlanda i felicitació a la portada).
-  // 'auto': s'activa sol entre nadalDes i nadalFins (mes-dia), cada any.
-  // true: sempre activat · false: mai. Per provar-lo qualsevol dia: afegeix ?nadal=1 a l'adreça.
-  nadal: false,
-  nadalDes: '12-01',
-  nadalFins: '01-07',
+  // El tema de Nadal no es configura aquí: Pages CMS → "Tema de Nadal" (dades/nadal.json).
 
   email:   'info@cnprat.cat',
   telefon: '93 478 31 76',

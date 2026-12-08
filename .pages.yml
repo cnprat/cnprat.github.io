@@ -21,6 +21,40 @@ media:
     rename: safe
 
 content:
+  - name: nadal
+    label: Tema de Nadal
+    type: file
+    path: dades/nadal.json
+    format: json
+    fields:
+      - name: mode
+        label: Tema de Nadal
+        description: Gorro al logo, neu, llums sota el menú i felicitació a la portada. En desar, el canvi surt a la web en un o dos minuts.
+        type: select
+        required: true
+        default: desactivat
+        options:
+          values:
+            - { value: activat, label: "Activat" }
+            - { value: desactivat, label: "Desactivat" }
+            - { value: auto, label: "Automàtic (només entre les dates de sota, cada any)" }
+      - name: des
+        label: "Automàtic: des del dia (mes-dia)"
+        description: Per exemple 12-01 és l'1 de desembre. Només compta si has triat "Automàtic".
+        type: string
+        default: "12-01"
+        pattern:
+          regex: '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+          message: Escriu-ho com MM-DD, per exemple 12-01
+      - name: fins
+        label: "Automàtic: fins al dia (mes-dia)"
+        description: Per exemple 01-07 és el 7 de gener.
+        type: string
+        default: "01-07"
+        pattern:
+          regex: '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+          message: Escriu-ho com MM-DD, per exemple 01-07
+
   - name: instagram-importar
     label: Importar d'Instagram
     type: file

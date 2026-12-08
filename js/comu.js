@@ -186,17 +186,9 @@
   visor.src = ARREL + 'js/visor.js';
   document.head.appendChild(visor);
 
-  // Tema de Nadal (css/nadal.css + js/nadal.js): només entre les dates de js/config.js, o amb ?nadal=1
-  const esNadal = (() => {
-    const prova = new URLSearchParams(location.search).get('nadal');
-    if (prova === '1' || prova === '0') return prova === '1';
-    if (C.nadal === true || C.nadal === false) return C.nadal;
-    const avui = new Date();
-    const md = String(avui.getMonth() + 1).padStart(2, '0') + '-' + String(avui.getDate()).padStart(2, '0');
-    const des = C.nadalDes || '12-01', fins = C.nadalFins || '01-07';
-    return des <= fins ? md >= des && md <= fins : md >= des || md <= fins;   // el període pot passar de desembre a gener
-  })();
-  if (esNadal) {
+  // Tema de Nadal (css/nadal.css + js/nadal.js). S'engega i s'apaga des de Pages CMS
+  // ("Tema de Nadal"), que desa dades/nadal.json. Per provar-lo: ?nadal=1 (o ?nadal=0 per amagar-lo).
+  const carregaNadal = () => {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = ARREL + 'css/nadal.css';
@@ -204,6 +196,22 @@
     const js = document.createElement('script');
     js.src = ARREL + 'js/nadal.js';
     document.head.appendChild(js);
+  };
+  const provaNadal = new URLSearchParams(location.search).get('nadal');
+  if (provaNadal === '1') carregaNadal();
+  else if (provaNadal !== '0' && location.protocol !== 'file:') {
+    fetch(ARREL + 'dades/nadal.json', { cache: 'no-cache' })   // no-cache: el canvi del panell es veu de seguida
+      .then(r => r.ok ? r.json() : null)
+      .then(n => {
+        if (!n || n.mode === 'desactivat') return;
+        if (n.mode === 'activat') return carregaNadal();
+        const avui = new Date();
+        const md = String(avui.getMonth() + 1).padStart(2, '0') + '-' + String(avui.getDate()).padStart(2, '0');
+        const des = n.des || '12-01', fins = n.fins || '01-07';
+        // el període pot passar de desembre a gener
+        if (des <= fins ? md >= des && md <= fins : md >= des || md <= fins) carregaNadal();
+      })
+      .catch(() => {});
   }
 
   // Estadística de visites (GoatCounter, sense galetes ni dades personals).

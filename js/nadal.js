@@ -1,8 +1,8 @@
 /* =====================================================================
    TEMA DE NADAL: gorro al logo, neu a les capçaleres, garlanda de llums
    sota el menú i felicitació a la portada.
-   No s'activa aquí: el carrega js/comu.js només per Nadal (vegeu
-   "nadal" a js/config.js). Els estils són a css/nadal.css.
+   No s'activa aquí: el carrega js/comu.js segons dades/nadal.json
+   (Pages CMS → "Tema de Nadal"). Els estils són a css/nadal.css.
    ===================================================================== */
 function nadal() {
   const tr = window.tr || (o => o.ca);

@@ -54,7 +54,7 @@ imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), hi
 | Actualitzar els rècords del club | Copiar l'Excel nou a `records/excel/` i executar `records/ACTUALITZAR-RECORDS.bat` (vegeu `records/COM-ACTUALITZAR.md`) |
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |
 | Afegir una pàgina al menú | `js/comu.js` (llista `MENU`) |
-| Tema de Nadal (gorro al logo, neu, llums i felicitació): dates o activar/desactivar | `js/config.js` (`nadal`, `nadalDes`, `nadalFins`). Estils a `css/nadal.css` i `js/nadal.js`. Per provar-lo fora de dates: `?nadal=1` |
+| Tema de Nadal (gorro al logo, neu, llums i felicitació): dates o activar/desactivar | Pages CMS → **Tema de Nadal** (Activat / Desactivat / Automàtic entre dues dates), que desa `dades/nadal.json`. Estils a `css/nadal.css` i `js/nadal.js`. Per provar-lo sense activar-lo: `?nadal=1` a l'adreça |
 | Canviar colors o tipografies | `css/estil.css` (variables a l'inici) |
 | Textos de història, casal, tarifes, documentació i avís legal | directament a l'`.html` de cada pàgina, en els tres idiomes (vegeu "Idiomes") |
 
