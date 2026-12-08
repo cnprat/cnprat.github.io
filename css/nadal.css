@@ -1,0 +1,61 @@
+/* =====================================================================
+   TEMA DE NADAL (només el carrega js/comu.js per Nadal; vegeu js/config.js)
+   Gorro al logo, neu a les capçaleres, garlanda de llums i felicitació.
+   ===================================================================== */
+
+/* ---------- Gorro de Pare Noel sobre el logo ---------- */
+.nadal-logo{position:relative;display:inline-block;line-height:0}
+.nadal-gorro{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,36,92,.25))}
+/* Logo gran de la portada: el contenidor fa ara la feina de la imatge (mida, centrat i flotar) */
+.nadal-logo-gran{width:100%;max-width:640px;justify-self:center;animation:flota 6s ease-in-out infinite}
+.nadal-logo-gran .hero-logo{max-width:none;animation:none}
+@media (max-width:860px){.nadal-logo-gran{order:-1;max-width:420px}}
+
+/* ---------- Garlanda de llums sota el menú ---------- */
+.nadal-garlanda{position:absolute;left:0;right:0;top:100%;height:20px;display:flex;overflow:hidden;pointer-events:none;z-index:1}
+.nadal-garlanda i{position:relative;flex:0 0 54px;height:100%}
+/* el fil, penjant entre llum i llum */
+.nadal-garlanda i::before{content:"";position:absolute;left:0;right:0;top:-10px;height:16px;border-bottom:2px solid #2F5D3A;border-radius:0 0 50% 50%}
+/* la bombeta */
+.nadal-garlanda i::after{content:"";position:absolute;left:50%;top:5px;width:8px;height:11px;margin-left:-4px;border-radius:45% 45% 50% 50% / 35% 35% 65% 65%;
+  background:var(--llum);box-shadow:0 0 6px 1px var(--llum);border-top:3px solid #4B5563;animation:nadal-brilla 2.6s ease-in-out var(--d,0s) infinite alternate}
+.nadal-garlanda i:nth-child(5n+1){--llum:#F0313B}
+.nadal-garlanda i:nth-child(5n+2){--llum:#F5B81C}
+.nadal-garlanda i:nth-child(5n+3){--llum:#22A045}
+.nadal-garlanda i:nth-child(5n+4){--llum:#01AFFC}
+.nadal-garlanda i:nth-child(5n+5){--llum:#FD6F02}
+@keyframes nadal-brilla{from{opacity:.45;box-shadow:0 0 2px 0 var(--llum)}to{opacity:1;box-shadow:0 0 10px 3px var(--llum)}}
+body.menu-obert .nadal-garlanda{display:none}
+
+/* ---------- Neu a les capçaleres ---------- */
+/* Cada floc és una columna de tota l'alçada que baixa (translateY en % de la columna) */
+.nadal-neu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.nadal-neu i{position:absolute;top:0;height:100%;font-style:normal;line-height:1;color:#fff;opacity:var(--o,.8);font-size:calc(15px * var(--s,1));text-shadow:0 0 6px rgba(255,255,255,.6);
+  animation:nadal-cau var(--t,12s) linear var(--d,0s) infinite}
+@keyframes nadal-cau{
+  0%{transform:translate(0,-8%)}
+  25%{transform:translate(var(--w),19%)}
+  50%{transform:translate(0,46%)}
+  75%{transform:translate(calc(var(--w) * -1),73%)}
+  100%{transform:translate(0,100%)}}
+/* El text de les capçaleres, per sobre de la neu */
+.cap-pagina>.contenidor{position:relative;z-index:1}
+.cap-foto .nadal-neu{z-index:2}
+.cap-foto>.contenidor{z-index:3}
+/* Portada (fons clar): neu blava */
+.hero .nadal-neu i{color:#6CC4F4;text-shadow:none}
+
+/* ---------- Portada: felicitació ---------- */
+.nadal-felicitacio{display:flex;flex-wrap:wrap;align-items:center;gap:.12em .28em;font-family:var(--font-titol);font-weight:700;font-size:min(2.1rem,6.4vw);line-height:1.05;margin:0 0 16px;padding:.2em .14em .12em}
+.nadal-felicitacio .lletra-logo{transform:rotate(var(--r,0))}
+.nadal-bloc{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap}
+/* vermell i verd en lloc del taronja i el blau del logo */
+.nadal-felicitacio .lletra-logo b{background-image:linear-gradient(180deg,#FF7A7A 0%,#E3262E 55%,#A50F1A 100%)}
+.nadal-felicitacio .lletra-logo.blau b{background-image:linear-gradient(180deg,#5FD17E 0%,#1E9440 50%,#0F5A25 100%)}
+.nadal-estel{color:#F5B81C;font-size:.75em;text-shadow:0 0 8px rgba(245,184,28,.7);animation:nadal-estel 1.8s ease-in-out infinite alternate}
+.nadal-estel:last-child{animation-delay:-.9s}
+@keyframes nadal-estel{from{opacity:.5;transform:scale(.85)}to{opacity:1;transform:scale(1.1)}}
+@media (max-width:860px){.nadal-felicitacio{justify-content:center}}
+
+@media (prefers-reduced-motion:reduce){.nadal-neu{display:none}}
+@media print{.nadal-neu,.nadal-garlanda,.nadal-gorro,.nadal-felicitacio{display:none}}

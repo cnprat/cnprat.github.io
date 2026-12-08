@@ -186,6 +186,26 @@
   visor.src = ARREL + 'js/visor.js';
   document.head.appendChild(visor);
 
+  // Tema de Nadal (css/nadal.css + js/nadal.js): només entre les dates de js/config.js, o amb ?nadal=1
+  const esNadal = (() => {
+    const prova = new URLSearchParams(location.search).get('nadal');
+    if (prova === '1' || prova === '0') return prova === '1';
+    if (C.nadal === true || C.nadal === false) return C.nadal;
+    const avui = new Date();
+    const md = String(avui.getMonth() + 1).padStart(2, '0') + '-' + String(avui.getDate()).padStart(2, '0');
+    const des = C.nadalDes || '12-01', fins = C.nadalFins || '01-07';
+    return des <= fins ? md >= des && md <= fins : md >= des || md <= fins;   // el període pot passar de desembre a gener
+  })();
+  if (esNadal) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = ARREL + 'css/nadal.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = ARREL + 'js/nadal.js';
+    document.head.appendChild(js);
+  }
+
   // Estadística de visites (GoatCounter, sense galetes ni dades personals).
   // Tauler: https://cnprat.goatcounter.com · No compta les visites en local (file:// o localhost).
   const gc = document.createElement('script');
