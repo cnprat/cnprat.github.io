@@ -14,6 +14,7 @@ noticies.html         Llista de notícies i notícia sencera (noticies.html?n=AA
 galeria.html          Galeria: fotos i vídeos propis + fotos de notícies i d'Història, per mes (instruccions a galeria/COM-PUBLICAR.md)
 categories.html       Categories: entrenadors, horaris i descripció → dades a dades/categories.js
 botiga.html           Botiga del club                → dades a dades/botiga.js
+records.html          Més · Rècords del club (també des de Categories) → dades a dades/records.js, generat (vegeu records/)
 casal.html            Més · Casal d'estiu
 tarifes.html          Més · Tarifes
 documentacio.html     Més · Documentació              → PDFs a documents/
@@ -21,6 +22,7 @@ avis-legal.html       Més · Avís legal
 
 calendari/            Calendari de competicions (instruccions a calendari/EDITAR.md)
 marques/              Marques dels nedadors (vegeu "Marques" més avall)
+records/              Rècords del club: Excel, correccions i el programa que genera dades/records.js (instruccions a records/COM-ACTUALITZAR.md)
 noticies/             Una notícia = un fitxer JSON + noticies.js generat (instruccions a noticies/COM-PUBLICAR.md)
 instagram/            Importar publicacions com a notícies: etiquetes (config.json), enllaços pendents (importar.json) i les ja importades
 galeria/              Dates de la galeria (galeria.json), correccions i galeria.js generat
@@ -49,6 +51,7 @@ imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), hi
 | Afegir fotos o vídeos a la galeria, o corregir-ne la data | https://app.pagescms.org (vegeu `galeria/COM-PUBLICAR.md`) |
 | Canviar competicions | `calendari/dades.js` |
 | Canviar entrenadors, horaris, descripció o foto d'una categoria | `dades/categories.js` + `imatges/categories/` |
+| Actualitzar els rècords del club | Copiar l'Excel nou a `records/excel/` i executar `records/ACTUALITZAR-RECORDS.bat` (vegeu `records/COM-ACTUALITZAR.md`) |
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |
 | Afegir una pàgina al menú | `js/comu.js` (llista `MENU`) |
 | Canviar colors o tipografies | `css/estil.css` (variables a l'inici) |

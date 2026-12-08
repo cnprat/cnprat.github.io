@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ca"
+  data-titol-es="Récords del club | Club Natació Prat" data-titol-en="Club records | Club Natació Prat"
+  data-desc-es="Los récords del Club Natació Prat: base, absolutos y máster, en piscina de 25 y 50 metros." data-desc-en="Club Natació Prat records: age group, open and masters, in 25 m and 50 m pools.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rècords del club | Club Natació Prat</title>
+<meta name="description" content="Els rècords del Club Natació Prat: base, absoluts i màster, en piscina de 25 i 50 metres.">
+<meta name="theme-color" content="#003179">
+<link rel="icon" href="imatges/logo/favicon.png">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tipografies.css">
+<link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/comu.js"></script>
+
+<!-- Les dades són a dades/records.js, que es genera a partir dels Excel (vegeu records/COM-ACTUALITZAR.md) -->
+<main id="contingut">
+  <header class="cap-pagina">
+    <div class="contenidor">
+      <p class="molla"><span lang="ca">Més · Rècords del club</span><span lang="es">Más · Récords del club</span><span lang="en">More · Club records</span></p>
+      <h1 lang="ca">Rècords del club</h1><h1 lang="es">Récords del club</h1><h1 lang="en">Club records</h1>
+      <p lang="ca">Les millors marques de la història del club, de les categories de base als màsters.</p>
+      <p lang="es">Las mejores marcas de la historia del club, de las categorías de base a los másters.</p>
+      <p lang="en">The best times in the club's history, from our youngest age groups to the masters.</p>
+      <p class="rec-actualitzat" id="actualitzat"></p>
+    </div>
+    <div class="onada" aria-hidden="true"></div>
+  </header>
+
+  <section class="seccio">
+    <div class="contenidor">
+      <div class="rec-filtres" id="filtres"></div>
+      <p class="rec-resum" id="resum" aria-live="polite"></p>
+      <div id="llista"></div>
+      <p class="rec-peu" lang="ca">Si hi trobes un error, explica-ho a l'entrenador o entrenadora.</p>
+      <p class="rec-peu" lang="es">Si encuentras un error, coméntalo al entrenador o entrenadora.</p>
+      <p class="rec-peu" lang="en">If you spot a mistake, please tell your coach.</p>
+    </div>
+  </section>
+</main>
+
+<script src="dades/records.js"></script>
+<script>
+(function () {
+  const tr = window.tr;
+  const esc = s => (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const D = window.RECORDS || {records: [], equip: [], fonts: {}};
+  const I = (ca, es, en) => ({ca, es, en});
+
+  const T = {
+    cerca: I('Cerca per nom', 'Buscar por nombre', 'Search by name'),
+    neteja: I('Esborra la cerca', 'Borrar la búsqueda', 'Clear search'),
+    grup: I('Grup', 'Grupo', 'Group'),
+    base: I('Base i absoluts', 'Base y absolutos', 'Age group & open'),
+    master: I('Màsters', 'Másters', 'Masters'),
+    sexe: I('Sexe', 'Sexo', 'Sex'),
+    M: I('Masculí', 'Masculino', 'Men'),
+    F: I('Femení', 'Femenino', 'Women'),
+    X: I('Mixt', 'Mixto', 'Mixed'),
+    piscina: I('Piscina', 'Piscina', 'Pool'),
+    estil: I('Estil', 'Estilo', 'Stroke'),
+    tots: I('Tots', 'Todos', 'All'),
+    categoria: I('Categoria', 'Categoría', 'Age group'),
+    totes: I('Totes les categories', 'Todas las categorías', 'All age groups'),
+    relleusSuma: I('Relleus (suma d\'edats)', 'Relevos (suma de edades)', 'Relays (combined age)'),
+    records: n => tr(n === 1 ? I('1 rècord', '1 récord', '1 record') : I(`${n} rècords`, `${n} récords`, `${n} records`)),
+    cap: I('No hi ha cap rècord amb aquests filtres.', 'No hay ningún récord con estos filtros.', 'No records match these filters.'),
+    capCerca: q => tr(I(`Cap rècord coincideix amb «${q}».`, `Ningún récord coincide con «${q}».`, `No records match “${q}”.`)),
+    deNedadors: n => tr(n === 1 ? I('d\'1 nedador/a', 'de 1 nadador/a', 'by 1 swimmer') : I(`de ${n} nedadors`, `de ${n} nadadores`, `by ${n} swimmers`)),
+    nou: I('Nou', 'Nuevo', 'New'),
+    nouTitol: I('Rècord d\'aquesta temporada', 'Récord de esta temporada', 'Record set this season'),
+    anotacio: I('Anotació del full de rècords', 'Anotación de la hoja de récords', 'Note from the records sheet'),
+    tornar: I('Torna als rècords', 'Volver a los récords', 'Back to all records'),
+    veureNom: I('Mostra tots els rècords de', 'Mostrar todos los récords de', 'Show all records by'),
+    equip: I('Classificacions per equips', 'Clasificaciones por equipos', 'Team results'),
+    equipText: I('Les millors classificacions de l\'equip màster als campionats.', 'Las mejores clasificaciones del equipo máster en los campeonatos.', 'The masters team\'s best finishes at championships.'),
+    posicio: I('posició', 'puesto', 'place'),
+    punts: n => tr(I(`${n} punts`, `${n} puntos`, `${n} points`)),
+    or: I('or', 'oro', 'gold'), plata: I('plata', 'plata', 'silver'), bronze: I('bronze', 'bronce', 'bronze'),
+    actualitzat: (b, m) => tr(I(`Dades actualitzades el ${b} (base i absoluts) i el ${m} (màsters).`, `Datos actualizados el ${b} (base y absolutos) y el ${m} (másters).`, `Updated on ${b} (age group and open) and ${m} (masters).`)),
+    relleu: I('Relleu', 'Relevo', 'Relay'),
+  };
+  const ESTILS = ['lliure', 'esquena', 'braca', 'papallona', 'estils', 'relleus'];
+  const TITOL_ESTIL = {
+    lliure: I('Lliure', 'Libre', 'Freestyle'), esquena: I('Esquena', 'Espalda', 'Backstroke'),
+    braca: I('Braça', 'Braza', 'Breaststroke'), papallona: I('Papallona', 'Mariposa', 'Butterfly'),
+    estils: I('Estils', 'Estilos', 'Medley'), relleus: I('Relleus', 'Relevos', 'Relays'),
+  };
+  const NOM_ESTIL = {
+    lliure: I('lliure', 'libre', 'freestyle'), esquena: I('esquena', 'espalda', 'backstroke'),
+    braca: I('braça', 'braza', 'breaststroke'), papallona: I('papallona', 'mariposa', 'butterfly'),
+    estils: I('estils', 'estilos', 'IM'),
+  };
+  const CAMPIONATS = {
+    'esp-hivern': I("Campionat d'Espanya d'hivern", 'Campeonato de España de invierno', 'Spanish Winter Championships'),
+    'esp-estiu': I("Campionat d'Espanya d'estiu", 'Campeonato de España de verano', 'Spanish Summer Championships'),
+    'cat-hivern': I("Campionat de Catalunya d'hivern", 'Campeonato de Cataluña de invierno', 'Catalan Winter Championships'),
+    'cat-estiu': I("Campionat de Catalunya d'estiu", 'Campeonato de Cataluña de verano', 'Catalan Summer Championships'),
+    'esp-ao': I("Campionat d'Espanya d'aigües obertes", 'Campeonato de España de aguas abiertas', 'Spanish Open Water Championships'),
+    'cat-ao': I("Campionat de Catalunya d'aigües obertes", 'Campeonato de Cataluña de aguas abiertas', 'Catalan Open Water Championships'),
+    'esp-fons': I("Campionat d'Espanya de fons", 'Campeonato de España de fondo', 'Spanish Long Distance Championships'),
+    'cat-fons': I('Campionat de Catalunya de fons', 'Campeonato de Cataluña de fondo', 'Catalan Long Distance Championships'),
+  };
+
+  const nomCat = (grup, cat) =>
+    cat === 'abs' ? tr(I('Absolut', 'Absoluto', 'Open')) :
+    cat === 'pre' ? tr(I('Pre-màster', 'Pre-máster', 'Pre-masters')) :
+    grup === 'master' ? '+' + cat : tr(I(`${cat} anys`, `${cat} años`, `Age ${cat}`));
+  const nomProva = r => {
+    const estil = r.estil === 'estils' && r.relleu ? tr(I('estils', 'estilos', 'medley')) : tr(NOM_ESTIL[r.estil]);
+    return `${r.relleu ? '4×' : ''}${r.dist} m ${estil}`;
+  };
+  const dataText = r => r.data ? r.data.split('-').reverse().join('/') : (r.dataText || (r.any ? String(r.any) : ''));
+  const ordreCat = c => c === 'pre' ? -1 : c === 'abs' ? 999 : +c;
+
+  // "Nou": rècords de la temporada actual (des de l'1 de setembre). La temporada es compta a partir de la data
+  // de l'Excel, i així canvia sola quan arriba l'Excel d'una temporada nova. Només els rècords amb data
+  // completa: els dels màsters només porten l'any i no se sap si són d'abans o de després de setembre.
+  const dataFont = g => (D.fonts[g] && D.fonts[g].data) || new Date().toISOString().slice(0, 10);
+  const iniciTemporada = g => { const [a, m] = dataFont(g).split('-').map(Number); return `${m >= 9 ? a : a - 1}-09-01`; };
+  const esNou = r => !!r.data && r.data >= iniciTemporada(r.grup) && r.data <= dataFont(r.grup);
+
+  // ---- Estat (també a l'adreça, per poder-ne compartir l'enllaç) ----
+  const P = new URLSearchParams(location.search);
+  const st = {
+    grup: P.get('grup') === 'master' ? 'master' : 'base',
+    sexe: ['M', 'F', 'X'].includes(P.get('sexe')) ? P.get('sexe') : 'M',
+    piscina: P.get('piscina') === '50' ? 50 : 25,
+    estil: ESTILS.includes(P.get('estil')) ? P.get('estil') : '',
+    cat: P.get('cat') || '',
+    q: P.get('q') || '',
+  };
+  function desaAdreca() {
+    const u = new URL(location.href);
+    const posa = (k, v, perDefecte) => v && v !== perDefecte ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+    posa('grup', st.grup, 'base'); posa('sexe', st.sexe, 'M'); posa('piscina', String(st.piscina), '25');
+    posa('estil', st.estil, ''); posa('cat', st.cat, ''); posa('q', st.q.trim(), '');
+    try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+  }
+
+  // ---- Filtres ----
+  const icCerca = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  const xips = (nom, opcions) => `<div class="rec-grup-filtre" role="group" aria-label="${esc(tr(T[nom]))}">
+      <span class="rec-filtre-nom" aria-hidden="true">${esc(tr(T[nom]))}</span>
+      <div class="filtre-tipus">${opcions.map(([v, t]) => `<button type="button" class="xip" data-filtre="${nom}" data-valor="${v}">${esc(t)}</button>`).join('')}</div>
+    </div>`;
+  const filtres = document.getElementById('filtres');
+  filtres.innerHTML = `
+    <div class="rec-cerca">
+      ${icCerca}
+      <input type="search" id="cerca" placeholder="${esc(tr(T.cerca))}" aria-label="${esc(tr(T.cerca))}" autocomplete="off" spellcheck="false">
+      <button type="button" class="rec-cerca-neteja" id="netejaCerca" aria-label="${esc(tr(T.neteja))}" hidden>×</button>
+    </div>
+    <div class="rec-fila-filtres" id="filtresBasics">
+      ${xips('grup', [['base', tr(T.base)], ['master', tr(T.master)]])}
+      ${xips('sexe', [['M', tr(T.M)], ['F', tr(T.F)], ['X', tr(T.X)]])}
+      ${xips('piscina', [['25', '25 m'], ['50', '50 m']])}
+      <label class="rec-grup-filtre"><span class="rec-filtre-nom">${esc(tr(T.categoria))}</span><select class="rec-select" id="cat"></select></label>
+    </div>
+    <div class="rec-fila-filtres" id="filtresEstil">
+      ${xips('estil', [['', tr(T.tots)], ...ESTILS.map(e => [e, tr(TITOL_ESTIL[e])])])}
+    </div>`;
+  const cerca = document.getElementById('cerca');
+  const netejaCerca = document.getElementById('netejaCerca');
+  const selCat = document.getElementById('cat');
+  cerca.value = st.q;
+
+  function opcionsCategoria() {
+    const deGrup = D.records.filter(r => r.grup === st.grup);
+    const indiv = [...new Set(deGrup.filter(r => !r.relleu).map(r => r.cat))].sort((a, b) => ordreCat(a) - ordreCat(b));
+    const rel = [...new Set(deGrup.filter(r => r.relleu).map(r => r.cat))].filter(c => !indiv.includes(c)).sort((a, b) => ordreCat(a) - ordreCat(b));
+    if (st.cat && !indiv.includes(st.cat) && !rel.includes(st.cat)) st.cat = '';
+    const opt = c => `<option value="${esc(c)}"${c === st.cat ? ' selected' : ''}>${esc(nomCat(st.grup, c))}</option>`;
+    selCat.innerHTML = `<option value="">${esc(tr(T.totes))}</option>${indiv.map(opt).join('')}` +
+      (rel.length ? `<optgroup label="${esc(tr(T.relleusSuma))}">${rel.map(opt).join('')}</optgroup>` : '');
+  }
+
+  function sincronitza() {
+    if (st.grup === 'base' && st.sexe === 'X') st.sexe = 'M';
+    filtres.querySelectorAll('[data-filtre]').forEach(b => {
+      const v = b.dataset.valor, f = b.dataset.filtre;
+      b.setAttribute('aria-pressed', String(String(st[f]) === v));
+      if (f === 'sexe' && v === 'X') b.hidden = st.grup !== 'master';
+    });
+    opcionsCategoria();
+    const cercant = !!st.q.trim();
+    netejaCerca.hidden = !st.q;
+    // Mentre es cerca, els filtres no s'apliquen (la cerca mira tots els rècords)
+    document.getElementById('filtresBasics').classList.toggle('apagat', cercant);
+    document.getElementById('filtresEstil').classList.toggle('apagat', cercant);
+    // Al mòbil els botons es desplacen de costat: que es vegi el que està triat
+    filtres.querySelectorAll('.filtre-tipus').forEach(g => {
+      const b = g.querySelector('[aria-pressed="true"]');
+      if (!b || g.scrollWidth <= g.clientWidth) return;
+      const rg = g.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      if (rb.left < rg.left || rb.right > rg.right) g.scrollLeft += rb.left - rg.left - 8;
+    });
+  }
+
+  filtres.addEventListener('click', e => {
+    const b = e.target.closest('[data-filtre]');
+    if (!b) return;
+    const f = b.dataset.filtre;
+    st[f] = f === 'piscina' ? +b.dataset.valor : b.dataset.valor;
+    if (f === 'grup') st.cat = '';
+    if (st.q) { st.q = ''; cerca.value = ''; }
+    pinta();
+  });
+  selCat.addEventListener('change', () => { st.cat = selCat.value; pinta(); });
+  let espera;
+  cerca.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { st.q = cerca.value; pinta(); }, 160); });
+  netejaCerca.addEventListener('click', () => { st.q = ''; cerca.value = ''; pinta(); cerca.focus(); });
+
+  const pujaAlsFiltres = () => filtres.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+  document.getElementById('llista').addEventListener('click', e => {
+    // "Torna als rècords": treu la cerca i torna a la vista d'abans (amb els mateixos filtres)
+    if (e.target.closest('.rec-tornar')) {
+      st.q = ''; cerca.value = '';
+      pinta(); pujaAlsFiltres();
+      return;
+    }
+    // Clic en un nom: tots els rècords d'aquella persona
+    const b = e.target.closest('.rec-nom');
+    if (!b) return;
+    st.q = b.dataset.nom; cerca.value = st.q;
+    pinta(); pujaAlsFiltres();
+  });
+
+  // ---- Pintar ----
+  const botoNom = n => `<button type="button" class="rec-nom" data-nom="${esc(n)}" title="${esc(tr(T.veureNom))} ${esc(n)}">${esc(n)}</button>`;
+  const noms = r => r.noms.length ? `<span class="rec-noms${r.relleu ? ' rec-noms-relleu' : ''}">${r.noms.map(botoNom).join(r.relleu ? '' : '<span class="rec-sep"> / </span>')}</span>` : '';
+  const temps = r => `<span class="rec-temps">${esc(r.temps)}${r.nota ? ` <abbr class="rec-anot" title="${esc(tr(T.anotacio))}">${esc(r.nota)}</abbr>` : ''}</span>`;
+  const onQuan = r => [r.lloc, dataText(r)].filter(Boolean).map(esc).join(' · ');
+  const nou = r => esNou(r) ? ` <span class="rec-nou" title="${esc(tr(T.nouTitol))}">${esc(tr(T.nou))}</span>` : '';
+
+  function fila(r) {
+    return `<li class="rec-fila">
+      <span class="rec-cat">${esc(nomCat(r.grup, r.cat))}</span>
+      ${temps(r)}
+      <span class="rec-qui">${noms(r)}${nou(r)}<span class="rec-on">${onQuan(r)}</span></span>
+    </li>`;
+  }
+  function targetaProva(recs) {
+    const r0 = recs[0];
+    return `<article class="rec-prova${r0.relleu ? ' es-relleu' : ''}">
+      <h3>${esc(nomProva(r0))}</h3>
+      <ol class="rec-files">${recs.map(fila).join('')}</ol>
+    </article>`;
+  }
+  // Agrupa mantenint l'ordre (les dades ja venen ordenades)
+  function agrupa(llista, clau) {
+    const m = new Map();
+    llista.forEach(x => { const k = clau(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+    return m;
+  }
+
+  function pintaFiltrat() {
+    const recs = D.records.filter(r => r.grup === st.grup && r.sexe === st.sexe && r.piscina === st.piscina && (!st.cat || r.cat === st.cat));
+    const perEstil = agrupa(recs, r => r.relleu ? 'relleus' : r.estil);
+    const estils = ESTILS.filter(e => perEstil.has(e) && (!st.estil || st.estil === e));
+    let n = 0;
+    const html = estils.map(e => {
+      const proves = agrupa(perEstil.get(e), r => `${r.estil}|${r.dist}`);
+      n += perEstil.get(e).length;
+      return `<section class="rec-estil">
+        <h2>${esc(tr(TITOL_ESTIL[e]))}</h2>
+        <div class="rec-graella">${[...proves.values()].map(targetaProva).join('')}</div>
+      </section>`;
+    }).join('');
+    document.getElementById('resum').textContent = n ? T.records(n) : tr(T.cap);
+    const equip = st.grup === 'master' && !st.estil && !st.cat ? pintaEquip() : '';
+    document.getElementById('llista').innerHTML = html + equip;
+  }
+
+  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function pintaCerca() {
+    const q = st.q.trim();
+    const paraules = norm(q).split(/\s+/).filter(Boolean);
+    const coincideix = nom => { const n = norm(nom); return paraules.every(p => n.includes(p)); };
+    const perNom = new Map();
+    D.records.forEach(r => r.noms.forEach(nom => {
+      if (!coincideix(nom)) return;
+      if (!perNom.has(nom)) perNom.set(nom, []);
+      perNom.get(nom).push(r);
+    }));
+    const llista = [...perNom.keys()].sort((a, b) => a.localeCompare(b));
+    const total = new Set([...perNom.values()].flat()).size;
+    document.getElementById('resum').textContent = total ? `${T.records(total)} ${T.deNedadors(llista.length)}` : T.capCerca(q);
+    // Una llista compacta per persona: una fila per rècord
+    const context = r => [tr(T[r.grup]), `${tr(T.piscina)} ${r.piscina} m`, nomCat(r.grup, r.cat), r.sexe === 'X' ? tr(T.X) : ''].filter(Boolean).join(' · ');
+    document.getElementById('llista').innerHTML = llista.map(nom => {
+      const recs = perNom.get(nom);
+      return `<section class="rec-estil">
+        <h2>${esc(nom)} <small>${esc(T.records(recs.length))}</small>
+          <button type="button" class="rec-tornar"><span aria-hidden="true">←</span> ${esc(tr(T.tornar))}</button></h2>
+        <div class="rec-prova rec-llista-cerca"><ol class="rec-files">${recs.map(r => `<li class="rec-fila rec-fila-cerca">
+          <span class="rec-prova-nom"><strong>${esc(nomProva(r))}</strong><span class="rec-context">${esc(context(r))}</span></span>
+          ${temps(r)}
+          <span class="rec-qui">${r.relleu ? noms(r) : ''}${nou(r)}<span class="rec-on">${onQuan(r)}</span></span>
+        </li>`).join('')}</ol></div>
+      </section>`;
+    }).join('');
+  }
+
+  function pintaEquip() {
+    if (!D.equip || !D.equip.length) return '';
+    const medalles = e => ['or', 'plata', 'bronze'].filter(k => e[k]).map(k => `<span class="eq-medalla eq-${k}">${e[k]} ${esc(tr(T[k]))}</span>`).join('');
+    return `<section class="rec-estil rec-equip">
+      <h2>${esc(tr(T.equip))}</h2>
+      <p class="rec-equip-text">${esc(tr(T.equipText))}</p>
+      <div class="rec-graella">${D.equip.map(e => `<article class="eq-targeta">
+        <div class="eq-pos"><strong>${esc(e.pos)}</strong><span>${esc(tr(T.posicio))}</span></div>
+        <div class="eq-info">
+          <h3>${esc(CAMPIONATS[e.camp] ? tr(CAMPIONATS[e.camp]) : e.camp)}</h3>
+          ${e.punts || e.or || e.plata || e.bronze ? `<p class="eq-detall">${e.punts ? `<span>${esc(T.punts(e.punts))}</span>` : ''}${medalles(e)}</p>` : ''}
+          <p class="rec-on">${esc([e.lloc, e.any].filter(Boolean).join(' · '))}</p>
+        </div>
+      </article>`).join('')}</div>
+    </section>`;
+  }
+
+  function pinta() {
+    sincronitza();
+    desaAdreca();
+    if (st.q.trim()) pintaCerca(); else pintaFiltrat();
+  }
+
+  const f = g => D.fonts[g] && D.fonts[g].data ? D.fonts[g].data.split('-').reverse().join('/') : '';
+  if (f('base') && f('master')) document.getElementById('actualitzat').textContent = T.actualitzat(f('base'), f('master'));
+  pinta();
+})();
+</script>
+</body>
+</html>

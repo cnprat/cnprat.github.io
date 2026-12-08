@@ -710,3 +710,83 @@ html[lang="en"] body [lang]:not([lang="en"]){display:none!important}
   .filtre-tipus{align-self:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.tessela{transition:none;transform:none}.tessela img{transition:none}}
+
+/* ---------- Rècords del club (records.html) ---------- */
+.rec-actualitzat{font-size:.95rem!important;color:#A9CBF2!important;margin-top:16px!important}
+.rec-filtres{display:grid;gap:16px;margin:0 0 22px;padding:20px 22px;background:#fff;border-radius:var(--radi);box-shadow:var(--ombra)}
+.rec-cerca{position:relative}
+.rec-cerca>svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--gris);pointer-events:none}
+.rec-cerca input{width:100%;font:inherit;font-size:1.05rem;color:var(--tinta);padding:11px 48px;border:2px solid var(--linia);border-radius:999px;background:var(--fons);-webkit-appearance:none;appearance:none}
+.rec-cerca input::-webkit-search-cancel-button{display:none}
+.rec-cerca input:focus{outline:none;border-color:var(--blau);background:#fff}
+.rec-cerca-neteja{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:var(--aigua);color:var(--blau-fosc);font-size:1.4rem;line-height:1;cursor:pointer}
+.rec-cerca-neteja:hover{background:var(--blau-fosc);color:#fff}
+.rec-fila-filtres{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;transition:opacity .2s}
+.rec-fila-filtres.apagat{opacity:.45}
+.rec-grup-filtre{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rec-filtre-nom{font-family:var(--font-titol);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--gris)}
+.rec-grup-filtre .filtre-tipus{flex-wrap:wrap}
+.rec-select{font:inherit;font-family:var(--font-titol);font-weight:600;font-size:1rem;color:var(--blau-fosc);min-height:42px;padding:6px 40px 6px 16px;border:1.5px solid var(--linia);border-radius:999px;cursor:pointer;-webkit-appearance:none;appearance:none;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23003179' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+.rec-select:hover{border-color:var(--blau-fosc)}
+.rec-resum{margin:0;color:var(--gris);font-weight:700}
+.rec-estil{margin-top:30px}
+.rec-estil h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:clamp(1.5rem,3.2vw,2.1rem);margin:0 0 16px;padding-bottom:8px;border-bottom:2px solid var(--linia)}
+.rec-tornar{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-titol);font-weight:600;font-size:.95rem;color:var(--blau-fosc);background:var(--aigua);border:0;border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
+.rec-tornar:hover{background:var(--blau-fosc);color:#fff}
+.rec-estil h2 small{font-family:var(--font-text);font-size:.95rem;font-weight:700;color:var(--gris)}
+.rec-graella{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));align-items:start}
+.rec-prova{background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);overflow:hidden;border-top:5px solid var(--blau-cel)}
+.rec-prova.es-relleu{border-top-color:var(--taronja)}
+.rec-prova h3{margin:0;padding:14px 18px 10px;font-size:1.25rem}
+.rec-files{list-style:none;margin:0;padding:0}
+.rec-fila{display:grid;grid-template-columns:5.6em 5.6em minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:9px 18px;border-top:1px solid var(--aigua)}
+.rec-cat{font-family:var(--font-titol);font-weight:600;font-size:.9rem;color:var(--gris);line-height:1.25}
+.rec-temps{font-family:var(--font-titol);font-weight:700;font-size:1.1rem;color:var(--blau-fosc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec-anot{font-family:var(--font-text);font-size:.75rem;font-weight:800;color:var(--taronja-text);text-decoration:none;cursor:help}
+.rec-qui{min-width:0;line-height:1.35}
+.rec-noms{font-weight:700}
+.rec-noms-relleu{display:flex;flex-wrap:wrap;gap:0 4px;font-size:.92rem}
+.rec-noms-relleu .rec-nom:not(:last-child)::after{content:",";color:var(--tinta)}
+.rec-nom{font:inherit;font-weight:700;color:var(--tinta);background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--aigua-2);text-underline-offset:3px}
+.rec-nom:hover{color:var(--taronja-text);text-decoration-color:currentColor}
+.rec-sep{color:var(--gris)}
+.rec-on{display:block;font-size:.85rem;color:var(--gris)}
+.rec-nou{display:inline-block;vertical-align:1px;margin-left:4px;font-family:var(--font-titol);font-weight:600;font-size:.72rem;line-height:1.5;text-transform:uppercase;letter-spacing:.05em;padding:0 8px;border-radius:999px;background:var(--taronja-boto);color:#fff}
+/* Resultats de la cerca: una llista per persona, una fila per rècord */
+.rec-llista-cerca .rec-fila:first-child{border-top:0}
+.rec-fila-cerca{grid-template-columns:minmax(0,1.2fr) 6.2em minmax(0,1fr);padding:10px 18px}
+.rec-prova-nom strong{display:block;font-family:var(--font-titol);font-weight:600;font-size:1.08rem;color:var(--blau-fosc);line-height:1.25}
+.rec-context{display:block;font-size:.85rem;color:var(--gris)}
+/* Classificacions per equips (màsters) */
+.rec-equip-text{color:var(--gris);margin:-6px 0 16px}
+.eq-targeta{display:flex;gap:16px;align-items:center;padding:16px 18px;background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);border-left:6px solid var(--taronja)}
+.eq-pos{flex:none;width:72px;text-align:center;line-height:1}
+.eq-pos strong{display:block;font-family:var(--font-titol);font-size:2.2rem;font-weight:700;color:var(--blau-fosc)}
+.eq-pos span{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gris)}
+.eq-info h3{font-size:1.1rem;margin:0 0 4px}
+.eq-detall{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 2px;font-weight:700;font-size:.95rem}
+.eq-medalla::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.eq-or::before{background:#E5B323}.eq-plata::before{background:#AEB7C2}.eq-bronze::before{background:#C27C45}
+.rec-peu{margin:40px 0 0;font-size:.9rem;color:var(--gris);max-width:72ch}
+@media (max-width:600px){
+  .rec-filtres{padding:16px}
+  .rec-fila-filtres{gap:12px}
+  /* Cada filtre: nom a l'esquerra i botons a la dreta; si no hi caben, es desplacen de costat */
+  .rec-grup-filtre{display:grid;grid-template-columns:5.6em minmax(0,1fr);width:100%;min-width:0}
+  .rec-grup-filtre .filtre-tipus{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-self:start;max-width:100%}
+  .rec-grup-filtre .filtre-tipus::-webkit-scrollbar{display:none}
+  .rec-grup-filtre .xip{flex:none}
+  .rec-select{justify-self:start;max-width:100%}
+  /* Al mòbil, el temps va sota la categoria i el nom té tota l'amplada que queda */
+  .rec-fila{grid-template-columns:5.4em minmax(0,1fr);padding:9px 14px;gap:0 12px}
+  .rec-fila>.rec-cat{grid-row:1;grid-column:1}
+  .rec-fila>.rec-temps{grid-row:2;grid-column:1}
+  .rec-fila>.rec-qui{grid-row:1 / span 2;grid-column:2}
+  .rec-fila-cerca{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px}
+  .rec-fila-cerca>.rec-prova-nom{grid-row:1;grid-column:1}
+  .rec-fila-cerca>.rec-temps{grid-row:1;grid-column:2}
+  .rec-fila-cerca>.rec-qui{grid-row:2;grid-column:1 / -1}
+  .rec-prova h3{padding:12px 14px 8px}
+}
+@media print{.rec-filtres{display:none}.rec-prova,.eq-targeta{box-shadow:none;border:1px solid var(--linia);break-inside:avoid}}

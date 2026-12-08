@@ -28,6 +28,7 @@
     [{ ca: 'Botiga', es: 'Tienda', en: 'Shop' }, 'botiga.html'],
     [{ ca: 'Més', es: 'Más', en: 'More' }, [
       [{ ca: 'Galeria', es: 'Galería', en: 'Gallery' }, 'galeria.html'],
+      [{ ca: 'Rècords del club', es: 'Récords del club', en: 'Club records' }, 'records.html'],
       [{ ca: "Casal d'estiu", es: 'Casal de verano', en: 'Summer camp' }, 'casal.html'],
       [{ ca: 'Tarifes', es: 'Tarifas', en: 'Fees' }, 'tarifes.html'],
       [{ ca: 'Documentació', es: 'Documentación', en: 'Documents' }, 'documentacio.html'],
