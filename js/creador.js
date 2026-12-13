@@ -27,6 +27,8 @@
   /* ---------- Configuració ---------- */
   const W = 1080, H = 1440;
   const FONS = '#00245C';
+  const BLAU = '#003179', TARONJA = '#E85406';
+  const COLORS_CLUB = ['#003179', '#E85406', '#FFFFFF', '#00245C', '#FD6F02', '#01AFFC', '#000000'];
   const DISSENY = new URLSearchParams(location.search).has('disseny');
   const FITXER_PLANTILLES = 'dades/plantilles-ig.json';
   const FITXER_CLAU = 'dades/creador-clau.json';
@@ -110,10 +112,32 @@
       x: n(z.x, 540), y: n(z.y, 1200), amplada: Math.max(20, n(z.amplada, 800)), alcada: Math.max(10, n(z.alcada, 100)),
       angle: n(z.angle, 0), mida: Math.max(8, n(z.mida, 80)),
       tipografia: tipografia(z.tipografia),
-      color: /^#[0-9a-f]{6}$/i.test(z.color) ? z.color.toUpperCase() : '#FFFFFF',
+      color: colorValid(z.color) || BLAU,
+      color2: colorValid(z.color2) || TARONJA,                  // color de les paraules *destacades*
+      contorn: z.contorn === '' || z.contorn === false ? '' : colorValid(z.contorn) || '#FFFFFF',   // '' = sense contorn
+      gruix: clamp(n(z.gruix, 12), 0, 40),                       // gruix del contorn, en % de la mida de la lletra
+      interlinia: clamp(n(z.interlinia, 100), 50, 200),          // % de l'interlineat normal de la lletra
       alineacio: ['left', 'center', 'right'].includes(z.alineacio) ? z.alineacio : 'center',
       majuscules: !!z.majuscules,
       ombra: !!z.ombra,
+    };
+  }
+  const colorValid = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c.toUpperCase() : null);
+
+  // Ajustos que fa l'usuari a cada camp (null = el de la plantilla)
+  const dadaBuida = () => ({ text: '', tipografia: null, color: null, color2: null, contorn: null, gruix: null, interlinia: null, escala: 1, dx: 0, dy: 0 });
+  const dadaDe = z => estat.textos[z.etiqueta] || (estat.textos[z.etiqueta] = dadaBuida());
+  // Zona amb els ajustos de l'usuari aplicats (posició, mida, colors, lletra…)
+  function efectiva(z) {
+    if (DISSENY) return { ...z, text: '' };
+    const d = estat.textos[z.etiqueta] || dadaBuida();
+    const tria = k => (d[k] != null ? d[k] : z[k]);
+    return {
+      ...z, text: d.text,
+      tipografia: tria('tipografia'), color: tria('color'), color2: tria('color2'), contorn: tria('contorn'),
+      gruix: tria('gruix'), interlinia: tria('interlinia'),
+      x: z.x + d.dx, y: z.y + d.dy,
+      amplada: z.amplada * d.escala, alcada: z.alcada * d.escala, mida: Math.max(8, Math.round(z.mida * d.escala)),
     };
   }
   const normalitzaPlantilla = p => ({
@@ -147,6 +171,8 @@
 
   async function triaPlantilla(p) {
     if (!p) return;
+    // En una plantilla nova, els textos tornen al seu lloc (es mantenen el text, la lletra i els colors)
+    if (estat.p && estat.p !== p) for (const d of Object.values(estat.textos)) { d.dx = 0; d.dy = 0; d.escala = 1; }
     estat.p = p;
     try {
       const { img, zona } = await preparaPlantilla(p);
@@ -194,22 +220,36 @@
     }
     if (estat.p) {
       for (const z of estat.p.textos) {
-        const t = textDe(z);
-        if (t.text.trim()) dibuixaText(c, z, t.text, t.tipografia, 1);
-        else if (!exporta && z.exemple && (DISSENY || estat.pas < 4)) dibuixaText(c, z, z.exemple, t.tipografia, DISSENY ? 1 : 0.35);
+        const e = efectiva(z);
+        if (e.text.trim()) dibuixaText(c, e, e.text, 1);
+        else if (!exporta && z.exemple && (DISSENY || estat.pas < 4)) dibuixaText(c, e, z.exemple, DISSENY ? 1 : 0.35);
       }
       if (!exporta && DISSENY) dibuixaGuies(c);
+      else if (!exporta && estat.pas === 3) dibuixaGuiaText(c);
     }
     c.restore();
   }
 
-  function textDe(z) {
-    if (DISSENY) return { text: '', tipografia: z.tipografia };
-    const t = estat.textos[z.etiqueta];
-    return { text: t ? t.text : '', tipografia: (t && t.tipografia) || z.tipografia };
+  // Pas 3: requadre del text que es pot arrossegar (el que té el ratolí a sobre o s'està movent)
+  let textActiu = null;
+  function dibuixaGuiaText(c) {
+    const z = estat.p.textos.find(q => q.etiqueta === textActiu);
+    if (!z) return;
+    const e = efectiva(z), esc = escalaVista();
+    c.save();
+    c.translate(e.x, e.y);
+    c.rotate(rad(e.angle));
+    c.lineWidth = 4 * esc;
+    c.strokeStyle = 'rgba(0,0,0,.45)';
+    c.strokeRect(-e.amplada / 2, -e.alcada / 2, e.amplada, e.alcada);
+    c.lineWidth = 2 * esc;
+    c.setLineDash([8 * esc, 6 * esc]);
+    c.strokeStyle = '#FFFFFF';
+    c.strokeRect(-e.amplada / 2, -e.alcada / 2, e.amplada, e.alcada);
+    c.restore();
   }
 
-  /* ---------- Text: emojis, salts de línia i mida automàtica ---------- */
+  /* ---------- Text: emojis, colors, salts de línia i mida automàtica ---------- */
   const RE_EMOJI = /\p{Regional_Indicator}{2}|[#*0-9]️?⃣|\p{Extended_Pictographic}[️\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]*(?:‍\p{Extended_Pictographic}[️\u{1F3FB}-\u{1F3FF}]*)*/gu;
 
   // Nom del fitxer de Twemoji: codis en hexadecimal; sense FE0F si no és una seqüència amb ZWJ
@@ -217,28 +257,48 @@
     const codis = [...s].map(ch => ch.codePointAt(0));
     return (s.includes('‍') ? codis : codis.filter(c => c !== 0xFE0F)).map(c => c.toString(16)).join('-');
   }
-  function pecesDe(paraula) {
+  function pecesDe(tros, destacat) {
     const peces = [];
     let ultim = 0;
-    for (const m of paraula.matchAll(RE_EMOJI)) {
-      if (m.index > ultim) peces.push({ s: paraula.slice(ultim, m.index) });
-      peces.push({ s: m[0], emoji: codiTwemoji(m[0]) });
+    for (const m of tros.matchAll(RE_EMOJI)) {
+      if (m.index > ultim) peces.push({ s: tros.slice(ultim, m.index), destacat });
+      peces.push({ s: m[0], emoji: codiTwemoji(m[0]), destacat });
       ultim = m.index + m[0].length;
     }
-    if (ultim < paraula.length) peces.push({ s: paraula.slice(ultim) });
+    if (ultim < tros.length) peces.push({ s: tros.slice(ultim), destacat });
     return peces;
   }
+  // Text → paràgrafs → paraules → peces. El que va entre *asteriscs* surt amb el color destacat
+  // (pot ser un tros de paraula, diverses paraules o diverses línies).
+  function analitza(text) {
+    let destacat = false;
+    return text.split('\n').map(linia => {
+      const paraules = [];
+      let paraula = [], tros = '';
+      const tanca = () => { if (tros) { paraula.push(...pecesDe(tros, destacat)); tros = ''; } };
+      for (const ch of linia) {
+        if (ch === '*') { tanca(); destacat = !destacat; }
+        else if (ch === ' ') { tanca(); if (paraula.length) { paraules.push(paraula); paraula = []; } }
+        else tros += ch;
+      }
+      tanca();
+      if (paraula.length) paraules.push(paraula);
+      return paraules;
+    });
+  }
+  const altLinia = (e, mida) => mida * interlinia(e.tipografia) * e.interlinia / 100;
 
   // Reparteix el text en línies i busca la mida més gran que hi cap (fins a la mida màxima de la zona)
   const cacheMaquetes = new Map();
-  function maqueta(c, text, z, tip) {
-    const clau = [text, z.amplada, z.alcada, z.mida, tip].join('\u0001');
+  function maqueta(c, text, e) {
+    const contorn = e.contorn ? e.gruix / 100 : 0;
+    const clau = [text, e.amplada, e.alcada, e.mida, e.tipografia, e.interlinia, contorn].join('\u0001');
     if (cacheMaquetes.has(clau)) return cacheMaquetes.get(clau);
-    const paragrafs = text.split('\n').map(par => par.split(/ +/).filter(Boolean).map(pecesDe));
-    const minim = Math.max(8, Math.round(z.mida * 0.2));
-    let mida = z.mida, res;
+    const paragrafs = analitza(text);
+    const minim = Math.max(8, Math.round(e.mida * 0.2));
+    let mida = e.mida, res;
     for (;;) {
-      res = provaMida(c, paragrafs, z, tip, mida);
+      res = provaMida(c, paragrafs, e, mida, contorn);
       if (res.cap || mida <= minim) break;
       mida = Math.max(minim, Math.floor(mida * 0.95));
     }
@@ -246,8 +306,10 @@
     cacheMaquetes.set(clau, res);
     return res;
   }
-  function provaMida(c, paragrafs, z, tip, mida) {
-    c.font = font(tip, mida);
+  function provaMida(c, paragrafs, e, mida, contorn) {
+    c.font = font(e.tipografia, mida);
+    const marge = 2 * contorn * mida;   // el contorn sobresurt per tots dos costats
+    const amplada = Math.max(10, e.amplada - marge);
     const emoji = Math.round(mida * 0.85), espai = c.measureText(' ').width;
     let cap = true;
     const linies = [];
@@ -256,8 +318,8 @@
       for (const paraula of par) {
         const peces = paraula.map(p => ({ ...p, amplada: p.emoji ? emoji * 1.1 : c.measureText(p.s).width }));
         const w = peces.reduce((t, p) => t + p.amplada, 0);
-        if (w > z.amplada) cap = false;
-        if (linia.peces.length && linia.amplada + espai + w > z.amplada) {
+        if (w > amplada) cap = false;
+        if (linia.peces.length && linia.amplada + espai + w > amplada) {
           linies.push(linia);
           linia = { peces: [], amplada: 0 };
         }
@@ -267,46 +329,61 @@
       }
       linies.push(linia);
     }
-    if (linies.length * mida * interlinia(tip) > z.alcada) cap = false;
+    if (linies.length * altLinia(e, mida) + marge > e.alcada) cap = false;
     return { mida, emoji, linies, cap };
   }
 
   const fontsDemanades = new Set();
-  function dibuixaText(c, z, text, tip, alfa) {
-    if (z.majuscules) text = text.toLocaleUpperCase('ca');
+  function dibuixaText(c, e, text, alfa) {
+    if (e.majuscules) text = text.toLocaleUpperCase('ca');
     // Si la lletra (o el subconjunt amb accents) encara no s'ha carregat, es demana i es torna a pintar
     if (document.fonts) {
-      const f = font(tip, 40), clau = f + text;
+      const f = font(e.tipografia, 40), clau = f + text;
       if (!fontsDemanades.has(clau) && !document.fonts.check(f, text)) {
         fontsDemanades.add(clau);
         document.fonts.load(f, text).then(() => { cacheMaquetes.clear(); pinta(); }, () => {});
       }
     }
-    const m = maqueta(c, text, z, tip);
+    const m = maqueta(c, text, e);
+    const gruix = e.contorn ? e.gruix / 100 * m.mida : 0;
     c.save();
     c.globalAlpha = alfa;
-    c.translate(z.x, z.y);
-    c.rotate(rad(z.angle));
-    c.font = font(tip, m.mida);
-    c.fillStyle = z.color;
+    c.translate(e.x, e.y);
+    c.rotate(rad(e.angle));
+    c.font = font(e.tipografia, m.mida);
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
-    if (z.ombra) {
-      c.shadowColor = 'rgba(0,0,0,.55)';
-      c.shadowBlur = m.mida * 0.12;
-      c.shadowOffsetY = m.mida * 0.04;
-    }
-    const alt = m.mida * interlinia(tip);
+    c.lineJoin = 'round';
+    c.miterLimit = 2;
+    const alt = altLinia(e, m.mida);
     const capH = c.measureText('H').actualBoundingBoxAscent || m.mida * 0.7;
+    const posicions = [];
     let y = -(m.linies.length * alt) / 2 + alt / 2;   // centre de cada línia
     for (const l of m.linies) {
-      let x = z.alineacio === 'left' ? -z.amplada / 2 : z.alineacio === 'right' ? z.amplada / 2 - l.amplada : -l.amplada / 2;
-      for (const p of l.peces) {
-        if (p.emoji) dibuixaEmoji(c, p, x + (p.amplada - m.emoji) / 2, y, m.emoji);
-        else c.fillText(p.s, x, y + capH / 2);
-        x += p.amplada;
-      }
+      let x = e.alineacio === 'left' ? -e.amplada / 2 + gruix : e.alineacio === 'right' ? e.amplada / 2 - gruix - l.amplada : -l.amplada / 2;
+      for (const p of l.peces) { posicions.push({ p, x, y }); x += p.amplada; }
       y += alt;
+    }
+    const ombra = () => {
+      c.shadowColor = 'rgba(0,0,0,.5)';
+      c.shadowBlur = m.mida * 0.12;
+      c.shadowOffsetY = m.mida * 0.05;
+    };
+    // 1. Contorn (porta l'ombra, perquè no surti dues vegades)
+    if (gruix > 0) {
+      if (e.ombra) ombra();
+      c.strokeStyle = e.contorn;
+      c.lineWidth = gruix * 2;
+      for (const { p, x, y: yl } of posicions) if (!p.emoji && p.s.trim()) c.strokeText(p.s, x, yl + capH / 2);
+      c.shadowColor = 'transparent';
+    } else if (e.ombra) ombra();
+    // 2. Lletres i emojis
+    for (const { p, x, y: yl } of posicions) {
+      if (p.emoji) dibuixaEmoji(c, p, x + (p.amplada - m.emoji) / 2, yl, m.emoji);
+      else {
+        c.fillStyle = p.destacat ? e.color2 : e.color;
+        c.fillText(p.s, x, yl + capH / 2);
+      }
     }
     c.restore();
   }
@@ -440,10 +517,35 @@
     fotoTocada();
   }
 
+  // Text (amb els ajustos de l'usuari) que hi ha sota el punt p; només els que tenen text o exemple
+  let arrosText = null;
+  function textSota(p) {
+    if (!estat.p) return null;
+    for (const z of [...estat.p.textos].reverse()) {
+      const e = efectiva(z);
+      if (!e.text.trim() && !z.exemple) continue;
+      const l = local(e, p);
+      if (Math.abs(l.x) <= e.amplada / 2 && Math.abs(l.y) <= e.alcada / 2) return z;
+    }
+    return null;
+  }
+
   function connectaGestos() {
     canvas.addEventListener('pointerdown', e => {
       if (DISSENY) { dissenyPrem(e); return; }
-      if (!estat.foto || e.button > 0) return;
+      if (e.button > 0) return;
+      // Pas 3: arrossegar un text el mou (la resta de la imatge continua movent la foto)
+      const z = estat.pas === 3 && !gest.punters.size && textSota(puntDe(e));
+      if (z) {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const d = dadaDe(z);
+        arrosText = { id: e.pointerId, d, inici: puntDe(e), dx: d.dx, dy: d.dy };
+        textActiu = z.etiqueta;
+        pinta();
+        return;
+      }
+      if (!estat.foto) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       gest.punters.set(e.pointerId, puntDe(e));
@@ -454,6 +556,20 @@
     });
     canvas.addEventListener('pointermove', e => {
       if (DISSENY) { dissenyMou(e); return; }
+      if (arrosText) {
+        if (e.pointerId !== arrosText.id) return;
+        const p = puntDe(e);
+        arrosText.d.dx = Math.round(arrosText.dx + p.x - arrosText.inici.x);
+        arrosText.d.dy = Math.round(arrosText.dy + p.y - arrosText.inici.y);
+        estat.brut = true;
+        pinta();
+        return;
+      }
+      if (estat.pas === 3 && !gest.punters.size && e.pointerType === 'mouse') {
+        const z = textSota(puntDe(e)), actiu = z ? z.etiqueta : null;
+        canvas.style.cursor = z ? 'move' : '';
+        if (actiu !== textActiu) { textActiu = actiu; pinta(); }
+      }
       if (!gest.punters.has(e.pointerId)) return;
       gest.punters.set(e.pointerId, puntDe(e));
       const s = gest.inici, ps = [...gest.punters.values()], f = estat.foto;
@@ -476,12 +592,21 @@
     });
     const deixa = e => {
       if (DISSENY) { dissenyDeixa(e); return; }
+      if (arrosText && e.pointerId === arrosText.id) {
+        arrosText = null;
+        if (e.pointerType !== 'mouse') textActiu = null;
+        pinta();
+        return;
+      }
       if (!gest.punters.delete(e.pointerId)) return;
       if (gest.punters.size) iniciGest();
       else { gest.transparent = false; canvas.classList.remove('arrossegant'); pinta(); }
     };
     canvas.addEventListener('pointerup', deixa);
     canvas.addEventListener('pointercancel', deixa);
+    canvas.addEventListener('pointerleave', () => {
+      if (!DISSENY && textActiu && !arrosText) { textActiu = null; canvas.style.cursor = ''; pinta(); }
+    });
     canvas.addEventListener('wheel', e => {
       if (DISSENY || !estat.foto) return;
       e.preventDefault();
@@ -545,7 +670,9 @@
     pista.className = 'cr-pista';
     pista.textContent = DISSENY
       ? 'Arrossega un requadre per moure\'l. Cantonada taronja: mida. Rodona de dalt: gir.'
-      : estat.foto
+      : estat.pas === 3
+        ? 'Arrossega un text per moure\'l. Fora dels textos, arrossegues la foto.'
+        : estat.foto
         ? 'Arrossega la foto per moure-la. Roda del ratolí: zoom. Al mòbil, dos dits per fer zoom i girar.'
         : 'La part blava fosca és on anirà la foto.';
   }
@@ -703,26 +830,74 @@
     ];
   }
 
+  const ajustosOberts = new Set();   // camps amb "Més ajustos" desplegat
   function pas3() {
     const p = estat.p;
     if (!p || !p.textos.length) return [h('h2', {}, 'Textos'), h('p', { class: 'cr-ajuda' }, 'Aquesta plantilla no té textos.')];
     let ultimCamp = null;
+    const senseFocus = ev => ev.preventDefault();   // els botons no treuen el cursor del text
     const camps = p.textos.map(z => {
-      const dada = estat.textos[z.etiqueta] || (estat.textos[z.etiqueta] = { text: '', tipografia: null });
+      const d = dadaDe(z);
+      const valor = k => (d[k] != null ? d[k] : z[k]);
+      const canvia = () => { estat.brut = true; pinta(); };
       const area = h('textarea', {
-        rows: z.alcada >= 100 ? 2 : 1, placeholder: z.exemple, value: dada.text, spellcheck: 'true',
-        oninput: () => { dada.text = area.value; estat.brut = true; pinta(); },
+        rows: z.alcada >= 100 ? 2 : 1, placeholder: z.exemple, value: d.text, spellcheck: 'true',
+        oninput: () => { d.text = area.value; canvia(); },
         onfocus: () => { ultimCamp = area; },
       });
-      const tria = h('select', {
-        'aria-label': 'Tipus de lletra de ' + z.etiqueta,
-        onchange: () => { dada.tipografia = tria.value === z.tipografia ? null : tria.value; estat.brut = true; pinta(); },
-      }, Object.keys(TIPOGRAFIES).map(nom => h('option', { value: nom }, nom + (nom === z.tipografia ? ' (la de la plantilla)' : ''))));
-      tria.value = dada.tipografia || z.tipografia;
       ultimCamp = ultimCamp || area;
+
+      // ✱ Destaca: posa (o treu) asteriscs al voltant del text seleccionat
+      const destaca = h('button', {
+        type: 'button', class: 'cr-boto-petit', title: 'Pinta el text seleccionat amb el color destacat', onpointerdown: senseFocus,
+        onclick: () => {
+          const a = area.selectionStart, b = area.selectionEnd, sel = area.value.slice(a, b);
+          if (a === b) {
+            area.setRangeText('**', a, b, 'end');
+            area.selectionStart = area.selectionEnd = a + 1;
+          } else if (/^\*[\s\S]*\*$/.test(sel)) area.setRangeText(sel.slice(1, -1), a, b, 'select');
+          else {
+            const [, abans, mig, despres] = sel.match(/^(\s*)([\s\S]*?)(\s*)$/);
+            area.setRangeText(`${abans}*${mig}*${despres}`, a, b, 'select');
+          }
+          area.focus();
+          area.dispatchEvent(new Event('input'));
+        },
+      }, '✱ Destaca');
+
+      const lletra = h('select', {
+        'aria-label': 'Tipus de lletra de ' + z.etiqueta,
+        onchange: () => { d.tipografia = lletra.value === z.tipografia ? null : lletra.value; canvia(); },
+      }, Object.keys(TIPOGRAFIES).map(nom => h('option', { value: nom }, nom + (nom === z.tipografia ? ' (plantilla)' : ''))));
+      lletra.value = valor('tipografia');
+
+      const color = (clau, etiqueta) => {
+        const i = h('input', { type: 'color', list: 'cr-colors-club', value: valor(clau).toLowerCase(), 'aria-label': `${etiqueta} de ${z.etiqueta}`,
+          oninput: () => { d[clau] = i.value.toUpperCase(); canvia(); } });
+        return h('label', { class: 'cr-color' }, i, h('small', {}, etiqueta));
+      };
+      const ambContorn = h('input', { type: 'checkbox', checked: valor('contorn') !== '', 'aria-label': 'Contorn' });
+      const colorContorn = h('input', { type: 'color', list: 'cr-colors-club', value: (valor('contorn') || z.contorn || '#FFFFFF').toLowerCase(), 'aria-label': `Color del contorn de ${z.etiqueta}` });
+      ambContorn.addEventListener('change', () => { d.contorn = ambContorn.checked ? colorContorn.value.toUpperCase() : ''; canvia(); });
+      colorContorn.addEventListener('input', () => { d.contorn = colorContorn.value.toUpperCase(); ambContorn.checked = true; canvia(); });
+
+      const ajustos = h('details', { class: 'cr-mes', open: ajustosOberts.has(z.etiqueta) },
+        h('summary', {}, 'Més ajustos: mida, interlineat, contorn, posició'),
+        control('Mida', { min: 50, max: 200, valor: Math.round(d.escala * 100), format: v => v + ' %', canvi: v => { d.escala = v / 100; canvia(); } }),
+        control('Interlineat', { min: 50, max: 200, valor: valor('interlinia'), format: v => v + ' %', canvi: v => { d.interlinia = v; canvia(); } }),
+        control('Gruix del contorn', { min: 0, max: 30, valor: valor('gruix'), canvi: v => { d.gruix = v; if (v && !ambContorn.checked) { ambContorn.checked = true; d.contorn = colorContorn.value.toUpperCase(); } canvia(); } }),
+        h('p', { class: 'cr-ajuda' }, 'Per moure el text, arrossega\'l a la vista prèvia.'),
+        h('div', { class: 'cr-fila' },
+          h('button', { type: 'button', class: 'cr-boto-petit', onclick: () => { d.dx = 0; d.dy = 0; canvia(); } }, 'Torna\'l al seu lloc'),
+          h('button', { type: 'button', class: 'cr-boto-petit', onclick: () => { Object.assign(d, dadaBuida(), { text: d.text }); canvia(); panellPassos(); } }, 'Treu tots els ajustos')));
+      ajustos.addEventListener('toggle', () => { if (ajustos.open) ajustosOberts.add(z.etiqueta); else ajustosOberts.delete(z.etiqueta); });
+
       return h('div', { class: 'cr-text' },
         h('label', { class: 'cr-etiqueta' }, z.etiqueta), area,
-        h('div', { class: 'cr-fila' }, h('small', {}, 'Lletra:'), tria));
+        h('div', { class: 'cr-fila' }, destaca, lletra),
+        h('div', { class: 'cr-fila cr-colors' }, color('color', 'Color'), color('color2', 'Destacat'),
+          h('label', { class: 'cr-color' }, ambContorn, colorContorn, h('small', {}, 'Contorn'))),
+        ajustos);
     });
     const insereix = e => {
       const t = ultimCamp;
@@ -731,13 +906,12 @@
       t.focus();
     };
     const barra = h('div', { class: 'cr-emojis' }, EMOJIS.map(e => h('button', {
-      type: 'button', title: 'Afegeix ' + e, 'aria-label': 'Afegeix ' + e,
-      onpointerdown: ev => ev.preventDefault(),   // no treu el focus del text
-      onclick: () => insereix(e),
+      type: 'button', title: 'Afegeix ' + e, 'aria-label': 'Afegeix ' + e, onpointerdown: senseFocus, onclick: () => insereix(e),
     }, e)));
     return [
       h('h2', {}, 'Escriu els textos'),
-      h('p', { class: 'cr-ajuda' }, "Si el text no hi cap, la lletra es fa més petita sola. Amb Retorn el pots partir en dues línies. Els camps buits no surten a la imatge."),
+      h('p', { class: 'cr-ajuda' }, 'Per pintar unes paraules de l\'altre color, posa-les entre *asteriscs* (o selecciona-les i prem «✱ Destaca»). Si el text no hi cap, la lletra es fa més petita sola; amb Retorn el parteixes en línies. Els camps buits no surten a la imatge.'),
+      h('datalist', { id: 'cr-colors-club' }, COLORS_CLUB.map(c => h('option', { value: c.toLowerCase() }))),
       camps,
       h('h3', {}, 'Emojis'),
       h('p', { class: 'cr-ajuda' }, "Toca'n un per afegir-lo on tens el cursor. A l'ordinador també pots obrir tots els emojis amb la tecla Windows + . (punt)."),
@@ -1075,10 +1249,22 @@
         const c = formZona[clau] = h('input', { type: 'checkbox', checked: z[clau], onchange: () => { z[clau] = c.checked; modifica(); } });
         return h('label', { class: 'cr-check' }, c, etiqueta);
       };
-      const colorTriat = h('input', { type: 'color', value: z.color.toLowerCase(), 'aria-label': 'Color' });
-      const colorText = formZona.color = h('input', { type: 'text', value: z.color, maxlength: 7, style: 'width:110px' });
-      colorTriat.addEventListener('input', () => { z.color = colorTriat.value.toUpperCase(); colorText.value = z.color; modifica(); });
-      colorText.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(colorText.value)) { z.color = colorText.value.toUpperCase(); colorTriat.value = z.color.toLowerCase(); modifica(); } });
+      // Color amb selector, codi i colors del club. Per al contorn, també "sense" ('')
+      const campColor = (clau, etiqueta, potSerBuit) => {
+        const actual = () => z[clau] || '#FFFFFF';
+        const triat = h('input', { type: 'color', value: actual().toLowerCase(), 'aria-label': etiqueta });
+        const text = formZona[clau] = h('input', { type: 'text', value: z[clau], maxlength: 7, style: 'width:100px', placeholder: potSerBuit ? 'sense' : '' });
+        const posa = col => { z[clau] = col; text.value = col; if (col) triat.value = col.toLowerCase(); if (sense) sense.checked = !col; modifica(); };
+        triat.addEventListener('input', () => posa(triat.value.toUpperCase()));
+        text.addEventListener('input', () => { if (colorValid(text.value)) posa(colorValid(text.value)); else if (potSerBuit && !text.value) posa(''); });
+        const sense = potSerBuit ? h('input', { type: 'checkbox', checked: !z[clau], onchange: () => posa(sense.checked ? '' : colorValid(triat.value)) }) : null;
+        return h('div', { class: 'cr-camp' }, h('span', { class: 'cr-etiqueta' }, etiqueta), h('div', { class: 'cr-fila' }, triat, text,
+          ['#003179', '#E85406', '#FFFFFF'].map(col => h('button', {
+            type: 'button', class: 'cr-boto-petit', title: col, 'aria-label': col,
+            style: `background:${col};width:30px;height:30px;padding:0;border:2px solid var(--linia)`, onclick: () => posa(col),
+          })),
+          sense ? h('label', { class: 'cr-check', style: 'margin:0' }, sense, 'Sense') : null));
+      };
 
       const etiqueta = formZona.etiqueta = h('input', { type: 'text', value: z.etiqueta });
       etiqueta.addEventListener('change', () => {
@@ -1101,13 +1287,12 @@
         h('div', { class: 'cr-graella' },
           tria('tipografia', 'Lletra', Object.keys(TIPOGRAFIES).map(n => [n, n])),
           tria('alineacio', 'Alineació', [['left', 'Esquerra'], ['center', 'Centre'], ['right', 'Dreta']])),
-        h('div', { class: 'cr-camp' }, h('span', { class: 'cr-etiqueta' }, 'Color'), h('div', { class: 'cr-fila' }, colorTriat, colorText,
-          ['#FFFFFF', '#003179', '#E85406', '#00245C'].map(col => h('button', {
-            type: 'button', class: 'cr-boto-petit', title: col, style: `background:${col};width:32px;height:32px;padding:0;border:2px solid var(--linia)`,
-            onclick: () => { z.color = col; colorTriat.value = col.toLowerCase(); colorText.value = col; modifica(); },
-          })))),
+        campColor('color', 'Color del text'),
+        campColor('color2', 'Color de les paraules *destacades*'),
+        campColor('contorn', 'Contorn', true),
+        h('div', { class: 'cr-graella' }, num('gruix', 'Gruix del contorn (%)', 0, 40), num('interlinia', 'Interlineat (%)', 50, 200)),
         check('majuscules', 'Tot en majúscules'),
-        check('ombra', 'Ombra (per a text sobre la foto)'),
+        check('ombra', 'Ombra'),
         h('div', { class: 'cr-fila' },
           h('button', { type: 'button', class: 'cr-boto-petit', onclick: () => {
             const nova = { ...z, x: z.x + 30, y: z.y + 30 };
@@ -1125,7 +1310,7 @@
     const afegeix = h('button', { type: 'button', class: 'cr-boto-petit', onclick: () => {
       const noms = new Set(p.textos.map(q => q.etiqueta));
       let nom = 'Text', n = 2; while (noms.has(nom)) nom = `Text ${n++}`;
-      p.textos.push(normalitzaZona({ etiqueta: nom, exemple: 'Text nou', x: 540, y: 720, amplada: 700, alcada: 90, mida: 70, tipografia: 'Anton', color: '#FFFFFF', alineacio: 'center', ombra: true }));
+      p.textos.push(normalitzaZona({ etiqueta: nom, exemple: 'Text nou', x: 540, y: 720, amplada: 700, alcada: 90, mida: 70, alineacio: 'center', ombra: true }));
       estat.seleccio = p.textos.length - 1; modifica(); panellDisseny();
     } }, '+ Afegeix un camp');
 
@@ -1165,7 +1350,8 @@
       imatge: p.imatge, nom: p.nom, descripcio: p.descripcio, activa: p.activa,
       textos: p.textos.map(z => ({
         etiqueta: z.etiqueta, exemple: z.exemple, x: z.x, y: z.y, amplada: z.amplada, alcada: z.alcada, angle: z.angle,
-        mida: z.mida, tipografia: z.tipografia, color: z.color, alineacio: z.alineacio, majuscules: z.majuscules, ombra: z.ombra,
+        mida: z.mida, tipografia: z.tipografia, color: z.color, color2: z.color2, contorn: z.contorn, gruix: z.gruix,
+        interlinia: z.interlinia, alineacio: z.alineacio, majuscules: z.majuscules, ombra: z.ombra,
       })),
     };
   }

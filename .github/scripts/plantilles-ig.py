@@ -22,11 +22,11 @@ EXTENSIONS = ('.png', '.webp')
 
 TEXTOS_NOUS = [
     {"etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 540, "y": 1180, "amplada": 860, "alcada": 120,
-     "angle": 0, "mida": 96, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center",
-     "majuscules": True, "ombra": True},
+     "angle": 0, "mida": 96, "tipografia": "Anton", "color": "#003179", "color2": "#E85406",
+     "contorn": "#FFFFFF", "gruix": 12, "interlinia": 100, "alineacio": "center", "majuscules": True, "ombra": True},
     {"etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 540, "y": 1280, "amplada": 760, "alcada": 62,
-     "angle": 0, "mida": 50, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center",
-     "majuscules": False, "ombra": True},
+     "angle": 0, "mida": 50, "tipografia": "Anton", "color": "#003179", "color2": "#E85406",
+     "contorn": "#FFFFFF", "gruix": 12, "interlinia": 100, "alineacio": "center", "majuscules": False, "ombra": True},
 ]
 
 

@@ -85,6 +85,13 @@
 .cr-text{border:1.5px solid var(--linia);border-radius:var(--radi-petit);padding:10px 12px 4px;margin-bottom:12px}
 .cr-text .cr-fila{margin-top:8px;margin-bottom:8px}
 .cr-text select{width:auto;flex:1;padding:5px 8px;font-size:.92rem}
+.cr-colors{gap:14px}
+.cr-color{display:flex;align-items:center;gap:6px;cursor:pointer}
+.cr .cr-color input[type="color"]{width:40px;height:34px}
+.cr-color small{font-weight:700;color:var(--blau-fosc)}
+.cr-mes{margin:2px 0 10px;font-size:.95rem}
+.cr-mes summary{cursor:pointer;font-weight:700;color:var(--blau-mig);padding:4px 0}
+.cr-mes[open] summary{margin-bottom:8px}
 .cr-emojis{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
 .cr-emojis button{font-size:1.35rem;line-height:1;width:40px;height:40px;border:0;border-radius:10px;background:var(--fons);cursor:pointer}
 .cr-emojis button:hover{background:var(--aigua)}

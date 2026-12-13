@@ -110,7 +110,11 @@ content:
                 type: select
                 default: Anton
                 options: { values: [Anton, Fredoka, Nunito] }
-              - { name: color, label: "Color (per exemple #FFFFFF)", type: string }
+              - { name: color, label: "Color del text (per exemple #003179)", type: string }
+              - { name: color2, label: "Color de les paraules *destacades* (per exemple #E85406)", type: string }
+              - { name: contorn, label: "Color del contorn (buit = sense contorn)", type: string }
+              - { name: gruix, label: Gruix del contorn (% de la lletra), type: number }
+              - { name: interlinia, label: Interlineat (%), type: number }
               - name: alineacio
                 label: Alineació
                 type: select
