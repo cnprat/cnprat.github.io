@@ -1290,6 +1290,53 @@
       ]
     },
     {
+      "imatge": "/imatges/plantilles-ig/general_buida.png",
+      "nom": "Buida",
+      "categoria": "general",
+      "descripcio": "Sense cap disseny: només la foto, amb els textos i els adhesius que hi posis.",
+      "activa": true,
+      "textos": [
+        {
+          "etiqueta": "Títol",
+          "exemple": "Títol de la publicació",
+          "x": 540,
+          "y": 1180,
+          "amplada": 860,
+          "alcada": 120,
+          "angle": 0,
+          "mida": 96,
+          "tipografia": "Anton",
+          "color": "#003179",
+          "color2": "#E85406",
+          "contorn": "#FFFFFF",
+          "gruix": 12,
+          "interlinia": 100,
+          "alineacio": "center",
+          "majuscules": true,
+          "ombra": true
+        },
+        {
+          "etiqueta": "Subtítol",
+          "exemple": "Subtítol o data",
+          "x": 540,
+          "y": 1280,
+          "amplada": 760,
+          "alcada": 62,
+          "angle": 0,
+          "mida": 50,
+          "tipografia": "Anton",
+          "color": "#003179",
+          "color2": "#E85406",
+          "contorn": "#FFFFFF",
+          "gruix": 12,
+          "interlinia": 100,
+          "alineacio": "center",
+          "majuscules": false,
+          "ombra": true
+        }
+      ]
+    },
+    {
       "imatge": "/imatges/plantilles-ig/general_missatge_petit.png",
       "nom": "Missatge petit",
       "categoria": "general",

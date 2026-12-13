@@ -85,9 +85,14 @@ La pàgina de **Marques** no surt al menú: s'hi entra amb el botó de la capça
 
 `creador.html` fa les imatges d'Instagram del club (1080 × 1440) en cinc passos: plantilla, foto (moure, zoom, girar, llum i color), textos (amb emojis), adhesius i descàrrega. No surt al menú ni als cercadors i demana una contrasenya. Tot passa al navegador: les fotos no es pugen enlloc.
 
+Els passos es fan d'un en un, endavant o enrere, i cal triar una plantilla per passar del primer. A cada pas només es pot tocar el que toca (al 2 la foto, al 3 els textos, al 4 els adhesius); la resta es veu però queda bloquejada, i es conserva encara que es torni enrere.
+
+**Desfés** i **Refés** (sota la vista prèvia, o Ctrl+Z i Ctrl+Y) recorden els últims 60 canvis de plantilla, foto, textos i adhesius, i porten al pas on es va fer cada canvi. Es perden en tancar o recarregar la pàgina.
+
 - **Plantilles**: PNG de 1080 × 1440 amb la part de la foto transparent, a `imatges/plantilles-ig/`. La llista (nom, categoria, descripció, activa, ordre i zones de text) és a `dades/plantilles-ig.json`.
   - Per **afegir-ne** una: puja el PNG des de Pages CMS (Media → Plantilles d'Instagram). Una GitHub Action (`.github/workflows/plantilles-ig.yml` → `.github/scripts/plantilles-ig.py`) l'afegeix a la llista amb els textos a baix, i en fa la miniatura a `imatges/plantilles-ig-mini/`. La categoria (pestanya del pas 1) és el que hi ha abans del primer `_` del nom: `convocatoria_`, `competicio_`, `novetats_`, `noticia_`, `records_`, `general_`.
   - Les fetes amb **IA** es poden pujar amb la finestra de la foto de color verd pur (#00FF00) i en qualsevol mida vertical: `prepara_plantilla.py` fa transparent el verd i les deixa a 1080 × 1440.
+  - La plantilla **Buida** (`general_buida.png`, categoria Generals) és del tot transparent: serveix per fer una imatge només amb la foto, textos i adhesius.
   - Per **treure-la**: esborra el PNG (desapareix de la llista sola) o desmarca "Activa" (es conserva però no surt).
 - **Textos**: per defecte blau marí amb contorn blanc i ombra. Les paraules entre `*asteriscs*` (o seleccionades + botó «✱ Destaca») surten amb el color destacat (taronja). Qui fa la publicació pot canviar la lletra, els colors, el contorn i l'interlineat. A la vista prèvia (pas 3), cada text es mou, es canvia de mida i es gira com els adhesius: tocant-lo i fent servir els tiradors taronja, o amb dos dits al mòbil. En canviar de plantilla, la posició, la mida i el gir tornen als de la plantilla.
 - **Corrector ortogràfic** (pas 3, `js/corrector.js`): català per defecte, castellà o anglès; cada navegador recorda l'idioma i les paraules marcades com a correctes. Funciona sense enviar res enlloc (Hunspell i diccionaris a `ortografia/`). Les paraules pròpies del club per a tothom són a `DEL_CLUB`.

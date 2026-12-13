@@ -21,10 +21,12 @@
 /* ---------- Editor ---------- */
 .cr-editor{display:grid;grid-template-columns:minmax(0,1fr) 450px;gap:24px;align-items:start}
 .cr-vista{position:sticky;top:20px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.cr-llenc{display:block;width:min(100%,calc((100vh - 150px) * .75));height:auto;border-radius:8px;
+.cr-llenc{display:block;width:min(100%,calc((100vh - 195px) * .75));height:auto;border-radius:8px;
   box-shadow:var(--ombra-alta);background:var(--blau-nit);touch-action:none;cursor:grab;outline-offset:4px}
 .cr-llenc.arrossegant{cursor:grabbing}
-.cr-llenc.sense-foto{cursor:default}
+.cr-llenc.sense-foto,.cr-llenc.bloquejat{cursor:default}
+.cr-llenc.bloquejat{touch-action:auto}
+.cr-historial{display:flex;gap:8px}
 .cr-pista{font-size:.88rem;color:var(--gris);text-align:center;margin:0;max-width:560px}
 
 .cr-panell{background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);padding:18px 20px 20px;min-width:0}
@@ -37,11 +39,13 @@
 .cr-passos button{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;cursor:pointer;
   font-family:var(--font-titol);font-weight:500;font-size:.92rem;color:var(--gris);padding:6px 2px;border-radius:var(--radi-petit)}
 .cr-passos button span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--aigua);color:var(--blau-fosc);font-weight:600}
-.cr-passos button:hover{background:var(--fons)}
+.cr-passos button:hover:enabled{background:var(--fons)}
+.cr-passos button:disabled{opacity:.45;cursor:not-allowed}
 .cr-passos button[aria-current="step"]{color:var(--blau-fosc)}
 .cr-passos button[aria-current="step"] span{background:var(--taronja-boto);color:#fff}
 .cr-navega{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--linia)}
 .cr-navega .boto{padding:10px 20px;font-size:1rem}
+.cr-navega .boto:disabled{opacity:.45;cursor:not-allowed}
 
 /* Pas 1: plantilles */
 .cr-plantilles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:calc(100vh - 330px);min-height:260px;overflow:auto;padding:4px}
@@ -128,6 +132,8 @@
   background:repeating-conic-gradient(#e8eef6 0 25%,#f7f9fc 0 50%) 0 0/14px 14px}
 .cr-adhesiu:hover{border-color:var(--taronja-boto)}
 .cr-adhesiu img{width:100%;height:100%;object-fit:contain}
+.cr-fantasma{position:fixed;z-index:1000;transform:translate(-50%,-50%);pointer-events:none;opacity:.85;font-size:3rem;line-height:1}
+.cr-fantasma img{display:block;width:110px;height:110px;object-fit:contain}
 .cr-passos button{font-size:.85rem}
 
 /* Corrector ortogràfic (js/corrector.js): còpia invisible del text sota el camp, amb les faltes subratllades */

@@ -8,6 +8,9 @@
         canviar de mida i girar, com els adhesius).
    Tot passa al navegador: la foto no s'envia enlloc.
 
+   Es fa en cinc passos, d'un en un. A cada pas només es pot tocar el que toca (plantilla,
+   foto, textos o adhesius): la resta es veu, però queda bloquejada.
+
    Dades:
      dades/plantilles-ig.json  Llista de plantilles i zones de text de cada una.
                                Pages CMS → "Plantilles d'Instagram"; les noves s'hi
@@ -190,6 +193,11 @@
     return { x: x0 * k, y: y0 * k, w: (x1 - x0 + 1) * k, h: (y1 - y0 + 1) * k };
   }
 
+  function treuPlantilla() {
+    estat.p = null;
+    estat.img = null;
+    estat.zonaFoto = { x: 0, y: 0, w: W, h: H };
+  }
   async function triaPlantilla(p) {
     if (!p) return;
     // En una plantilla nova, els textos tornen al seu lloc (es mantenen el text, la lletra i els colors)
@@ -202,8 +210,8 @@
       estat.zonaFoto = zona;
     } catch {
       if (estat.p !== p) return;
-      estat.img = null;
-      estat.zonaFoto = { x: 0, y: 0, w: W, h: H };
+      treuPlantilla();
+      if (DISSENY) estat.p = p; else vesA(PAS.plantilla);   // sense plantilla no es pot continuar
       avisa(`No s'ha pogut carregar la plantilla «${p.nom}».`);
     }
     if (estat.foto && !estat.foto.tocada) ajustaFoto();
@@ -213,6 +221,7 @@
   /* ---------- Dibuix ---------- */
   let pendent = false;
   function pinta() {
+    programaRegistre();   // tot el que canvia la imatge passa per aquí
     if (pendent || !ctx) return;
     pendent = true;
     requestAnimationFrame(() => { pendent = false; dibuixa(ctx, false); });
@@ -497,7 +506,9 @@
   }
   // Brillantor, contrast, saturació i calidesa (calculats a mà: funciona igual a tots els navegadors)
   function aplicaFiltres() {
-    const f = estat.foto, a = f.ajustos;
+    const f = estat.foto;
+    if (!f) return;   // l'han desfet mentrestant
+    const a = f.ajustos;
     if (!a.brillantor && !a.contrast && !a.saturacio && !a.calidesa) { f.filtrada = f.original; return; }
     const c = f.filtrada !== f.original ? f.filtrada : h('canvas', { width: f.original.width, height: f.original.height });
     const cx = c.getContext('2d', { willReadFrequently: true });
@@ -531,26 +542,67 @@
     }
     return cacheAdhesius.get(src);
   }
-  function posaAdhesiu(src, img, w, h, mida) {
+  // lloc: punt de la imatge on s'ha deixat anar (sense lloc, al mig)
+  function posaAdhesiu(src, img, w, h, mida, lloc) {
     const n = estat.adhesius.length, base = mida / Math.max(w, h);
-    const a = { src, img, w, h, x: 540 + (n % 5) * 36, y: 760 + (n % 5) * 36, escala: base, base, angle: 0, mirall: false };
+    const { x, y } = lloc || { x: 540 + (n % 5) * 36, y: 760 + (n % 5) * 36 };
+    const a = { src, img, w, h, x, y, escala: base, base, angle: 0, mirall: false };
     estat.adhesius.push(a);
     estat.adhesiuSel = a;
     estat.brut = true;
     panellPassos();
     pinta();
   }
-  async function afegeixAdhesiu(src, mida = 460) {
+  async function afegeixAdhesiu(src, mida, lloc) {
     try {
       const img = await imatgeAdhesiu(src);
-      posaAdhesiu(src, img, img.naturalWidth, img.naturalHeight, mida);
+      posaAdhesiu(src, img, img.naturalWidth, img.naturalHeight, mida, lloc);
     } catch { avisa("No s'ha pogut carregar l'adhesiu."); }
   }
-  async function afegeixEmojiAdhesiu(ch) {
+  async function afegeixEmojiAdhesiu(ch, lloc) {
     const e = emoji(codiTwemoji(ch));
     await e.promesa;
     if (e.estat !== 'ok') { avisa("No s'ha pogut carregar l'emoji."); return; }
-    posaAdhesiu('emoji:' + ch, e.img, 256, 256, 300);
+    posaAdhesiu('emoji:' + ch, e.img, 256, 256, 300, lloc);
+  }
+  // Botó d'adhesiu: un clic el posa al mig; amb el ratolí també es pot arrossegar fins a la imatge.
+  // Amb el dit només es toca (arrossegar mou la pàgina). afegeix(lloc) el posa.
+  function botoAdhesiu(props, afegeix, contingut) {
+    const b = h('button', { type: 'button', ...props }, contingut);
+    let inici = null, fantasma = null, arrossegat = false;
+    const acaba = () => {
+      if (fantasma) fantasma.remove();
+      inici = fantasma = null;
+    };
+    b.addEventListener('pointerdown', e => {
+      arrossegat = false;
+      if (e.pointerType === 'touch' || e.button > 0) return;
+      inici = { x: e.clientX, y: e.clientY };
+      b.setPointerCapture(e.pointerId);
+    });
+    b.addEventListener('pointermove', e => {
+      if (!inici) return;
+      if (!fantasma) {
+        if (Math.hypot(e.clientX - inici.x, e.clientY - inici.y) < 6) return;
+        arrossegat = true;
+        fantasma = h('div', { class: 'cr-fantasma' }, [...b.childNodes].map(n => n.cloneNode(true)));
+        document.body.append(fantasma);
+      }
+      fantasma.style.left = e.clientX + 'px';
+      fantasma.style.top = e.clientY + 'px';
+    });
+    b.addEventListener('pointerup', e => {
+      const r = canvas.getBoundingClientRect();
+      const dins = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (fantasma && dins) afegeix(puntDe(e));
+      acaba();
+    });
+    b.addEventListener('pointercancel', acaba);
+    b.addEventListener('click', e => {
+      if (arrossegat && e.detail) { arrossegat = false; return; }   // el clic que fa el navegador en deixar-lo anar
+      afegeix();
+    });
+    return b;
   }
   // Hi ha dibuix (no transparent) en el punt l de l'adhesiu? Es mira en una còpia petita de la imatge
   const cacheAlfa = new Map();
@@ -689,29 +741,28 @@
     o.escala = nova;
     tocat(o);
   }
-  // Passos Textos i Adhesius: què fa un clic/toc a la vista prèvia. Torna true si l'ha gestionat.
+  // Passos Textos i Adhesius: què fa un clic/toc a la vista prèvia
   let arrosTirador = null;
   function objectesPrem(e) {
-    if (arrosTirador) return true;   // ja s'està fent servir un tirador: un altre dit no fa res
+    if (arrosTirador) return;   // ja s'està fent servir un tirador: un altre dit no fa res
     const p = puntDe(e);
     // Segon dit mentre se'n mou un: pessic (mida i gir)
-    if (gest.punters.size && gest.objecte && gest.objecte !== estat.foto) {
+    if (gest.punters.size) {
       canvas.setPointerCapture(e.pointerId);
       gest.punters.set(e.pointerId, p);
       iniciGest();
-      return true;
+      return;
     }
-    if (gest.punters.size) return false;
     const sel = objecteSel(), mode = sel && tirador(sel, p);
     if (mode) {
       canvas.setPointerCapture(e.pointerId);
       arrosTirador = { id: e.pointerId, mode, a: sel, a0: { x: sel.x, y: sel.y, escala: sel.escala, angle: sel.angle }, inici: p };
-      return true;
+      return;
     }
     const a = objecteSota(p);
     if (!a) {
       if (sel) selecciona(null);
-      return estat.pas === PAS.adhesius;   // al pas Textos, fora dels textos es mou la foto
+      return;
     }
     if (a !== sel) selecciona(a);
     canvas.setPointerCapture(e.pointerId);
@@ -720,7 +771,6 @@
     canvas.classList.add('arrossegant');
     iniciGest();
     pinta();
-    return true;
   }
   function tiradorMou(e) {
     if (!arrosTirador || e.pointerId !== arrosTirador.id) return false;
@@ -768,12 +818,29 @@
     fotoTocada();
   }
 
+  // En canviar de pas, el que s'estava movent es deixa anar (amb un altre dit a la pantalla, per exemple)
+  function aturaGestos() {
+    gest.punters.clear();
+    gest.objecte = null;
+    gest.transparent = false;
+    arrosTirador = null;
+    textActiu = null;
+    canvas.style.cursor = '';
+    canvas.classList.remove('arrossegant');
+  }
+  const editaObjectes = () => estat.pas === PAS.textos || estat.pas === PAS.adhesius;
+  // La foto només es pot pujar o canviar al seu pas
+  function fotoDeFora(fitxer) {
+    if (DISSENY || estat.pas === PAS.foto) carregaFoto(fitxer);
+    else avisa('La foto només es pot posar o canviar al pas 2 (Foto).');
+  }
+
   function connectaGestos() {
     canvas.addEventListener('pointerdown', e => {
       if (DISSENY) { dissenyPrem(e); return; }
       if (e.button > 0) return;
-      if ((estat.pas === PAS.textos || estat.pas === PAS.adhesius) && objectesPrem(e)) { e.preventDefault(); return; }
-      if (!estat.foto) return;
+      if (editaObjectes()) { e.preventDefault(); objectesPrem(e); return; }
+      if (estat.pas !== PAS.foto || !estat.foto) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       gest.punters.set(e.pointerId, puntDe(e));
@@ -786,9 +853,9 @@
     canvas.addEventListener('pointermove', e => {
       if (DISSENY) { dissenyMou(e); return; }
       if (tiradorMou(e)) return;
-      if ((estat.pas === PAS.textos || estat.pas === PAS.adhesius) && !gest.punters.size && e.pointerType === 'mouse') {
+      if (editaObjectes() && !gest.punters.size && e.pointerType === 'mouse') {
         const p = puntDe(e), sel = objecteSel(), t = sel && tirador(sel, p), o = objecteSota(p);
-        canvas.style.cursor = t === 'mida' ? 'nwse-resize' : t === 'gira' ? 'alias' : o ? 'move' : estat.pas === PAS.textos ? '' : 'default';
+        canvas.style.cursor = t === 'mida' ? 'nwse-resize' : t === 'gira' ? 'alias' : o ? 'move' : 'default';
         const actiu = o && o.z ? o.z.etiqueta : null;
         if (actiu !== textActiu) { textActiu = actiu; pinta(); }
       }
@@ -827,10 +894,10 @@
     canvas.addEventListener('wheel', e => {
       if (DISSENY) return;
       const p = puntDe(e), k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
-      // Als textos, només el seleccionat: així la roda continua fent zoom de la foto a la resta de llocs
+      // Als textos, només el seleccionat; a la resta de llocs, la roda mou la pàgina
       const a = estat.pas === PAS.adhesius ? adhesiuSota(p) : estat.pas === PAS.textos && objecteSel() === textSota(p) && objecteSel();
       if (a) { e.preventDefault(); escalaObjecte(a, p, k); return; }
-      if (!estat.foto || estat.pas === PAS.adhesius) return;
+      if (!estat.foto || estat.pas !== PAS.foto) return;
       e.preventDefault();
       transparentaUnMoment();
       zoomA(p, k);
@@ -839,7 +906,7 @@
       if (DISSENY) return;
       const sel = objecteSel();
       if (sel && !sel.z && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); treuAdhesiu(sel); return; }
-      const f = sel || estat.foto;
+      const f = sel || (estat.pas === PAS.foto && estat.foto);
       if (!f) return;
       const pas = e.shiftKey ? 50 : 10;
       const accions = {
@@ -853,20 +920,131 @@
       tocat(f);
     });
 
+    // Les imatges de la mateixa pàgina (adhesius, miniatures, logo) no es poden arrossegar com a fitxers:
+    // el navegador les donaria com una foto nova
+    document.addEventListener('dragstart', e => { if (e.target.nodeName === 'IMG') e.preventDefault(); });
     // Arrossegar una foto a qualsevol lloc de la pàgina, o enganxar-la (Ctrl+V)
     document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
     document.addEventListener('drop', e => {
       const f = e.dataTransfer.files && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
-      carregaFoto(f).then(() => { if (!DISSENY && estat.pas !== PAS.foto) vesA(PAS.foto); });
+      fotoDeFora(f);
     });
     document.addEventListener('paste', e => {
       if (e.target.closest && e.target.closest('input, textarea')) return;
       const item = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
       if (!item) return;
       e.preventDefault();
-      carregaFoto(item.getAsFile()).then(() => { if (!DISSENY && estat.pas !== PAS.foto) vesA(PAS.foto); });
+      fotoDeFora(item.getAsFile());
+    });
+  }
+
+  /* ---------- Desfés i refés ----------
+     Cada canvi és una còpia de l'estat. No cal avisar de cada canvi: quan la imatge es deixa de
+     repintar una estona, es compara amb l'última còpia. Així un arrossegament, o una paraula
+     escrita de cop, és un sol canvi. */
+  const HISTORIAL_MAX = 60, ESPERA_REGISTRE = 400;
+  const historial = { passat: [], present: null, futur: [], temporitzador: 0, desfes: null, refes: null };
+  const copiaFoto = f => f && { ...f, ajustos: { ...f.ajustos } };
+  const copiaTextos = t => Object.fromEntries(Object.entries(t).map(([k, d]) => [k, { ...d }]));
+  const numFoto = new WeakMap();
+  let fotosVistes = 0;
+  function captura() {
+    const f = estat.foto, buida = JSON.stringify(dadaBuida());
+    if (f && !numFoto.has(f.original)) numFoto.set(f.original, ++fotosVistes);
+    return {
+      pas: estat.pas,   // pas on s'ha fet el canvi
+      p: estat.p, foto: copiaFoto(f), textos: copiaTextos(estat.textos),
+      adhesius: estat.adhesius.map(a => ({ ...a })), sel: estat.adhesius.indexOf(estat.adhesiuSel),
+      // Per saber si ha canviat res (els camps de text que no s'han tocat no compten)
+      clau: JSON.stringify([
+        estat.p && estat.p.imatge,
+        f && [numFoto.get(f.original), f.x, f.y, f.escala, f.angle, f.mirall, f.ajustos],
+        Object.entries(estat.textos).filter(([, d]) => JSON.stringify(d) !== buida).sort(([a], [b]) => (a < b ? -1 : 1)),
+        estat.adhesius.map(a => [a.src, a.x, a.y, a.escala, a.angle, a.mirall]),
+      ]),
+    };
+  }
+  function programaRegistre() {
+    if (!historial.present) return;   // mode disseny, o encara s'està carregant
+    clearTimeout(historial.temporitzador);
+    historial.temporitzador = setTimeout(() => {
+      if (gest.punters.size || arrosTirador) programaRegistre();   // encara s'està movent
+      else registra();
+    }, ESPERA_REGISTRE);
+  }
+  function registra() {
+    if (!historial.present) return;
+    clearTimeout(historial.temporitzador);
+    const ara = captura();
+    if (ara.clau === historial.present.clau) return;
+    historial.passat.push(historial.present);
+    if (historial.passat.length > HISTORIAL_MAX) historial.passat.shift();
+    historial.present = ara;
+    historial.futur = [];
+    actualitzaHistorial();
+  }
+  function actualitzaHistorial() {
+    historial.desfes.disabled = !historial.passat.length;
+    historial.refes.disabled = !historial.futur.length;
+  }
+  function desfes() {
+    registra();   // el que s'acaba de fer també compta
+    if (!historial.passat.length) return;
+    const { pas } = historial.present;
+    historial.futur.push(historial.present);
+    historial.present = historial.passat.pop();
+    restaura(historial.present, pas);
+  }
+  function refes() {
+    registra();
+    if (!historial.futur.length) return;
+    historial.passat.push(historial.present);
+    historial.present = historial.futur.pop();
+    restaura(historial.present, historial.present.pas);
+  }
+  // Torna a l'estat s i va al pas on s'havia fet el canvi, perquè es vegi i es pugui tocar
+  async function restaura(s, pas) {
+    const camp = document.activeElement && document.activeElement.matches('textarea') && document.activeElement.closest('[data-text]');
+    const etiqueta = camp && camp.dataset.text, abans = estat.foto;
+    aturaGestos();
+    estat.pas = s.p ? pas : PAS.plantilla;
+    estat.p = s.p;
+    estat.foto = copiaFoto(s.foto);
+    estat.textos = copiaTextos(s.textos);
+    estat.adhesius = s.adhesius.map(a => ({ ...a }));
+    estat.adhesiuSel = estat.adhesius[s.sel] || null;
+    estat.categoria = s.p ? s.p.categoria : estat.categoria;
+    estat.brut = true;
+    const f = estat.foto;
+    if (f) {
+      // La imatge filtrada es reaprofita si els ajustos són els mateixos; si no, es torna a calcular
+      const igual = abans && abans.original === f.original && JSON.stringify(abans.ajustos) === JSON.stringify(f.ajustos);
+      f.filtrada = igual ? abans.filtrada : f.original;
+      if (!igual) aplicaFiltres();
+    }
+    canvas.classList.toggle('sense-foto', !f);
+    actualitzaHistorial();
+    if (s.p) {
+      const r = await preparaPlantilla(s.p).catch(() => null);
+      if (estat.p !== s.p) return;
+      if (r) { estat.img = r.img; estat.zonaFoto = r.zona; }
+    } else treuPlantilla();
+    panellPassos();
+    const area = etiqueta && [...panell.querySelectorAll('[data-text]')].find(t => t.dataset.text === etiqueta);
+    if (area) $('textarea', area).focus({ preventScroll: true });
+    pinta();
+  }
+  function iniciaHistorial() {
+    historial.present = captura();
+    actualitzaHistorial();
+    document.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k !== 'z' && k !== 'y') return;
+      e.preventDefault();   // també als camps de text: el desfer del navegador no sap res dels altres canvis
+      if (k === 'y' || e.shiftKey) refes(); else desfes();
     });
   }
 
@@ -876,7 +1054,13 @@
     ctx = canvas.getContext('2d');
     pista = h('p', { class: 'cr-pista' });
     panell = h('div', { class: 'cr-panell' });
-    app.replaceChildren(h('div', { class: 'cr-editor' }, h('div', { class: 'cr-vista' }, canvas, pista), panell));
+    let botons = null;
+    if (!DISSENY) {
+      historial.desfes = h('button', { type: 'button', class: 'cr-boto-petit', title: 'Desfés (Ctrl+Z)', disabled: true, onclick: desfes }, '↶ Desfés');
+      historial.refes = h('button', { type: 'button', class: 'cr-boto-petit', title: 'Refés (Ctrl+Y)', disabled: true, onclick: refes }, '↷ Refés');
+      botons = h('div', { class: 'cr-historial' }, historial.desfes, historial.refes);
+    }
+    app.replaceChildren(h('div', { class: 'cr-editor' }, h('div', { class: 'cr-vista' }, canvas, botons || '', pista), panell));
     connectaGestos();
     if (document.fonts) document.fonts.addEventListener('loadingdone', () => { cacheMaquetes.clear(); pinta(); });
     window.addEventListener('resize', pinta);
@@ -896,13 +1080,15 @@
     pista.className = 'cr-pista';
     pista.textContent = DISSENY
       ? 'Arrossega un requadre per moure\'l. Cantonada taronja: mida. Rodona de dalt: gir.'
-      : estat.pas === PAS.textos
-        ? 'Toca un text i arrossega\'l per moure\'l. Cantonada taronja: mida. Rodona de dalt: gir. Al mòbil, també amb dos dits. Fora dels textos, arrossegues la foto.'
-        : estat.pas === PAS.adhesius
-        ? 'Arrossega un adhesiu per moure\'l. Roda del ratolí: mida. Tecla Supr: el treu.'
-        : estat.foto
-        ? 'Arrossega la foto per moure-la. Roda del ratolí: zoom. Al mòbil, dos dits per fer zoom i girar.'
-        : 'La part blava fosca és on anirà la foto.';
+      : {
+        [PAS.plantilla]: estat.p ? 'La foto, els textos i els adhesius es canvien als passos següents.' : 'Tria una plantilla per començar.',
+        [PAS.foto]: estat.foto
+          ? 'Arrossega la foto per moure-la. Roda del ratolí: zoom. Al mòbil, dos dits per fer zoom i girar.'
+          : 'La part blava fosca és on anirà la foto.',
+        [PAS.textos]: 'Toca un text i arrossega\'l per moure\'l. Cantonada taronja: mida. Rodona de dalt: gir. Al mòbil, també amb dos dits.',
+        [PAS.adhesius]: 'Arrossega un adhesiu per moure\'l. Roda del ratolí: mida. Tecla Supr: el treu.',
+        [PAS.descarrega]: 'Per canviar alguna cosa, torna enrere fins al seu pas.',
+      }[estat.pas];
   }
 
   function mostraError(e) {
@@ -950,10 +1136,14 @@
   }
 
   /* =====================================================================
-     MODE NORMAL: quatre passos
+     MODE NORMAL: cinc passos
      ===================================================================== */
+  // Es va d'un pas al del costat (endavant o enrere), i sense plantilla no es passa del primer
+  const potAnar = n => Math.abs(n - estat.pas) <= 1 && (n === PAS.plantilla || !!estat.p);
   function vesA(n) {
+    registra();   // el que s'ha fet en aquest pas hi queda apuntat
     estat.pas = clamp(n, 1, PASSOS.length);
+    aturaGestos();
     panellPassos();
     pinta();
     if (window.matchMedia('(max-width: 980px)').matches) panell.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -961,13 +1151,19 @@
 
   function panellPassos() {
     const cap = h('ol', { class: 'cr-passos' }, PASSOS.map((nom, i) => h('li', {},
-      h('button', { type: 'button', 'aria-current': estat.pas === i + 1 ? 'step' : null, onclick: () => vesA(i + 1) }, h('span', {}, i + 1), nom))));
+      h('button', { type: 'button', 'data-pas': i + 1, 'aria-current': estat.pas === i + 1 ? 'step' : null, onclick: () => vesA(i + 1) }, h('span', {}, i + 1), nom))));
     const cos = [pas1, pas2, pas3, pasAdhesius, pas4][estat.pas - 1]();
     const navega = h('div', { class: 'cr-navega' },
       estat.pas > 1 ? h('button', { type: 'button', class: 'boto boto-secundari', onclick: () => vesA(estat.pas - 1) }, '← Enrere') : h('span'),
-      estat.pas < PASSOS.length ? h('button', { type: 'button', class: 'boto boto-primari', onclick: () => vesA(estat.pas + 1) }, 'Següent →') : null);
+      estat.pas < PASSOS.length ? h('button', { type: 'button', class: 'boto boto-primari', 'data-pas': estat.pas + 1, onclick: () => vesA(estat.pas + 1) }, 'Següent →') : null);
     panell.replaceChildren(cap, ...[cos].flat(Infinity).filter(Boolean), navega);
+    // Als passos sense res per tocar a la vista prèvia, el dit hi mou la pàgina
+    canvas.classList.toggle('bloquejat', estat.pas === PAS.plantilla || estat.pas === PAS.descarrega);
+    actualitzaNavegacio();
     posaPista();
+  }
+  function actualitzaNavegacio() {
+    panell.querySelectorAll('button[data-pas]').forEach(b => { b.disabled = !potAnar(+b.dataset.pas); });
   }
 
   function targetaPlantilla(p, accio) {
@@ -991,12 +1187,14 @@
       const visibles = estat.plantilles.filter(p => p.categoria === estat.categoria);
       graella.replaceChildren(...visibles.map(p => targetaPlantilla(p, () => {
         triaPlantilla(p);
+        actualitzaNavegacio();
+        posaPista();
         graella.querySelectorAll('.cr-plantilla').forEach((b, i) => b.setAttribute('aria-pressed', String(visibles[i] === p)));
       })));
       graella.scrollTop = 0;
     };
     omple();
-    return [h('h2', {}, 'Tria la plantilla'), h('p', { class: 'cr-ajuda' }, 'Què vols publicar? Pots canviar de plantilla en qualsevol moment: la foto i els textos es mantenen.'), pestanyes, graella];
+    return [h('h2', {}, 'Tria la plantilla'), h('p', { class: 'cr-ajuda' }, 'Què vols publicar? Cal triar-ne una per continuar. Si més endavant tornes aquí per canviar-la, la foto, els textos i els adhesius es mantenen.'), pestanyes, graella];
   }
 
   function caixaPujada(petita) {
@@ -1194,7 +1392,7 @@
     const boto = (text, accio, extra = {}) => h('button', { type: 'button', class: 'cr-boto-petit', onclick: accio, ...extra }, text);
     const parts = [
       h('h2', {}, 'Afegeix adhesius'),
-      h('p', { class: 'cr-ajuda' }, "Opcional. Toca un adhesiu per posar-lo a la imatge i arrossega'l per moure'l. Cantonada taronja: mida. Rodona de dalt: gir. Al mòbil, també amb dos dits. Queden per sota dels textos."),
+      h('p', { class: 'cr-ajuda' }, "Opcional. Toca un adhesiu (o arrossega'l amb el ratolí fins a la imatge) per posar-lo. Un cop posat, arrossega'l per moure'l. Cantonada taronja: mida. Rodona de dalt: gir. Al mòbil, també amb dos dits. Queden per sota dels textos."),
     ];
     if (sel) {
       const i = estat.adhesius.indexOf(sel), n = estat.adhesius.length;
@@ -1230,13 +1428,13 @@
       parts.push(h('h3', {}, nomCategoria(categoria)), h('div', { class: 'cr-adhesius' }, llista.map(a => {
         const img = h('img', { src: CARPETA_MINIS_ADHESIUS + nomFitxer(a.imatge).replace(/\.\w+$/, '') + '.webp', alt: '', loading: 'lazy' });
         img.addEventListener('error', () => { img.src = ruta(a.imatge); }, { once: true });
-        return h('button', { type: 'button', class: 'cr-adhesiu', title: a.nom, 'aria-label': 'Afegeix ' + a.nom, onclick: () => afegeixAdhesiu(ruta(a.imatge), categoria === 'efectes' ? 760 : 460) }, img);
+        return botoAdhesiu({ class: 'cr-adhesiu', title: a.nom, 'aria-label': 'Afegeix ' + a.nom },
+          lloc => afegeixAdhesiu(ruta(a.imatge), categoria === 'efectes' ? 760 : 460, lloc), img);
       })));
     }
     if (!estat.cataleg.length) parts.push(h('p', { class: 'cr-ajuda' }, "Encara no hi ha adhesius. Es pugen a Pages CMS → Media → Adhesius."));
-    parts.push(h('h3', {}, 'Emojis grans'), h('div', { class: 'cr-emojis' }, EMOJIS.map(e => h('button', {
-      type: 'button', title: 'Afegeix ' + e, 'aria-label': 'Afegeix ' + e, onclick: () => afegeixEmojiAdhesiu(e),
-    }, e))));
+    parts.push(h('h3', {}, 'Emojis grans'), h('div', { class: 'cr-emojis' }, EMOJIS.map(e => botoAdhesiu(
+      { title: 'Afegeix ' + e, 'aria-label': 'Afegeix ' + e }, lloc => afegeixEmojiAdhesiu(e, lloc), e))));
     return parts;
   }
 
@@ -1281,6 +1479,7 @@
     const nova = h('button', {
       type: 'button', class: 'cr-boto-petit', onclick: () => {
         if (estat.brut && !confirm('Encara no has descarregat aquesta imatge. Vols començar-ne una altra igualment?')) return;
+        treuPlantilla();
         estat.foto = null;
         estat.textos = {};
         estat.adhesius = [];
@@ -1312,9 +1511,9 @@
       if (ra.ok) estat.cataleg = ((await ra.json()).adhesius || []).filter(a => a.imatge && a.actiu !== false);
     } catch { /* sense adhesius */ }
     muntaEditor();
-    panellPassos();
-    await triaPlantilla(estat.plantilles[0]);
-    panellPassos();
+    panellPassos();   // sense cap plantilla triada: l'ha de triar l'usuari
+    iniciaHistorial();
+    pinta();
     window.addEventListener('beforeunload', e => { if (estat.brut && estat.foto) { e.preventDefault(); e.returnValue = ''; } });
   }
 
