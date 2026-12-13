@@ -19,6 +19,7 @@ casal.html            Més · Casal d'estiu
 tarifes.html          Més · Tarifes
 documentacio.html     Més · Documentació              → PDFs a documents/
 avis-legal.html       Més · Avís legal
+creador.html          Creador de publicacions d'Instagram (eina interna, fora del menú; vegeu "Creador de publicacions")
 
 calendari/            Calendari de competicions (instruccions a calendari/EDITAR.md)
 marques/              Marques dels nedadors (vegeu "Marques" més avall)
@@ -55,6 +56,8 @@ imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), hi
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |
 | Afegir una pàgina al menú | `js/comu.js` (llista `MENU`) |
 | Tema de Nadal (gorro al logo, neu, llums i felicitació): dates o activar/desactivar | Pages CMS → **Tema de Nadal** (Activat / Desactivat / Automàtic entre dues dates), que desa `dades/nadal.json`. Estils a `css/nadal.css` i `js/nadal.js`. Per provar-lo sense activar-lo: `?nadal=1` a l'adreça |
+| Fer una imatge per a Instagram | https://cnprat.github.io/creador.html (vegeu "Creador de publicacions") |
+| Afegir, treure o descriure plantilles d'Instagram | Pages CMS → Media → **Plantilles d'Instagram** (PNG) i **Plantilles d'Instagram** (noms, descripcions, ordre). Posició dels textos: `creador.html?disseny` |
 | Canviar colors o tipografies | `css/estil.css` (variables a l'inici) |
 | Textos de història, casal, tarifes, documentació i avís legal | directament a l'`.html` de cada pàgina, en els tres idiomes (vegeu "Idiomes") |
 
@@ -73,6 +76,19 @@ La pàgina de **Marques** no surt al menú: s'hi entra amb el botó de la capça
 - Les dades es carreguen amb JavaScript des del servidor: per veure-les a l'ordinador cal un servidor local (`python -m http.server` des de la carpeta de la web i obrir http://localhost:8000/marques/web_publicar/).
 - **Dades publicades sense contrasenya** (`dades/marques.json`): qualsevol persona les pot veure i descarregar. Per protegir-les, executa `python publicar_web.py` sense `--sin-contrasenya`: es genera `marques.enc.json` i la web demana la contrasenya del club. Recorda esborrar llavors `marques.json` del repositori.
 - No es pugen a git (`.gitignore`): `marques/datos/` (inclosos els PDFs), `marques/salida/` i `marques/contrasenya_web.txt`.
+
+## Creador de publicacions
+
+`creador.html` fa les imatges d'Instagram del club (1080 × 1440) en quatre passos: plantilla, foto (moure, zoom, girar, llum i color), textos (amb emojis) i descàrrega. No surt al menú ni als cercadors i demana una contrasenya. Tot passa al navegador: les fotos no es pugen enlloc.
+
+- **Plantilles**: PNG de 1080 × 1440 amb la part de la foto transparent, a `imatges/plantilles-ig/`. La llista (nom, descripció, activa, ordre i zones de text) és a `dades/plantilles-ig.json`.
+  - Per **afegir-ne** una: puja el PNG des de Pages CMS (Media → Plantilles d'Instagram). Una GitHub Action (`.github/workflows/plantilles-ig.yml` → `.github/scripts/plantilles-ig.py`) l'afegeix a la llista amb un títol i un subtítol a baix, i en fa la miniatura a `imatges/plantilles-ig-mini/`.
+  - Per **treure-la**: esborra el PNG (desapareix de la llista sola) o desmarca "Activa" (es conserva però no surt).
+- **Mode disseny** (`creador.html?disseny`): per moure, redimensionar i girar amb el ratolí les zones de text de cada plantilla, triar-ne la lletra, el color, l'alineació, les majúscules i l'ombra, afegir o treure camps (per exemple Data / Lloc / Prova) i **canviar la contrasenya**. Desa directament a GitHub: cal un token d'un compte amb permís per modificar la web (el mateix del mode neteja de la galeria; les instruccions surten a la pantalla).
+- **Contrasenya**: `dades/creador-clau.json` en guarda només el hash. No és una protecció forta (la web és estàtica i el codi és públic): només evita que hi entri qualsevol.
+- **Lletres**: Anton (per defecte), Fredoka i Nunito, allotjades a `fonts/`. Per afegir-ne una altra: `css/tipografies.css` + `TIPOGRAFIES` a `js/creador.js` + opcions de `tipografia` a `.pages.yml`.
+- **Emojis**: es dibuixen amb Twemoji (es carreguen de cdn.jsdelivr.net) perquè surtin iguals a tots els mòbils i ordinadors. La llista d'emojis ràpids és `EMOJIS` a `js/creador.js`.
+- A l'ordinador no funciona amb doble clic: cal un servidor local (`python -m http.server` i obrir http://localhost:8000/creador.html).
 
 ## Idiomes
 

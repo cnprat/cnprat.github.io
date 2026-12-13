@@ -19,6 +19,14 @@ media:
     # les optimitza i converteix els vídeos a MP4. Instruccions: galeria/COM-PUBLICAR.md
     extensions: [jpg, jpeg, png, webp, mp4, mov, m4v]
     rename: safe
+  - name: plantilles-ig
+    label: Plantilles d'Instagram
+    input: imatges/plantilles-ig
+    output: /imatges/plantilles-ig
+    # PNG de 1080x1440 amb la part de la foto transparent. En pujar-ne o esborrar-ne una, una GitHub Action
+    # (.github/workflows/plantilles-ig.yml) l'afegeix o la treu de dades/plantilles-ig.json i en fa la miniatura.
+    extensions: [png]
+    rename: safe
 
 content:
   - name: nadal
@@ -54,6 +62,66 @@ content:
         pattern:
           regex: '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
           message: Escriu-ho com MM-DD, per exemple 01-07
+
+  - name: plantilles-ig
+    label: Plantilles d'Instagram
+    type: file
+    path: dades/plantilles-ig.json
+    format: json
+    fields:
+      - name: plantilles
+        label: Plantilles del creador de publicacions
+        description: "Les fa servir creador.html. Per afegir-ne una, puja el PNG (1080x1440, amb la part de la foto transparent) a Media → Plantilles d'Instagram: en un parell de minuts surt aquí sola. L'ordre d'aquesta llista és el del creador. La posició dels textos és més fàcil d'ajustar amb el ratolí al mode disseny: creador.html?disseny"
+        type: object
+        list: true
+        fields:
+          - name: imatge
+            label: Imatge
+            type: image
+            required: true
+            options: { media: plantilles-ig }
+          - name: nom
+            label: Nom
+            type: string
+            required: true
+          - name: descripcio
+            label: Quan es fa servir
+            type: text
+          - name: activa
+            label: Activa (surt al creador)
+            type: boolean
+            default: true
+          - name: textos
+            label: Camps de text
+            description: Posició en píxels sobre la imatge de 1080x1440 (x i y són el centre del requadre).
+            type: object
+            list: true
+            fields:
+              - { name: etiqueta, label: Nom del camp, type: string, required: true }
+              - { name: exemple, label: Text d'exemple, type: string }
+              - { name: x, label: Centre X, type: number }
+              - { name: y, label: Centre Y, type: number }
+              - { name: amplada, label: Amplada, type: number }
+              - { name: alcada, label: Alçada, type: number }
+              - { name: angle, label: "Angle (graus, negatiu = puja cap a la dreta)", type: number }
+              - { name: mida, label: Mida màxima de la lletra (px), type: number }
+              - name: tipografia
+                label: Lletra
+                type: select
+                default: Anton
+                options: { values: [Anton, Fredoka, Nunito] }
+              - { name: color, label: "Color (per exemple #FFFFFF)", type: string }
+              - name: alineacio
+                label: Alineació
+                type: select
+                default: center
+                options:
+                  values:
+                    - { value: left, label: Esquerra }
+                    - { value: center, label: Centre }
+                    - { value: right, label: Dreta }
+              - { name: majuscules, label: Tot en majúscules, type: boolean }
+              - { name: ombra, label: Ombra, type: boolean }
 
   - name: instagram-importar
     label: Importar d'Instagram

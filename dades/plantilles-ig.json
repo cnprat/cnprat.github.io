@@ -1,0 +1,106 @@
+{
+  "plantilles": [
+    {
+      "imatge": "/imatges/plantilles-ig/general_missatge_medium.png",
+      "nom": "Missatge mitjà",
+      "descripcio": "La plantilla de cada dia: foto gran i un títol curt a la franja blanca.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 552, "y": 972, "amplada": 690, "alcada": 120, "angle": -14, "mida": 96, "tipografia": "Anton", "color": "#003179", "alineacio": "center", "majuscules": true, "ombra": false },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 578, "y": 1070, "amplada": 620, "alcada": 62, "angle": -14, "mida": 50, "tipografia": "Anton", "color": "#E85406", "alineacio": "center", "majuscules": false, "ombra": false }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_missatge_gran.png",
+      "nom": "Missatge gran",
+      "descripcio": "Logo gran a dalt i franja blanca ampla: per a missatges importants o amb més text.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 500, "y": 1022, "amplada": 820, "alcada": 150, "angle": -12, "mida": 110, "tipografia": "Anton", "color": "#003179", "alineacio": "center", "majuscules": true, "ombra": false },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 522, "y": 1132, "amplada": 760, "alcada": 70, "angle": -12, "mida": 56, "tipografia": "Anton", "color": "#E85406", "alineacio": "center", "majuscules": false, "ombra": false }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_missatge_petit.png",
+      "nom": "Missatge petit",
+      "descripcio": "Foto molt gran i franja blanca estreta a baix: quan mana la foto.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 592, "y": 1232, "amplada": 700, "alcada": 100, "angle": -12, "mida": 84, "tipografia": "Anton", "color": "#003179", "alineacio": "center", "majuscules": true, "ombra": false },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 614, "y": 1318, "amplada": 620, "alcada": 54, "angle": -12, "mida": 44, "tipografia": "Anton", "color": "#E85406", "alineacio": "center", "majuscules": false, "ombra": false }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_missatge_petit_2.png",
+      "nom": "Missatge petit (variant)",
+      "descripcio": "Com «Missatge petit», amb la franja blanca una mica més alta.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 592, "y": 1186, "amplada": 720, "alcada": 110, "angle": -10, "mida": 90, "tipografia": "Anton", "color": "#003179", "alineacio": "center", "majuscules": true, "ombra": false },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 610, "y": 1280, "amplada": 640, "alcada": 56, "angle": -10, "mida": 46, "tipografia": "Anton", "color": "#E85406", "alineacio": "center", "majuscules": false, "ombra": false }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_convocatoria.png",
+      "nom": "Convocatòria",
+      "descripcio": "Convocatòries de competicions i activitats: data, lloc i prova al costat de les icones.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Nom de la competició", "x": 420, "y": 880, "amplada": 740, "alcada": 120, "angle": -8, "mida": 92, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "left", "majuscules": true, "ombra": true },
+        { "etiqueta": "Data", "exemple": "Dissabte 20 de desembre, 9 h", "x": 590, "y": 1035, "amplada": 780, "alcada": 76, "angle": 0, "mida": 56, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "left", "majuscules": false, "ombra": true },
+        { "etiqueta": "Lloc", "exemple": "Piscina Sant Jordi, Barcelona", "x": 500, "y": 1152, "amplada": 600, "alcada": 76, "angle": 0, "mida": 56, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "left", "majuscules": false, "ombra": true },
+        { "etiqueta": "Prova", "exemple": "Categoria aleví i infantil", "x": 480, "y": 1290, "amplada": 560, "alcada": 76, "angle": 0, "mida": 56, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "left", "majuscules": false, "ombra": true }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_informacio.png",
+      "nom": "Informació",
+      "descripcio": "Avisos i informació del club (megàfon): horaris, inscripcions, canvis…",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Avís important", "x": 540, "y": 1150, "amplada": 860, "alcada": 120, "angle": 0, "mida": 100, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": true, "ombra": true },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 540, "y": 1250, "amplada": 760, "alcada": 64, "angle": 0, "mida": 52, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": false, "ombra": true }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_cooperativa.png",
+      "nom": "Cooperativa",
+      "descripcio": "Publicacions amb la Cooperativa (la carxofa del Prat).",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 748, "y": 1160, "amplada": 500, "alcada": 100, "angle": -8, "mida": 80, "tipografia": "Anton", "color": "#003179", "alineacio": "center", "majuscules": true, "ombra": false },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 760, "y": 1244, "amplada": 460, "alcada": 52, "angle": -8, "mida": 42, "tipografia": "Anton", "color": "#E85406", "alineacio": "center", "majuscules": false, "ombra": false }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_logo.png",
+      "nom": "Foto amb logo",
+      "descripcio": "Només foto i logo: el text, si n'hi ha, va sobre la foto.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 420, "y": 1150, "amplada": 640, "alcada": 110, "angle": -15, "mida": 88, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": true, "ombra": true },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 446, "y": 1246, "amplada": 560, "alcada": 56, "angle": -15, "mida": 46, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": false, "ombra": true }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_logo_medium.png",
+      "nom": "Foto amb logo (mitjana)",
+      "descripcio": "Com «Foto amb logo», amb una finestra de foto una mica més petita.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 420, "y": 1130, "amplada": 640, "alcada": 110, "angle": -15, "mida": 88, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": true, "ombra": true },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 446, "y": 1226, "amplada": 560, "alcada": 56, "angle": -15, "mida": 46, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": false, "ombra": true }
+      ]
+    },
+    {
+      "imatge": "/imatges/plantilles-ig/general_logo_big.png",
+      "nom": "Foto amb logo (gran)",
+      "descripcio": "Foto gran amb onada taronja a baix; el text va a la part baixa de la foto.",
+      "activa": true,
+      "textos": [
+        { "etiqueta": "Títol", "exemple": "Títol de la publicació", "x": 540, "y": 990, "amplada": 900, "alcada": 120, "angle": 0, "mida": 96, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": true, "ombra": true },
+        { "etiqueta": "Subtítol", "exemple": "Subtítol o data", "x": 540, "y": 1086, "amplada": 800, "alcada": 60, "angle": 0, "mida": 50, "tipografia": "Anton", "color": "#FFFFFF", "alineacio": "center", "majuscules": false, "ombra": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+# Cada cop que es puja, canvia o esborra una plantilla d'Instagram (imatges/plantilles-ig/,
+# per exemple des de Pages CMS):
+#   - l'afegeix o la treu de dades/plantilles-ig.json (la llista que llegeix creador.html);
+#   - en refà les miniatures (imatges/plantilles-ig-mini/).
+name: Actualitzar plantilles d'Instagram
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'imatges/plantilles-ig/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plantilles-ig
+  cancel-in-progress: false
+
+jobs:
+  plantilles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Actualitza la llista i les miniatures
+        run: |
+          pip install --quiet pillow
+          python .github/scripts/plantilles-ig.py
+
+      - name: Desa els canvis
+        run: |
+          git add -A dades/plantilles-ig.json imatges/plantilles-ig-mini
+          if git diff --cached --quiet; then
+            echo "No hi ha res a actualitzar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualitza les plantilles d'Instagram"
+          git pull --rebase origin main
+          git push origin HEAD:main
