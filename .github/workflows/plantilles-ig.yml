@@ -1,14 +1,16 @@
-# Cada cop que es puja, canvia o esborra una plantilla d'Instagram (imatges/plantilles-ig/,
-# per exemple des de Pages CMS):
-#   - l'afegeix o la treu de dades/plantilles-ig.json (la llista que llegeix creador.html);
-#   - en refà les miniatures (imatges/plantilles-ig-mini/).
-name: Actualitzar plantilles d'Instagram
+# Cada cop que es puja, canvia o esborra una plantilla d'Instagram (imatges/plantilles-ig/)
+# o un adhesiu (imatges/adhesius/), per exemple des de Pages CMS:
+#   - l'afegeix o la treu de dades/plantilles-ig.json o dades/adhesius.json (les llistes que llegeix creador.html);
+#   - si la plantilla té la finestra de la foto verda (#00FF00), la fa transparent i la deixa a 1080x1440;
+#   - en refà les miniatures (imatges/plantilles-ig-mini/, imatges/adhesius-mini/).
+name: Actualitzar plantilles i adhesius d'Instagram
 
 on:
   push:
     branches: [main]
     paths:
       - 'imatges/plantilles-ig/**'
+      - 'imatges/adhesius/**'
   workflow_dispatch:
 
 permissions:
@@ -30,18 +32,18 @@ jobs:
 
       - name: Actualitza la llista i les miniatures
         run: |
-          pip install --quiet pillow
+          pip install --quiet pillow numpy
           python .github/scripts/plantilles-ig.py
 
       - name: Desa els canvis
         run: |
-          git add -A dades/plantilles-ig.json imatges/plantilles-ig-mini
+          git add -A dades/plantilles-ig.json imatges/plantilles-ig imatges/plantilles-ig-mini dades/adhesius.json imatges/adhesius imatges/adhesius-mini
           if git diff --cached --quiet; then
             echo "No hi ha res a actualitzar."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Actualitza les plantilles d'Instagram"
+          git commit -m "Actualitza les plantilles i els adhesius d'Instagram"
           git pull --rebase origin main
           git push origin HEAD:main

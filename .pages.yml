@@ -23,8 +23,16 @@ media:
     label: Plantilles d'Instagram
     input: imatges/plantilles-ig
     output: /imatges/plantilles-ig
-    # PNG de 1080x1440 amb la part de la foto transparent. En pujar-ne o esborrar-ne una, una GitHub Action
+    # PNG amb la part de la foto transparent o verda (#00FF00); es deixa sol a 1080x1440. En pujar-ne o esborrar-ne una, una GitHub Action
     # (.github/workflows/plantilles-ig.yml) l'afegeix o la treu de dades/plantilles-ig.json i en fa la miniatura.
+    extensions: [png]
+    rename: safe
+  - name: adhesius
+    label: Adhesius d'Instagram
+    input: imatges/adhesius
+    output: /imatges/adhesius
+    # PNG amb fons transparent (gall, emotes, dibuixos…). El nom indica la categoria: gall_01.png → "gall".
+    # En pujar-ne un, la mateixa Action l'afegeix a dades/adhesius.json i en fa la miniatura.
     extensions: [png]
     rename: safe
 
@@ -71,7 +79,7 @@ content:
     fields:
       - name: plantilles
         label: Plantilles del creador de publicacions
-        description: "Les fa servir creador.html. Per afegir-ne una, puja el PNG (1080x1440, amb la part de la foto transparent) a Media → Plantilles d'Instagram: en un parell de minuts surt aquí sola. L'ordre d'aquesta llista és el del creador. La posició dels textos és més fàcil d'ajustar amb el ratolí al mode disseny: creador.html?disseny"
+        description: "Les fa servir creador.html. Per afegir-ne una, puja el PNG (vertical 3:4, amb la part de la foto transparent o de color verd pur) amb un nom tipus records_5.png a Media → Plantilles d'Instagram: en un parell de minuts surt aquí sola. L'ordre d'aquesta llista és el del creador. La posició dels textos és més fàcil d'ajustar amb el ratolí al mode disseny: creador.html?disseny"
         type: object
         list: true
         fields:
@@ -84,6 +92,11 @@ content:
             label: Nom
             type: string
             required: true
+          - name: categoria
+            label: Categoria
+            description: "En minúscules: convocatoria, competicio, novetats, noticia, records o general"
+            type: string
+            default: general
           - name: descripcio
             label: Quan es fa servir
             type: text
@@ -126,6 +139,34 @@ content:
                     - { value: right, label: Dreta }
               - { name: majuscules, label: Tot en majúscules, type: boolean }
               - { name: ombra, label: Ombra, type: boolean }
+
+  - name: adhesius
+    label: Adhesius d'Instagram
+    type: file
+    path: dades/adhesius.json
+    format: json
+    fields:
+      - name: adhesius
+        label: Adhesius del creador de publicacions
+        description: "Dibuixos que es poden posar a sobre de la imatge (pas «Adhesius» de creador.html). Per afegir-ne, puja el PNG amb fons transparent (o verd pur) a Media → Adhesius d'Instagram: en un parell de minuts surt aquí sol. La categoria agrupa els adhesius al creador; l'ordre d'aquesta llista és el del creador."
+        type: object
+        list: true
+        fields:
+          - name: imatge
+            label: Imatge
+            type: image
+            required: true
+            options: { media: adhesius }
+          - { name: nom, label: Nom, type: string, required: true }
+          - name: categoria
+            label: Categoria
+            description: "En minúscules, per exemple gall, emotes, medalles…"
+            type: string
+            default: altres
+          - name: actiu
+            label: Actiu (surt al creador)
+            type: boolean
+            default: true
 
   - name: instagram-importar
     label: Importar d'Instagram

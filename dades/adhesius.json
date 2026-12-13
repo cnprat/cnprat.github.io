@@ -1,0 +1,106 @@
+{
+  "adhesius": [
+    {
+      "imatge": "/imatges/adhesius/gall_01.png",
+      "nom": "Gall 01",
+      "categoria": "gall",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/gall_02.png",
+      "nom": "Gall 02",
+      "categoria": "gall",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/gall_03.png",
+      "nom": "Gall 03",
+      "categoria": "gall",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/gall_04.png",
+      "nom": "Gall 04",
+      "categoria": "gall",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/gall_05.png",
+      "nom": "Gall 05",
+      "categoria": "gall",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/gall_06.png",
+      "nom": "Gall 06",
+      "categoria": "gall",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_bombolles.png",
+      "nom": "Bombolles",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_brillantor.png",
+      "nom": "Espurnes",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_coet.png",
+      "nom": "Coet",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_confeti_cano.png",
+      "nom": "Canó de confeti",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_confeti_pluja.png",
+      "nom": "Pluja de confeti",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_esquitx.png",
+      "nom": "Esquitx d'aigua",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_esquitx_cantonada.png",
+      "nom": "Esquitx de cantonada",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_focs_blau.png",
+      "nom": "Focs artificials blaus",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_focs_festa.png",
+      "nom": "Focs artificials de festa",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_focs_taronja.png",
+      "nom": "Focs artificials taronja",
+      "categoria": "efectes",
+      "actiu": true
+    },
+    {
+      "imatge": "/imatges/adhesius/efectes_serpentines.png",
+      "nom": "Serpentines",
+      "categoria": "efectes",
+      "actiu": true
+    }
+  ]
+}

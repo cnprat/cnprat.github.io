@@ -58,6 +58,7 @@ imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), hi
 | Tema de Nadal (gorro al logo, neu, llums i felicitació): dates o activar/desactivar | Pages CMS → **Tema de Nadal** (Activat / Desactivat / Automàtic entre dues dates), que desa `dades/nadal.json`. Estils a `css/nadal.css` i `js/nadal.js`. Per provar-lo sense activar-lo: `?nadal=1` a l'adreça |
 | Fer una imatge per a Instagram | https://cnprat.github.io/creador.html (vegeu "Creador de publicacions") |
 | Afegir, treure o descriure plantilles d'Instagram | Pages CMS → Media → **Plantilles d'Instagram** (PNG) i **Plantilles d'Instagram** (noms, descripcions, ordre). Posició dels textos: `creador.html?disseny` |
+| Afegir adhesius al creador (gall, emotes, dibuixos) | Pages CMS → Media → **Adhesius d'Instagram** (PNG amb fons transparent; `gall_07.png` → categoria "gall") i **Adhesius d'Instagram** (nom, categoria, actiu) |
 | Canviar colors o tipografies | `css/estil.css` (variables a l'inici) |
 | Textos de història, casal, tarifes, documentació i avís legal | directament a l'`.html` de cada pàgina, en els tres idiomes (vegeu "Idiomes") |
 
@@ -79,15 +80,18 @@ La pàgina de **Marques** no surt al menú: s'hi entra amb el botó de la capça
 
 ## Creador de publicacions
 
-`creador.html` fa les imatges d'Instagram del club (1080 × 1440) en quatre passos: plantilla, foto (moure, zoom, girar, llum i color), textos (amb emojis) i descàrrega. No surt al menú ni als cercadors i demana una contrasenya. Tot passa al navegador: les fotos no es pugen enlloc.
+`creador.html` fa les imatges d'Instagram del club (1080 × 1440) en cinc passos: plantilla, foto (moure, zoom, girar, llum i color), textos (amb emojis), adhesius i descàrrega. No surt al menú ni als cercadors i demana una contrasenya. Tot passa al navegador: les fotos no es pugen enlloc.
 
-- **Plantilles**: PNG de 1080 × 1440 amb la part de la foto transparent, a `imatges/plantilles-ig/`. La llista (nom, descripció, activa, ordre i zones de text) és a `dades/plantilles-ig.json`.
-  - Per **afegir-ne** una: puja el PNG des de Pages CMS (Media → Plantilles d'Instagram). Una GitHub Action (`.github/workflows/plantilles-ig.yml` → `.github/scripts/plantilles-ig.py`) l'afegeix a la llista amb un títol i un subtítol a baix, i en fa la miniatura a `imatges/plantilles-ig-mini/`.
+- **Plantilles**: PNG de 1080 × 1440 amb la part de la foto transparent, a `imatges/plantilles-ig/`. La llista (nom, categoria, descripció, activa, ordre i zones de text) és a `dades/plantilles-ig.json`.
+  - Per **afegir-ne** una: puja el PNG des de Pages CMS (Media → Plantilles d'Instagram). Una GitHub Action (`.github/workflows/plantilles-ig.yml` → `.github/scripts/plantilles-ig.py`) l'afegeix a la llista amb els textos a baix, i en fa la miniatura a `imatges/plantilles-ig-mini/`. La categoria (pestanya del pas 1) és el que hi ha abans del primer `_` del nom: `convocatoria_`, `competicio_`, `novetats_`, `noticia_`, `records_`, `general_`.
+  - Les fetes amb **IA** es poden pujar amb la finestra de la foto de color verd pur (#00FF00) i en qualsevol mida vertical: `prepara_plantilla.py` fa transparent el verd i les deixa a 1080 × 1440.
   - Per **treure-la**: esborra el PNG (desapareix de la llista sola) o desmarca "Activa" (es conserva però no surt).
 - **Textos**: per defecte blau marí amb contorn blanc i ombra. Les paraules entre `*asteriscs*` (o seleccionades + botó «✱ Destaca») surten amb el color destacat (taronja). Qui fa la publicació pot canviar la lletra, els colors, el contorn, la mida i l'interlineat, i moure cada text arrossegant-lo a la vista prèvia (pas 3).
+- **Corrector ortogràfic** (pas 3, `js/corrector.js`): català per defecte, castellà o anglès; cada navegador recorda l'idioma i les paraules marcades com a correctes. Funciona sense enviar res enlloc (Hunspell i diccionaris a `ortografia/`). Les paraules pròpies del club per a tothom són a `DEL_CLUB`.
 - **Mode disseny** (`creador.html?disseny`): per moure, redimensionar i girar amb el ratolí les zones de text de cada plantilla, triar-ne la lletra, els colors (text, destacat i contorn), el gruix del contorn, l'interlineat, l'alineació, les majúscules i l'ombra per defecte, afegir o treure camps (per exemple Data / Lloc / Prova) i **canviar la contrasenya**. Desa directament a GitHub: cal un token d'un compte amb permís per modificar la web (el mateix del mode neteja de la galeria; les instruccions surten a la pantalla).
 - **Contrasenya**: `dades/creador-clau.json` en guarda només el hash. No és una protecció forta (la web és estàtica i el codi és públic): només evita que hi entri qualsevol.
 - **Lletres**: Anton (per defecte), Fredoka i Nunito, allotjades a `fonts/`. Per afegir-ne una altra: `css/tipografies.css` + `TIPOGRAFIES` a `js/creador.js` + opcions de `tipografia` a `.pages.yml`.
+- **Adhesius**: PNG amb fons transparent (o verd pur #00FF00, que es treu sol) a `imatges/adhesius/`, llistats a `dades/adhesius.json` (nom, categoria, actiu). En pujar-ne un, la mateixa Action l'afegeix a la llista (categoria = el que hi ha abans del primer `_` del nom) i en fa la miniatura a `imatges/adhesius-mini/`. Al pas 4 es poden posar tants com es vulgui i moure, girar, canviar de mida, fer mirall, duplicar i ordenar; queden per sota dels textos. Els noms de les categories són a `NOMS_CATEGORIES` a `js/creador.js`.
 - **Emojis**: es dibuixen amb Twemoji (es carreguen de cdn.jsdelivr.net) perquè surtin iguals a tots els mòbils i ordinadors. La llista d'emojis ràpids és `EMOJIS` a `js/creador.js`.
 - A l'ordinador no funciona amb doble clic: cal un servidor local (`python -m http.server` i obrir http://localhost:8000/creador.html).
 

@@ -52,7 +52,13 @@
 
   const EMOJIS = ['🏊', '🏊‍♀️', '🏊‍♂️', '🌊', '💦', '🥇', '🥈', '🥉', '🏆', '🏅', '🎉', '👏', '💪', '🔥',
     '⭐', '⏱️', '📅', '📍', '📣', '⚠️', '✅', '👉', '🧡', '💙'];
-  const PASSOS = ['Plantilla', 'Foto', 'Textos', 'Descarrega'];
+  const PASSOS = ['Plantilla', 'Foto', 'Textos', 'Adhesius', 'Descarrega'];
+  const PAS = { plantilla: 1, foto: 2, textos: 3, adhesius: 4, descarrega: 5 };
+  const FITXER_ADHESIUS = 'dades/adhesius.json';
+  const CARPETA_MINIS_ADHESIUS = 'imatges/adhesius-mini/';
+  // Categories de plantilles, en l'ordre en què surten al pas 1 (les que no hi són van al final)
+  const CATEGORIES_PLANTILLES = { convocatoria: 'Convocatòries', competicio: 'Competicions', novetats: 'Novetats', noticia: 'Notícies', records: 'Rècords', general: 'Generals' };
+  const NOMS_CATEGORIES = { gall: 'Gall del club', efectes: 'Efectes', emotes: 'Emotes', altres: 'Altres' };   // la resta: el nom de la carpeta amb majúscula
 
   /* ---------- Utilitats ---------- */
   const $ = (s, a = document) => a.querySelector(s);
@@ -94,7 +100,11 @@
     img: null,             // la seva imatge
     zonaFoto: { x: 0, y: 0, w: W, h: H },   // rectangle de la part transparent
     foto: null,            // { original, filtrada, x, y, escala, angle, mirall, ajustos, tocada }
-    textos: {},            // per etiqueta de zona: { text, tipografia }
+    categoria: null,       // categoria de plantilles que es veu al pas 1
+    textos: {},            // per etiqueta de zona: { text, tipografia, colors, posició… }
+    cataleg: [],           // adhesius disponibles (dades/adhesius.json)
+    adhesius: [],          // adhesius posats: { src, img, x, y, escala, base, angle, mirall }
+    adhesiuSel: null,      // el seleccionat
     pas: 1,
     brut: false,           // hi ha feina sense descarregar
     // mode disseny
@@ -141,9 +151,18 @@
     };
   }
   const normalitzaPlantilla = p => ({
-    imatge: String(p.imatge || ''), nom: String(p.nom || nomFitxer(p.imatge)), descripcio: String(p.descripcio || ''),
+    imatge: String(p.imatge || ''), nom: String(p.nom || nomFitxer(p.imatge)), categoria: String(p.categoria || 'general').trim().toLowerCase(), descripcio: String(p.descripcio || ''),
     activa: p.activa !== false, textos: (Array.isArray(p.textos) ? p.textos : []).map(normalitzaZona),
   });
+
+  const nomCategoriaPlantilla = c => CATEGORIES_PLANTILLES[c] || nomCategoria(c);
+  // Agrupa per categoria (dins de cada una es manté l'ordre del fitxer)
+  function ordenaPlantilles(llista) {
+    const ordre = Object.keys(CATEGORIES_PLANTILLES);
+    const altres = [...new Set(llista.map(p => p.categoria))].filter(c => !ordre.includes(c));
+    const pos = p => [...ordre, ...altres].indexOf(p.categoria);
+    return llista.map((p, i) => ({ p, i })).sort((a, b) => pos(a.p) - pos(b.p) || a.i - b.i).map(q => q.p);
+  }
 
   // Imatge i zona transparent de cada plantilla (es calcula una sola vegada)
   const cachePlantilles = new Map();
@@ -218,15 +237,26 @@
       c.drawImage(estat.img, 0, 0, W, H);
       c.globalAlpha = 1;
     }
+    // Adhesius: per sobre de la plantilla i per sota dels textos
+    for (const a of estat.adhesius) {
+      c.save();
+      c.translate(a.x, a.y);
+      c.rotate(rad(a.angle));
+      c.scale(a.escala * (a.mirall ? -1 : 1), a.escala);
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(a.img, -a.w / 2, -a.h / 2, a.w, a.h);
+      c.restore();
+    }
     if (estat.p) {
       for (const z of estat.p.textos) {
         const e = efectiva(z);
         if (e.text.trim()) dibuixaText(c, e, e.text, 1);
-        else if (!exporta && z.exemple && (DISSENY || estat.pas < 4)) dibuixaText(c, e, z.exemple, DISSENY ? 1 : 0.35);
+        else if (!exporta && z.exemple && (DISSENY || estat.pas < PAS.descarrega)) dibuixaText(c, e, z.exemple, DISSENY ? 1 : 0.35);
       }
       if (!exporta && DISSENY) dibuixaGuies(c);
-      else if (!exporta && estat.pas === 3) dibuixaGuiaText(c);
+      else if (!exporta && estat.pas === PAS.textos) dibuixaGuiaText(c);
     }
+    if (!exporta && estat.pas === PAS.adhesius && estat.adhesius.includes(estat.adhesiuSel)) dibuixaMarcAdhesiu(c, estat.adhesiuSel);
     c.restore();
   }
 
@@ -486,15 +516,179 @@
     f.filtrada = c;
   }
 
+  /* ---------- Adhesius (dibuixos PNG per sobre de la plantilla) ---------- */
+  const nomCategoria = c => NOMS_CATEGORIES[c] || (c ? c[0].toUpperCase() + c.slice(1).replace(/[-_]/g, ' ') : 'Altres');
+  const normalitzaAngle = a => Math.round(((a % 360) + 540) % 360 - 180);
+  const cacheAdhesius = new Map();
+  function imatgeAdhesiu(src) {
+    if (!cacheAdhesius.has(src)) {
+      const promesa = carregaImatge(src);
+      promesa.catch(() => cacheAdhesius.delete(src));
+      cacheAdhesius.set(src, promesa);
+    }
+    return cacheAdhesius.get(src);
+  }
+  function posaAdhesiu(src, img, w, h, mida) {
+    const n = estat.adhesius.length, base = mida / Math.max(w, h);
+    const a = { src, img, w, h, x: 540 + (n % 5) * 36, y: 760 + (n % 5) * 36, escala: base, base, angle: 0, mirall: false };
+    estat.adhesius.push(a);
+    estat.adhesiuSel = a;
+    estat.brut = true;
+    panellPassos();
+    pinta();
+  }
+  async function afegeixAdhesiu(src, mida = 460) {
+    try {
+      const img = await imatgeAdhesiu(src);
+      posaAdhesiu(src, img, img.naturalWidth, img.naturalHeight, mida);
+    } catch { avisa("No s'ha pogut carregar l'adhesiu."); }
+  }
+  async function afegeixEmojiAdhesiu(ch) {
+    const e = emoji(codiTwemoji(ch));
+    await e.promesa;
+    if (e.estat !== 'ok') { avisa("No s'ha pogut carregar l'emoji."); return; }
+    posaAdhesiu('emoji:' + ch, e.img, 256, 256, 300);
+  }
+  // Hi ha dibuix (no transparent) en el punt l de l'adhesiu? Es mira en una còpia petita de la imatge
+  const cacheAlfa = new Map();
+  function hiHaDibuix(a, l) {
+    const n = 64;
+    if (!cacheAlfa.has(a.img)) {
+      let d = null;
+      try {
+        const cx = h('canvas', { width: n, height: n }).getContext('2d', { willReadFrequently: true });
+        cx.drawImage(a.img, 0, 0, n, n);
+        d = cx.getImageData(0, 0, n, n).data;
+      } catch { /* sense accés als píxels: compta tot el requadre */ }
+      cacheAlfa.set(a.img, d);
+    }
+    const d = cacheAlfa.get(a.img);
+    if (!d) return true;
+    const x = Math.floor(((a.mirall ? -l.x : l.x) / (a.w * a.escala) + 0.5) * n), y = Math.floor((l.y / (a.h * a.escala) + 0.5) * n);
+    return d[(clamp(y, 0, n - 1) * n + clamp(x, 0, n - 1)) * 4 + 3] > 40;
+  }
+  // Adhesiu sota el punt p: el de més amunt que hi tingui dibuix (així el confeti no tapa el gall de sota);
+  // si no n'hi ha cap, el seleccionat o el de més amunt que hi tingui el requadre
+  function adhesiuSota(p) {
+    const sota = [...estat.adhesius].reverse().map(a => ({ a, l: local(a, p) }))
+      .filter(({ a, l }) => Math.abs(l.x) <= a.w * a.escala / 2 && Math.abs(l.y) <= a.h * a.escala / 2);
+    const tria = sota.find(({ a, l }) => hiHaDibuix(a, l)) || sota.find(({ a }) => a === estat.adhesiuSel) || sota[0];
+    return tria ? tria.a : null;
+  }
+  // Tiradors de l'adhesiu seleccionat: cantonada = mida, rodona de dalt = gir
+  function tiradorAdhesiu(a, p) {
+    const l = local(a, p), hw = a.w * a.escala / 2, hh = a.h * a.escala / 2, radi = 18 * escalaVista();
+    if (Math.hypot(l.x - hw, l.y - hh) < radi) return 'mida';
+    if (Math.hypot(l.x, l.y + hh + distanciaGir()) < radi) return 'gira';
+    return null;
+  }
+  function dibuixaMarcAdhesiu(c, a) {
+    const esc = escalaVista(), hw = a.w * a.escala / 2, hh = a.h * a.escala / 2, d = distanciaGir();
+    c.save();
+    c.translate(a.x, a.y);
+    c.rotate(rad(a.angle));
+    c.lineWidth = 4.5 * esc;
+    c.strokeStyle = 'rgba(0,0,0,.4)';
+    c.strokeRect(-hw, -hh, hw * 2, hh * 2);
+    c.lineWidth = 2.5 * esc;
+    c.strokeStyle = '#FD6F02';
+    c.setLineDash([10 * esc, 6 * esc]);
+    c.strokeRect(-hw, -hh, hw * 2, hh * 2);
+    c.setLineDash([]);
+    c.beginPath();
+    c.moveTo(0, -hh);
+    c.lineTo(0, -hh - d);
+    c.stroke();
+    for (const [x, y] of [[hw, hh], [0, -hh - d]]) {
+      c.beginPath();
+      c.arc(x, y, 10 * esc, 0, Math.PI * 2);
+      c.fillStyle = '#FD6F02';
+      c.fill();
+      c.strokeStyle = '#FFFFFF';
+      c.stroke();
+    }
+    c.restore();
+  }
+  let controlsAdhesiu = null;
+  function actualitzaControlsAdhesiu() {
+    const a = controlsAdhesiu && controlsAdhesiu.a;
+    if (!a || !controlsAdhesiu.mida.isConnected) return;
+    controlsAdhesiu.mida.posa(Math.round(a.escala / a.base * 100));
+    controlsAdhesiu.gir.posa(normalitzaAngle(a.angle));
+  }
+  // Algun objecte (foto o adhesiu) s'ha mogut
+  function tocat(o) {
+    if (o === estat.foto) { fotoTocada(); return; }
+    estat.brut = true;
+    actualitzaControlsAdhesiu();
+    pinta();
+  }
+  function escalaObjecte(o, p, k) {
+    if (o === estat.foto) { zoomA(p, k); return; }
+    const nova = clamp(o.escala * k, o.base * 0.1, o.base * 8);
+    k = nova / o.escala;
+    o.x = p.x + (o.x - p.x) * k;
+    o.y = p.y + (o.y - p.y) * k;
+    o.escala = nova;
+    tocat(o);
+  }
+  // Pas Adhesius: què fa un clic/toc a la vista prèvia. Torna true si l'ha gestionat.
+  let arrosAdhesiu = null;
+  function adhesiusPrem(e) {
+    const p = puntDe(e);
+    // Segon dit mentre se'n mou un: pessic (mida i gir)
+    if (gest.punters.size && gest.objecte && gest.objecte !== estat.foto) {
+      canvas.setPointerCapture(e.pointerId);
+      gest.punters.set(e.pointerId, p);
+      iniciGest();
+      return true;
+    }
+    if (gest.punters.size) return false;
+    const sel = estat.adhesius.includes(estat.adhesiuSel) ? estat.adhesiuSel : null;
+    const tirador = sel && tiradorAdhesiu(sel, p);
+    if (tirador) {
+      canvas.setPointerCapture(e.pointerId);
+      arrosAdhesiu = { id: e.pointerId, mode: tirador, a: sel, a0: { ...sel }, inici: p };
+      return true;
+    }
+    const a = adhesiuSota(p);
+    if (!a) {
+      if (sel) { estat.adhesiuSel = null; panellPassos(); pinta(); }
+      return true;   // en aquest pas, tocar fora no mou la foto
+    }
+    if (a !== sel) { estat.adhesiuSel = a; panellPassos(); }
+    canvas.setPointerCapture(e.pointerId);
+    gest.punters.set(e.pointerId, p);
+    gest.objecte = a;
+    canvas.classList.add('arrossegant');
+    iniciGest();
+    pinta();
+    return true;
+  }
+  function adhesiusMou(e) {
+    if (!arrosAdhesiu || e.pointerId !== arrosAdhesiu.id) return false;
+    const { a, a0, inici, mode } = arrosAdhesiu, p = puntDe(e);
+    if (mode === 'mida') {
+      const k = Math.hypot(p.x - a0.x, p.y - a0.y) / Math.max(1, Math.hypot(inici.x - a0.x, inici.y - a0.y));
+      a.escala = clamp(a0.escala * k, a.base * 0.1, a.base * 8);
+    } else {
+      let g = a0.angle + (Math.atan2(p.y - a0.y, p.x - a0.x) - Math.atan2(inici.y - a0.y, inici.x - a0.x)) * 180 / Math.PI;
+      g = normalitzaAngle(g);
+      a.angle = Math.abs(g) <= 2 ? 0 : g;
+    }
+    tocat(a);
+    return true;
+  }
+
   /* ---------- Gestos sobre la vista prèvia (moure, zoom, girar) ---------- */
-  const gest = { punters: new Map(), inici: null, transparent: false, temporitzador: 0 };
+  const gest = { punters: new Map(), inici: null, objecte: null, transparent: false, temporitzador: 0 };   // objecte: la foto o un adhesiu
   function puntDe(e) {
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
   }
   function iniciGest() {
-    const f = estat.foto;
-    gest.inici = { foto: { x: f.x, y: f.y, escala: f.escala, angle: f.angle }, punts: [...gest.punters.values()].map(p => ({ ...p })) };
+    const o = gest.objecte;
+    gest.inici = { obj: { x: o.x, y: o.y, escala: o.escala, angle: o.angle }, punts: [...gest.punters.values()].map(p => ({ ...p })) };
   }
   function transparentaUnMoment() {
     gest.transparent = true;
@@ -535,7 +729,7 @@
       if (DISSENY) { dissenyPrem(e); return; }
       if (e.button > 0) return;
       // Pas 3: arrossegar un text el mou (la resta de la imatge continua movent la foto)
-      const z = estat.pas === 3 && !gest.punters.size && textSota(puntDe(e));
+      const z = estat.pas === PAS.textos && !gest.punters.size && textSota(puntDe(e));
       if (z) {
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
@@ -545,10 +739,12 @@
         pinta();
         return;
       }
+      if (estat.pas === PAS.adhesius && adhesiusPrem(e)) { e.preventDefault(); return; }
       if (!estat.foto) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       gest.punters.set(e.pointerId, puntDe(e));
+      gest.objecte = estat.foto;
       gest.transparent = true;
       canvas.classList.add('arrossegant');
       iniciGest();
@@ -565,30 +761,36 @@
         pinta();
         return;
       }
-      if (estat.pas === 3 && !gest.punters.size && e.pointerType === 'mouse') {
+      if (adhesiusMou(e)) return;
+      if (estat.pas === PAS.adhesius && !gest.punters.size && e.pointerType === 'mouse') {
+        const p = puntDe(e), sel = estat.adhesius.includes(estat.adhesiuSel) && estat.adhesiuSel;
+        const t = sel && tiradorAdhesiu(sel, p);
+        canvas.style.cursor = t === 'mida' ? 'nwse-resize' : t === 'gira' ? 'alias' : adhesiuSota(p) ? 'move' : 'default';
+      }
+      if (estat.pas === PAS.textos && !gest.punters.size && e.pointerType === 'mouse') {
         const z = textSota(puntDe(e)), actiu = z ? z.etiqueta : null;
         canvas.style.cursor = z ? 'move' : '';
         if (actiu !== textActiu) { textActiu = actiu; pinta(); }
       }
       if (!gest.punters.has(e.pointerId)) return;
       gest.punters.set(e.pointerId, puntDe(e));
-      const s = gest.inici, ps = [...gest.punters.values()], f = estat.foto;
+      const s = gest.inici, ps = [...gest.punters.values()], f = gest.objecte;
       if (ps.length === 1) {
-        f.x = s.foto.x + ps[0].x - s.punts[0].x;
-        f.y = s.foto.y + ps[0].y - s.punts[0].y;
+        f.x = s.obj.x + ps[0].x - s.punts[0].x;
+        f.y = s.obj.y + ps[0].y - s.punts[0].y;
       } else {
-        // Dos dits: el punt de la foto que hi havia sota el mig dels dits el segueix (zoom + gir + moure)
+        // Dos dits: el punt que hi havia sota el mig dels dits el segueix (zoom + gir + moure)
         const [a0, b0] = s.punts, [a, b] = ps;
         const k = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, Math.hypot(b0.x - a0.x, b0.y - a0.y));
         const gir = Math.atan2(b.y - a.y, b.x - a.x) - Math.atan2(b0.y - a0.y, b0.x - a0.x);
         const m0 = { x: (a0.x + b0.x) / 2, y: (a0.y + b0.y) / 2 }, m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        const vx = s.foto.x - m0.x, vy = s.foto.y - m0.y, cos = Math.cos(gir), sin = Math.sin(gir);
+        const vx = s.obj.x - m0.x, vy = s.obj.y - m0.y, cos = Math.cos(gir), sin = Math.sin(gir);
         f.x = m.x + k * (vx * cos - vy * sin);
         f.y = m.y + k * (vx * sin + vy * cos);
-        f.escala = s.foto.escala * k;
-        f.angle = s.foto.angle + gir * 180 / Math.PI;
+        f.escala = s.obj.escala * k;
+        f.angle = s.obj.angle + gir * 180 / Math.PI;
       }
-      fotoTocada();
+      tocat(f);
     });
     const deixa = e => {
       if (DISSENY) { dissenyDeixa(e); return; }
@@ -598,9 +800,10 @@
         pinta();
         return;
       }
+      if (arrosAdhesiu && e.pointerId === arrosAdhesiu.id) { arrosAdhesiu = null; return; }
       if (!gest.punters.delete(e.pointerId)) return;
       if (gest.punters.size) iniciGest();
-      else { gest.transparent = false; canvas.classList.remove('arrossegant'); pinta(); }
+      else { gest.transparent = false; gest.objecte = null; canvas.classList.remove('arrossegant'); pinta(); }
     };
     canvas.addEventListener('pointerup', deixa);
     canvas.addEventListener('pointercancel', deixa);
@@ -608,23 +811,31 @@
       if (!DISSENY && textActiu && !arrosText) { textActiu = null; canvas.style.cursor = ''; pinta(); }
     });
     canvas.addEventListener('wheel', e => {
-      if (DISSENY || !estat.foto) return;
+      if (DISSENY) return;
+      const p = puntDe(e), k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
+      const a = estat.pas === PAS.adhesius && adhesiuSota(p);
+      if (a) { e.preventDefault(); escalaObjecte(a, p, k); return; }
+      if (!estat.foto || estat.pas === PAS.adhesius) return;
       e.preventDefault();
       transparentaUnMoment();
-      zoomA(puntDe(e), Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+      zoomA(p, k);
     }, { passive: false });
     canvas.addEventListener('keydown', e => {
-      if (DISSENY || !estat.foto) return;
-      const pas = e.shiftKey ? 50 : 10, f = estat.foto;
+      if (DISSENY) return;
+      const sel = estat.pas === PAS.adhesius && estat.adhesius.includes(estat.adhesiuSel) && estat.adhesiuSel;
+      if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); treuAdhesiu(sel); return; }
+      const f = sel || estat.foto;
+      if (!f) return;
+      const pas = e.shiftKey ? 50 : 10;
       const accions = {
         ArrowLeft: () => { f.x -= pas; }, ArrowRight: () => { f.x += pas; },
         ArrowUp: () => { f.y -= pas; }, ArrowDown: () => { f.y += pas; },
-        '+': () => zoomA({ x: f.x, y: f.y }, 1.05), '-': () => zoomA({ x: f.x, y: f.y }, 1 / 1.05),
+        '+': () => escalaObjecte(f, { x: f.x, y: f.y }, 1.05), '-': () => escalaObjecte(f, { x: f.x, y: f.y }, 1 / 1.05),
       };
       if (!accions[e.key]) return;
       e.preventDefault();
       accions[e.key]();
-      fotoTocada();
+      tocat(f);
     });
 
     // Arrossegar una foto a qualsevol lloc de la pàgina, o enganxar-la (Ctrl+V)
@@ -633,14 +844,14 @@
       const f = e.dataTransfer.files && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
-      carregaFoto(f).then(() => { if (!DISSENY && estat.pas !== 2) vesA(2); });
+      carregaFoto(f).then(() => { if (!DISSENY && estat.pas !== PAS.foto) vesA(PAS.foto); });
     });
     document.addEventListener('paste', e => {
       if (e.target.closest && e.target.closest('input, textarea')) return;
       const item = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
       if (!item) return;
       e.preventDefault();
-      carregaFoto(item.getAsFile()).then(() => { if (!DISSENY && estat.pas !== 2) vesA(2); });
+      carregaFoto(item.getAsFile()).then(() => { if (!DISSENY && estat.pas !== PAS.foto) vesA(PAS.foto); });
     });
   }
 
@@ -670,8 +881,10 @@
     pista.className = 'cr-pista';
     pista.textContent = DISSENY
       ? 'Arrossega un requadre per moure\'l. Cantonada taronja: mida. Rodona de dalt: gir.'
-      : estat.pas === 3
+      : estat.pas === PAS.textos
         ? 'Arrossega un text per moure\'l. Fora dels textos, arrossegues la foto.'
+        : estat.pas === PAS.adhesius
+        ? 'Arrossega un adhesiu per moure\'l. Roda del ratolí: mida. Tecla Supr: el treu.'
         : estat.foto
         ? 'Arrossega la foto per moure-la. Roda del ratolí: zoom. Al mòbil, dos dits per fer zoom i girar.'
         : 'La part blava fosca és on anirà la foto.';
@@ -725,7 +938,7 @@
      MODE NORMAL: quatre passos
      ===================================================================== */
   function vesA(n) {
-    estat.pas = clamp(n, 1, 4);
+    estat.pas = clamp(n, 1, PASSOS.length);
     panellPassos();
     pinta();
     if (window.matchMedia('(max-width: 980px)').matches) panell.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -734,10 +947,10 @@
   function panellPassos() {
     const cap = h('ol', { class: 'cr-passos' }, PASSOS.map((nom, i) => h('li', {},
       h('button', { type: 'button', 'aria-current': estat.pas === i + 1 ? 'step' : null, onclick: () => vesA(i + 1) }, h('span', {}, i + 1), nom))));
-    const cos = [pas1, pas2, pas3, pas4][estat.pas - 1]();
+    const cos = [pas1, pas2, pas3, pasAdhesius, pas4][estat.pas - 1]();
     const navega = h('div', { class: 'cr-navega' },
       estat.pas > 1 ? h('button', { type: 'button', class: 'boto boto-secundari', onclick: () => vesA(estat.pas - 1) }, '← Enrere') : h('span'),
-      estat.pas < 4 ? h('button', { type: 'button', class: 'boto boto-primari', onclick: () => vesA(estat.pas + 1) }, 'Següent →') : null);
+      estat.pas < PASSOS.length ? h('button', { type: 'button', class: 'boto boto-primari', onclick: () => vesA(estat.pas + 1) }, 'Següent →') : null);
     panell.replaceChildren(cap, ...[cos].flat(Infinity).filter(Boolean), navega);
     posaPista();
   }
@@ -752,12 +965,23 @@
 
   function pas1() {
     if (!estat.plantilles.length) return [h('h2', {}, 'Tria la plantilla'), h('p', { class: 'cr-error' }, 'No hi ha cap plantilla activa.')];
+    const categories = [...new Set(estat.plantilles.map(p => p.categoria))];
+    if (!categories.includes(estat.categoria)) estat.categoria = estat.p ? estat.p.categoria : categories[0];
     const graella = h('div', { class: 'cr-plantilles' });
-    estat.plantilles.forEach(p => graella.append(targetaPlantilla(p, () => {
-      triaPlantilla(p);
-      graella.querySelectorAll('.cr-plantilla').forEach((b, i) => b.setAttribute('aria-pressed', String(estat.plantilles[i] === p)));
-    })));
-    return [h('h2', {}, 'Tria la plantilla'), h('p', { class: 'cr-ajuda' }, 'Cada plantilla té el seu ús. Pots canviar-la en qualsevol moment: la foto i els textos es mantenen.'), graella];
+    const pestanyes = h('div', { class: 'cr-zones', role: 'group', 'aria-label': 'Tipus de publicació' }, categories.map(c => h('button', {
+      type: 'button', class: 'cr-boto-petit', 'data-categoria': c, onclick: () => { estat.categoria = c; omple(); },
+    }, nomCategoriaPlantilla(c))));
+    const omple = () => {
+      pestanyes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.categoria === estat.categoria)));
+      const visibles = estat.plantilles.filter(p => p.categoria === estat.categoria);
+      graella.replaceChildren(...visibles.map(p => targetaPlantilla(p, () => {
+        triaPlantilla(p);
+        graella.querySelectorAll('.cr-plantilla').forEach((b, i) => b.setAttribute('aria-pressed', String(visibles[i] === p)));
+      })));
+      graella.scrollTop = 0;
+    };
+    omple();
+    return [h('h2', {}, 'Tria la plantilla'), h('p', { class: 'cr-ajuda' }, 'Què vols publicar? Pots canviar de plantilla en qualsevol moment: la foto i els textos es mantenen.'), pestanyes, graella];
   }
 
   function caixaPujada(petita) {
@@ -841,7 +1065,7 @@
       const valor = k => (d[k] != null ? d[k] : z[k]);
       const canvia = () => { estat.brut = true; pinta(); };
       const area = h('textarea', {
-        rows: z.alcada >= 100 ? 2 : 1, placeholder: z.exemple, value: d.text, spellcheck: 'true',
+        rows: z.alcada >= 100 ? 2 : 1, 'aria-label': z.etiqueta, placeholder: z.exemple, value: d.text, spellcheck: 'true',
         oninput: () => { d.text = area.value; canvia(); },
         onfocus: () => { ultimCamp = area; },
       });
@@ -893,7 +1117,7 @@
       ajustos.addEventListener('toggle', () => { if (ajustos.open) ajustosOberts.add(z.etiqueta); else ajustosOberts.delete(z.etiqueta); });
 
       return h('div', { class: 'cr-text' },
-        h('label', { class: 'cr-etiqueta' }, z.etiqueta), area,
+        h('label', { class: 'cr-etiqueta' }, z.etiqueta), window.Corrector ? Corrector.munta(area) : area,
         h('div', { class: 'cr-fila' }, destaca, lletra),
         h('div', { class: 'cr-fila cr-colors' }, color('color', 'Color'), color('color2', 'Destacat'),
           h('label', { class: 'cr-color' }, ambContorn, colorContorn, h('small', {}, 'Contorn'))),
@@ -911,6 +1135,7 @@
     return [
       h('h2', {}, 'Escriu els textos'),
       h('p', { class: 'cr-ajuda' }, 'Per pintar unes paraules de l\'altre color, posa-les entre *asteriscs* (o selecciona-les i prem «✱ Destaca»). Si el text no hi cap, la lletra es fa més petita sola; amb Retorn el parteixes en línies. Els camps buits no surten a la imatge.'),
+      window.Corrector ? Corrector.selector() : null,
       h('datalist', { id: 'cr-colors-club' }, COLORS_CLUB.map(c => h('option', { value: c.toLowerCase() }))),
       camps,
       h('h3', {}, 'Emojis'),
@@ -935,6 +1160,63 @@
     dibuixa(c.getContext('2d'), true);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
     return new File([blob], nomSortida(), { type: 'image/jpeg' });
+  }
+
+  function treuAdhesiu(a) {
+    estat.adhesius = estat.adhesius.filter(x => x !== a);
+    if (estat.adhesiuSel === a) estat.adhesiuSel = null;
+    panellPassos();
+    pinta();
+  }
+  function pasAdhesius() {
+    const sel = estat.adhesius.includes(estat.adhesiuSel) ? estat.adhesiuSel : null;
+    const boto = (text, accio, extra = {}) => h('button', { type: 'button', class: 'cr-boto-petit', onclick: accio, ...extra }, text);
+    const parts = [
+      h('h2', {}, 'Afegeix adhesius'),
+      h('p', { class: 'cr-ajuda' }, "Opcional. Toca un adhesiu per posar-lo a la imatge i arrossega'l per moure'l. Cantonada taronja: mida. Rodona de dalt: gir. Al mòbil, també amb dos dits. Queden per sota dels textos."),
+    ];
+    if (sel) {
+      const i = estat.adhesius.indexOf(sel), n = estat.adhesius.length;
+      const mida = control('Mida', { min: 10, max: 800, valor: Math.round(sel.escala / sel.base * 100), format: v => v + ' %', canvi: v => { sel.escala = sel.base * v / 100; tocat(sel); } });
+      const gir = control('Gir', { min: -180, max: 180, valor: normalitzaAngle(sel.angle), format: v => v + '°', canvi: v => { sel.angle = v; tocat(sel); } });
+      controlsAdhesiu = { a: sel, mida, gir };
+      const mou = d => { estat.adhesius.splice(i, 1); estat.adhesius.splice(i + d, 0, sel); panellPassos(); pinta(); };
+      parts.push(h('div', { class: 'cr-text' },
+        h('span', { class: 'cr-etiqueta' }, 'Adhesiu seleccionat'),
+        mida, gir,
+        h('div', { class: 'cr-fila', style: 'margin-bottom:10px' },
+          boto('⇋ Mirall', () => { sel.mirall = !sel.mirall; tocat(sel); }),
+          boto('Duplica', () => {
+            const copia = { ...sel, x: sel.x + 40, y: sel.y + 40 };
+            estat.adhesius.splice(i + 1, 0, copia);
+            estat.adhesiuSel = copia;
+            panellPassos();
+            pinta();
+          }),
+          boto('Al davant', () => mou(1), { disabled: i === n - 1 }),
+          boto('Al darrere', () => mou(-1), { disabled: i === 0 }),
+          boto('Treu-lo', () => treuAdhesiu(sel), { class: 'cr-boto-petit perill' }))));
+    } else if (estat.adhesius.length) {
+      parts.push(h('p', { class: 'cr-ajuda' }, "Toca un adhesiu de la imatge per seleccionar-lo i canviar-lo."));
+    }
+    const grups = new Map();
+    for (const a of estat.cataleg) {
+      const c = a.categoria || 'altres';
+      if (!grups.has(c)) grups.set(c, []);
+      grups.get(c).push(a);
+    }
+    for (const [categoria, llista] of grups) {
+      parts.push(h('h3', {}, nomCategoria(categoria)), h('div', { class: 'cr-adhesius' }, llista.map(a => {
+        const img = h('img', { src: CARPETA_MINIS_ADHESIUS + nomFitxer(a.imatge).replace(/\.\w+$/, '') + '.webp', alt: '', loading: 'lazy' });
+        img.addEventListener('error', () => { img.src = ruta(a.imatge); }, { once: true });
+        return h('button', { type: 'button', class: 'cr-adhesiu', title: a.nom, 'aria-label': 'Afegeix ' + a.nom, onclick: () => afegeixAdhesiu(ruta(a.imatge), categoria === 'efectes' ? 760 : 460) }, img);
+      })));
+    }
+    if (!estat.cataleg.length) parts.push(h('p', { class: 'cr-ajuda' }, "Encara no hi ha adhesius. Es pugen a Pages CMS → Media → Adhesius."));
+    parts.push(h('h3', {}, 'Emojis grans'), h('div', { class: 'cr-emojis' }, EMOJIS.map(e => h('button', {
+      type: 'button', title: 'Afegeix ' + e, 'aria-label': 'Afegeix ' + e, onclick: () => afegeixEmojiAdhesiu(e),
+    }, e))));
+    return parts;
   }
 
   function pas4() {
@@ -980,6 +1262,8 @@
         if (estat.brut && !confirm('Encara no has descarregat aquesta imatge. Vols començar-ne una altra igualment?')) return;
         estat.foto = null;
         estat.textos = {};
+        estat.adhesius = [];
+        estat.adhesiuSel = null;
         estat.brut = false;
         canvas.classList.add('sense-foto');
         vesA(1);
@@ -1000,7 +1284,11 @@
     app.replaceChildren(h('p', { class: 'cr-carregant' }, 'Carregant les plantilles…'));
     const r = await fetch(FITXER_PLANTILLES, { cache: 'no-cache' });
     if (!r.ok) throw new Error("No s'han pogut carregar les plantilles (" + r.status + ')');
-    estat.plantilles = ((await r.json()).plantilles || []).map(normalitzaPlantilla).filter(p => p.activa && p.imatge);
+    estat.plantilles = ordenaPlantilles(((await r.json()).plantilles || []).map(normalitzaPlantilla).filter(p => p.activa && p.imatge));
+    try {
+      const ra = await fetch(FITXER_ADHESIUS, { cache: 'no-cache' });
+      if (ra.ok) estat.cataleg = ((await ra.json()).adhesius || []).filter(a => a.imatge && a.actiu !== false);
+    } catch { /* sense adhesius */ }
     muntaEditor();
     panellPassos();
     await triaPlantilla(estat.plantilles[0]);
@@ -1077,7 +1365,7 @@
     localStorage.setItem(CLAU_TOKEN, token);
     // Es llegeix de GitHub (i no de la web publicada) per veure els últims canvis desats
     const { text } = await llegeixFitxer(FITXER_PLANTILLES);
-    estat.plantilles = (JSON.parse(text).plantilles || []).map(normalitzaPlantilla).filter(p => p.imatge);
+    estat.plantilles = ordenaPlantilles((JSON.parse(text).plantilles || []).map(normalitzaPlantilla).filter(p => p.imatge));
     muntaEditor();
     await triaPlantilla(estat.plantilles[0]);
     panellDisseny();
@@ -1221,7 +1509,8 @@
     triaPlantillaSelect = h('select', {
       'aria-label': 'Plantilla',
       onchange: async () => { estat.seleccio = 0; await triaPlantilla(estat.plantilles[triaPlantillaSelect.selectedIndex]); panellDisseny(); },
-    }, estat.plantilles.map(q => h('option', {}, nomOpcio(q))));
+    }, [...new Set(estat.plantilles.map(q => q.categoria))].map(c => h('optgroup', { label: nomCategoriaPlantilla(c) },
+      estat.plantilles.filter(q => q.categoria === c).map(q => h('option', {}, nomOpcio(q))))));
     triaPlantillaSelect.selectedIndex = estat.plantilles.indexOf(p);
 
     const campText = (etiqueta, valor, canvi, area) => {
@@ -1347,7 +1636,7 @@
   // Desa només les plantilles canviades, sobre la versió més nova del fitxer
   function netejaPlantilla(p) {
     return {
-      imatge: p.imatge, nom: p.nom, descripcio: p.descripcio, activa: p.activa,
+      imatge: p.imatge, nom: p.nom, categoria: p.categoria, descripcio: p.descripcio, activa: p.activa,
       textos: p.textos.map(z => ({
         etiqueta: z.etiqueta, exemple: z.exemple, x: z.x, y: z.y, amplada: z.amplada, alcada: z.alcada, angle: z.angle,
         mida: z.mida, tipografia: z.tipografia, color: z.color, color2: z.color2, contorn: z.contorn, gruix: z.gruix,
