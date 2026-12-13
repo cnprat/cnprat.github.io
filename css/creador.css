@@ -83,6 +83,7 @@
 
 /* Pas 3: textos */
 .cr-text{border:1.5px solid var(--linia);border-radius:var(--radi-petit);padding:10px 12px 4px;margin-bottom:12px}
+.cr-text.seleccionat{border-color:var(--taronja-boto)}
 .cr-text .cr-fila{margin-top:8px;margin-bottom:8px}
 .cr-text select{width:auto;flex:1;padding:5px 8px;font-size:.92rem}
 .cr-colors{gap:14px}

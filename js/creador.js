@@ -4,7 +4,8 @@
    Fa imatges de 1080x1440 amb tres capes (de baix a dalt):
      1. la foto que puja l'usuari (es pot moure, fer zoom, girar i ajustar);
      2. la plantilla del club (PNG amb la part de la foto transparent);
-     3. els textos, en les zones que defineix cada plantilla.
+     3. els textos, en les zones que defineix cada plantilla (també es poden moure,
+        canviar de mida i girar, com els adhesius).
    Tot passa al navegador: la foto no s'envia enlloc.
 
    Dades:
@@ -105,6 +106,7 @@
     cataleg: [],           // adhesius disponibles (dades/adhesius.json)
     adhesius: [],          // adhesius posats: { src, img, x, y, escala, base, angle, mirall }
     adhesiuSel: null,      // el seleccionat
+    textSel: null,         // etiqueta del text seleccionat (pas 3)
     pas: 1,
     brut: false,           // hi ha feina sense descarregar
     // mode disseny
@@ -135,7 +137,7 @@
   const colorValid = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c.toUpperCase() : null);
 
   // Ajustos que fa l'usuari a cada camp (null = el de la plantilla)
-  const dadaBuida = () => ({ text: '', tipografia: null, color: null, color2: null, contorn: null, gruix: null, interlinia: null, escala: 1, dx: 0, dy: 0 });
+  const dadaBuida = () => ({ text: '', tipografia: null, color: null, color2: null, contorn: null, gruix: null, interlinia: null, escala: 1, gir: 0, dx: 0, dy: 0 });
   const dadaDe = z => estat.textos[z.etiqueta] || (estat.textos[z.etiqueta] = dadaBuida());
   // Zona amb els ajustos de l'usuari aplicats (posició, mida, colors, lletra…)
   function efectiva(z) {
@@ -146,7 +148,7 @@
       ...z, text: d.text,
       tipografia: tria('tipografia'), color: tria('color'), color2: tria('color2'), contorn: tria('contorn'),
       gruix: tria('gruix'), interlinia: tria('interlinia'),
-      x: z.x + d.dx, y: z.y + d.dy,
+      x: z.x + d.dx, y: z.y + d.dy, angle: z.angle + d.gir,
       amplada: z.amplada * d.escala, alcada: z.alcada * d.escala, mida: Math.max(8, Math.round(z.mida * d.escala)),
     };
   }
@@ -191,7 +193,7 @@
   async function triaPlantilla(p) {
     if (!p) return;
     // En una plantilla nova, els textos tornen al seu lloc (es mantenen el text, la lletra i els colors)
-    if (estat.p && estat.p !== p) for (const d of Object.values(estat.textos)) { d.dx = 0; d.dy = 0; d.escala = 1; }
+    if (estat.p && estat.p !== p) for (const d of Object.values(estat.textos)) { d.dx = 0; d.dy = 0; d.escala = 1; d.gir = 0; }
     estat.p = p;
     try {
       const { img, zona } = await preparaPlantilla(p);
@@ -256,15 +258,16 @@
       if (!exporta && DISSENY) dibuixaGuies(c);
       else if (!exporta && estat.pas === PAS.textos) dibuixaGuiaText(c);
     }
-    if (!exporta && estat.pas === PAS.adhesius && estat.adhesius.includes(estat.adhesiuSel)) dibuixaMarcAdhesiu(c, estat.adhesiuSel);
+    const sel = !exporta && !DISSENY && objecteSel();
+    if (sel) dibuixaMarc(c, sel);
     c.restore();
   }
 
-  // Pas 3: requadre del text que es pot arrossegar (el que té el ratolí a sobre o s'està movent)
+  // Pas 3: requadre del text que té el ratolí a sobre (el seleccionat porta el marc amb tiradors)
   let textActiu = null;
   function dibuixaGuiaText(c) {
     const z = estat.p.textos.find(q => q.etiqueta === textActiu);
-    if (!z) return;
+    if (!z || z.etiqueta === estat.textSel) return;
     const e = efectiva(z), esc = escalaVista();
     c.save();
     c.translate(e.x, e.y);
@@ -575,14 +578,61 @@
     const tria = sota.find(({ a, l }) => hiHaDibuix(a, l)) || sota.find(({ a }) => a === estat.adhesiuSel) || sota[0];
     return tria ? tria.a : null;
   }
-  // Tiradors de l'adhesiu seleccionat: cantonada = mida, rodona de dalt = gir
-  function tiradorAdhesiu(a, p) {
+  /* ---------- Objecte seleccionat: un adhesiu (pas 4) o un text (pas 3) ---------- */
+  // Un text vist com un adhesiu (x, y, escala, angle), perquè tots dos facin servir els mateixos gestos.
+  // Només guarda la diferència respecte a la plantilla, a estat.textos.
+  const ESCALA_TEXT = { min: 0.2, max: 3 };
+  const objectesText = new WeakMap();
+  function objecteText(z) {
+    if (!objectesText.has(z)) {
+      objectesText.set(z, {
+        z, w: z.amplada, h: z.alcada, base: 1,
+        get x() { return z.x + dadaDe(z).dx; }, set x(v) { dadaDe(z).dx = v - z.x; },
+        get y() { return z.y + dadaDe(z).dy; }, set y(v) { dadaDe(z).dy = v - z.y; },
+        get escala() { return dadaDe(z).escala; }, set escala(v) { dadaDe(z).escala = limitaEscala(this, v); },
+        get angle() { return z.angle + dadaDe(z).gir; }, set angle(v) { dadaDe(z).gir = v - z.angle; },
+      });
+    }
+    return objectesText.get(z);
+  }
+  const limitaEscala = (o, v) => (o.z ? clamp(v, ESCALA_TEXT.min, ESCALA_TEXT.max) : clamp(v, o.base * 0.1, o.base * 8));
+  const esVeu = z => !!(dadaDe(z).text.trim() || z.exemple);
+  function objecteSel() {
+    if (estat.pas === PAS.adhesius) return estat.adhesius.includes(estat.adhesiuSel) ? estat.adhesiuSel : null;
+    if (estat.pas !== PAS.textos || !estat.p) return null;
+    const z = estat.p.textos.find(q => q.etiqueta === estat.textSel);
+    return z && esVeu(z) ? objecteText(z) : null;
+  }
+  // Text sota el punt p (només els que tenen text o exemple). Si se'n solapen dos, guanya el seleccionat.
+  function textSota(p) {
+    if (!estat.p) return null;
+    const sota = [...estat.p.textos].reverse().filter(z => {
+      const e = efectiva(z), l = local(e, p);
+      return esVeu(z) && Math.abs(l.x) <= e.amplada / 2 && Math.abs(l.y) <= e.alcada / 2;
+    });
+    const z = sota.find(q => q.etiqueta === estat.textSel) || sota[0];
+    return z ? objecteText(z) : null;
+  }
+  const objecteSota = p => (estat.pas === PAS.textos ? textSota(p) : adhesiuSota(p));
+  function selecciona(o) {
+    if (estat.pas === PAS.textos) seleccionaText(o ? o.z.etiqueta : null);
+    else { estat.adhesiuSel = o; panellPassos(); pinta(); }
+  }
+  // El panell no es refà (es perdria el cursor del camp que s'està escrivint): només es marca la targeta
+  function seleccionaText(etiqueta) {
+    if (estat.textSel === etiqueta) return;
+    estat.textSel = etiqueta;
+    panell.querySelectorAll('.cr-text[data-text]').forEach(t => t.classList.toggle('seleccionat', t.dataset.text === etiqueta));
+    pinta();
+  }
+  // Tiradors de l'objecte seleccionat: cantonada = mida, rodona de dalt = gir
+  function tirador(a, p) {
     const l = local(a, p), hw = a.w * a.escala / 2, hh = a.h * a.escala / 2, radi = 18 * escalaVista();
     if (Math.hypot(l.x - hw, l.y - hh) < radi) return 'mida';
     if (Math.hypot(l.x, l.y + hh + distanciaGir()) < radi) return 'gira';
     return null;
   }
-  function dibuixaMarcAdhesiu(c, a) {
+  function dibuixaMarc(c, a) {
     const esc = escalaVista(), hw = a.w * a.escala / 2, hh = a.h * a.escala / 2, d = distanciaGir();
     c.save();
     c.translate(a.x, a.y);
@@ -616,25 +666,33 @@
     controlsAdhesiu.mida.posa(Math.round(a.escala / a.base * 100));
     controlsAdhesiu.gir.posa(normalitzaAngle(a.angle));
   }
-  // Algun objecte (foto o adhesiu) s'ha mogut
+  const controlsText = {};   // per etiqueta: { mida, gir }
+  function actualitzaControlsText(o) {
+    const c = controlsText[o.z.etiqueta];
+    if (!c || !c.mida.isConnected) return;
+    c.mida.posa(Math.round(o.escala * 100));
+    c.gir.posa(normalitzaAngle(o.angle));
+  }
+  // Algun objecte (foto, adhesiu o text) s'ha mogut
   function tocat(o) {
     if (o === estat.foto) { fotoTocada(); return; }
     estat.brut = true;
-    actualitzaControlsAdhesiu();
+    if (o.z) actualitzaControlsText(o); else actualitzaControlsAdhesiu();
     pinta();
   }
   function escalaObjecte(o, p, k) {
     if (o === estat.foto) { zoomA(p, k); return; }
-    const nova = clamp(o.escala * k, o.base * 0.1, o.base * 8);
+    const nova = limitaEscala(o, o.escala * k);
     k = nova / o.escala;
     o.x = p.x + (o.x - p.x) * k;
     o.y = p.y + (o.y - p.y) * k;
     o.escala = nova;
     tocat(o);
   }
-  // Pas Adhesius: què fa un clic/toc a la vista prèvia. Torna true si l'ha gestionat.
-  let arrosAdhesiu = null;
-  function adhesiusPrem(e) {
+  // Passos Textos i Adhesius: què fa un clic/toc a la vista prèvia. Torna true si l'ha gestionat.
+  let arrosTirador = null;
+  function objectesPrem(e) {
+    if (arrosTirador) return true;   // ja s'està fent servir un tirador: un altre dit no fa res
     const p = puntDe(e);
     // Segon dit mentre se'n mou un: pessic (mida i gir)
     if (gest.punters.size && gest.objecte && gest.objecte !== estat.foto) {
@@ -644,19 +702,18 @@
       return true;
     }
     if (gest.punters.size) return false;
-    const sel = estat.adhesius.includes(estat.adhesiuSel) ? estat.adhesiuSel : null;
-    const tirador = sel && tiradorAdhesiu(sel, p);
-    if (tirador) {
+    const sel = objecteSel(), mode = sel && tirador(sel, p);
+    if (mode) {
       canvas.setPointerCapture(e.pointerId);
-      arrosAdhesiu = { id: e.pointerId, mode: tirador, a: sel, a0: { ...sel }, inici: p };
+      arrosTirador = { id: e.pointerId, mode, a: sel, a0: { x: sel.x, y: sel.y, escala: sel.escala, angle: sel.angle }, inici: p };
       return true;
     }
-    const a = adhesiuSota(p);
+    const a = objecteSota(p);
     if (!a) {
-      if (sel) { estat.adhesiuSel = null; panellPassos(); pinta(); }
-      return true;   // en aquest pas, tocar fora no mou la foto
+      if (sel) selecciona(null);
+      return estat.pas === PAS.adhesius;   // al pas Textos, fora dels textos es mou la foto
     }
-    if (a !== sel) { estat.adhesiuSel = a; panellPassos(); }
+    if (a !== sel) selecciona(a);
     canvas.setPointerCapture(e.pointerId);
     gest.punters.set(e.pointerId, p);
     gest.objecte = a;
@@ -665,12 +722,12 @@
     pinta();
     return true;
   }
-  function adhesiusMou(e) {
-    if (!arrosAdhesiu || e.pointerId !== arrosAdhesiu.id) return false;
-    const { a, a0, inici, mode } = arrosAdhesiu, p = puntDe(e);
+  function tiradorMou(e) {
+    if (!arrosTirador || e.pointerId !== arrosTirador.id) return false;
+    const { a, a0, inici, mode } = arrosTirador, p = puntDe(e);
     if (mode === 'mida') {
       const k = Math.hypot(p.x - a0.x, p.y - a0.y) / Math.max(1, Math.hypot(inici.x - a0.x, inici.y - a0.y));
-      a.escala = clamp(a0.escala * k, a.base * 0.1, a.base * 8);
+      a.escala = limitaEscala(a, a0.escala * k);
     } else {
       let g = a0.angle + (Math.atan2(p.y - a0.y, p.x - a0.x) - Math.atan2(inici.y - a0.y, inici.x - a0.x)) * 180 / Math.PI;
       g = normalitzaAngle(g);
@@ -681,7 +738,7 @@
   }
 
   /* ---------- Gestos sobre la vista prèvia (moure, zoom, girar) ---------- */
-  const gest = { punters: new Map(), inici: null, objecte: null, transparent: false, temporitzador: 0 };   // objecte: la foto o un adhesiu
+  const gest = { punters: new Map(), inici: null, objecte: null, transparent: false, temporitzador: 0 };   // objecte: la foto, un adhesiu o un text
   function puntDe(e) {
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
@@ -711,35 +768,11 @@
     fotoTocada();
   }
 
-  // Text (amb els ajustos de l'usuari) que hi ha sota el punt p; només els que tenen text o exemple
-  let arrosText = null;
-  function textSota(p) {
-    if (!estat.p) return null;
-    for (const z of [...estat.p.textos].reverse()) {
-      const e = efectiva(z);
-      if (!e.text.trim() && !z.exemple) continue;
-      const l = local(e, p);
-      if (Math.abs(l.x) <= e.amplada / 2 && Math.abs(l.y) <= e.alcada / 2) return z;
-    }
-    return null;
-  }
-
   function connectaGestos() {
     canvas.addEventListener('pointerdown', e => {
       if (DISSENY) { dissenyPrem(e); return; }
       if (e.button > 0) return;
-      // Pas 3: arrossegar un text el mou (la resta de la imatge continua movent la foto)
-      const z = estat.pas === PAS.textos && !gest.punters.size && textSota(puntDe(e));
-      if (z) {
-        e.preventDefault();
-        canvas.setPointerCapture(e.pointerId);
-        const d = dadaDe(z);
-        arrosText = { id: e.pointerId, d, inici: puntDe(e), dx: d.dx, dy: d.dy };
-        textActiu = z.etiqueta;
-        pinta();
-        return;
-      }
-      if (estat.pas === PAS.adhesius && adhesiusPrem(e)) { e.preventDefault(); return; }
+      if ((estat.pas === PAS.textos || estat.pas === PAS.adhesius) && objectesPrem(e)) { e.preventDefault(); return; }
       if (!estat.foto) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
@@ -752,24 +785,11 @@
     });
     canvas.addEventListener('pointermove', e => {
       if (DISSENY) { dissenyMou(e); return; }
-      if (arrosText) {
-        if (e.pointerId !== arrosText.id) return;
-        const p = puntDe(e);
-        arrosText.d.dx = Math.round(arrosText.dx + p.x - arrosText.inici.x);
-        arrosText.d.dy = Math.round(arrosText.dy + p.y - arrosText.inici.y);
-        estat.brut = true;
-        pinta();
-        return;
-      }
-      if (adhesiusMou(e)) return;
-      if (estat.pas === PAS.adhesius && !gest.punters.size && e.pointerType === 'mouse') {
-        const p = puntDe(e), sel = estat.adhesius.includes(estat.adhesiuSel) && estat.adhesiuSel;
-        const t = sel && tiradorAdhesiu(sel, p);
-        canvas.style.cursor = t === 'mida' ? 'nwse-resize' : t === 'gira' ? 'alias' : adhesiuSota(p) ? 'move' : 'default';
-      }
-      if (estat.pas === PAS.textos && !gest.punters.size && e.pointerType === 'mouse') {
-        const z = textSota(puntDe(e)), actiu = z ? z.etiqueta : null;
-        canvas.style.cursor = z ? 'move' : '';
+      if (tiradorMou(e)) return;
+      if ((estat.pas === PAS.textos || estat.pas === PAS.adhesius) && !gest.punters.size && e.pointerType === 'mouse') {
+        const p = puntDe(e), sel = objecteSel(), t = sel && tirador(sel, p), o = objecteSota(p);
+        canvas.style.cursor = t === 'mida' ? 'nwse-resize' : t === 'gira' ? 'alias' : o ? 'move' : estat.pas === PAS.textos ? '' : 'default';
+        const actiu = o && o.z ? o.z.etiqueta : null;
         if (actiu !== textActiu) { textActiu = actiu; pinta(); }
       }
       if (!gest.punters.has(e.pointerId)) return;
@@ -794,13 +814,7 @@
     });
     const deixa = e => {
       if (DISSENY) { dissenyDeixa(e); return; }
-      if (arrosText && e.pointerId === arrosText.id) {
-        arrosText = null;
-        if (e.pointerType !== 'mouse') textActiu = null;
-        pinta();
-        return;
-      }
-      if (arrosAdhesiu && e.pointerId === arrosAdhesiu.id) { arrosAdhesiu = null; return; }
+      if (arrosTirador && e.pointerId === arrosTirador.id) { arrosTirador = null; return; }
       if (!gest.punters.delete(e.pointerId)) return;
       if (gest.punters.size) iniciGest();
       else { gest.transparent = false; gest.objecte = null; canvas.classList.remove('arrossegant'); pinta(); }
@@ -808,12 +822,13 @@
     canvas.addEventListener('pointerup', deixa);
     canvas.addEventListener('pointercancel', deixa);
     canvas.addEventListener('pointerleave', () => {
-      if (!DISSENY && textActiu && !arrosText) { textActiu = null; canvas.style.cursor = ''; pinta(); }
+      if (!DISSENY && textActiu) { textActiu = null; canvas.style.cursor = ''; pinta(); }
     });
     canvas.addEventListener('wheel', e => {
       if (DISSENY) return;
       const p = puntDe(e), k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
-      const a = estat.pas === PAS.adhesius && adhesiuSota(p);
+      // Als textos, només el seleccionat: així la roda continua fent zoom de la foto a la resta de llocs
+      const a = estat.pas === PAS.adhesius ? adhesiuSota(p) : estat.pas === PAS.textos && objecteSel() === textSota(p) && objecteSel();
       if (a) { e.preventDefault(); escalaObjecte(a, p, k); return; }
       if (!estat.foto || estat.pas === PAS.adhesius) return;
       e.preventDefault();
@@ -822,8 +837,8 @@
     }, { passive: false });
     canvas.addEventListener('keydown', e => {
       if (DISSENY) return;
-      const sel = estat.pas === PAS.adhesius && estat.adhesius.includes(estat.adhesiuSel) && estat.adhesiuSel;
-      if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); treuAdhesiu(sel); return; }
+      const sel = objecteSel();
+      if (sel && !sel.z && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); treuAdhesiu(sel); return; }
       const f = sel || estat.foto;
       if (!f) return;
       const pas = e.shiftKey ? 50 : 10;
@@ -882,7 +897,7 @@
     pista.textContent = DISSENY
       ? 'Arrossega un requadre per moure\'l. Cantonada taronja: mida. Rodona de dalt: gir.'
       : estat.pas === PAS.textos
-        ? 'Arrossega un text per moure\'l. Fora dels textos, arrossegues la foto.'
+        ? 'Toca un text i arrossega\'l per moure\'l. Cantonada taronja: mida. Rodona de dalt: gir. Al mòbil, també amb dos dits. Fora dels textos, arrossegues la foto.'
         : estat.pas === PAS.adhesius
         ? 'Arrossega un adhesiu per moure\'l. Roda del ratolí: mida. Tecla Supr: el treu.'
         : estat.foto
@@ -1105,18 +1120,24 @@
       ambContorn.addEventListener('change', () => { d.contorn = ambContorn.checked ? colorContorn.value.toUpperCase() : ''; canvia(); });
       colorContorn.addEventListener('input', () => { d.contorn = colorContorn.value.toUpperCase(); ambContorn.checked = true; canvia(); });
 
+      const o = objecteText(z);
+      const mida = control('Mida', { min: ESCALA_TEXT.min * 100, max: ESCALA_TEXT.max * 100, valor: Math.round(d.escala * 100), format: v => v + ' %', canvi: v => { o.escala = v / 100; canvia(); } });
+      const gir = control('Gir', { min: -180, max: 180, valor: normalitzaAngle(o.angle), format: v => v + '°', canvi: v => { o.angle = v; canvia(); } });
+      controlsText[z.etiqueta] = { mida, gir };
+
       const ajustos = h('details', { class: 'cr-mes', open: ajustosOberts.has(z.etiqueta) },
-        h('summary', {}, 'Més ajustos: mida, interlineat, contorn, posició'),
-        control('Mida', { min: 50, max: 200, valor: Math.round(d.escala * 100), format: v => v + ' %', canvi: v => { d.escala = v / 100; canvia(); } }),
+        h('summary', {}, 'Més ajustos: mida, gir, interlineat, contorn, posició'),
+        mida, gir,
         control('Interlineat', { min: 50, max: 200, valor: valor('interlinia'), format: v => v + ' %', canvi: v => { d.interlinia = v; canvia(); } }),
         control('Gruix del contorn', { min: 0, max: 30, valor: valor('gruix'), canvi: v => { d.gruix = v; if (v && !ambContorn.checked) { ambContorn.checked = true; d.contorn = colorContorn.value.toUpperCase(); } canvia(); } }),
-        h('p', { class: 'cr-ajuda' }, 'Per moure el text, arrossega\'l a la vista prèvia.'),
+        h('p', { class: 'cr-ajuda' }, 'També pots moure el text, canviar-ne la mida i girar-lo directament a la vista prèvia.'),
         h('div', { class: 'cr-fila' },
-          h('button', { type: 'button', class: 'cr-boto-petit', onclick: () => { d.dx = 0; d.dy = 0; canvia(); } }, 'Torna\'l al seu lloc'),
+          h('button', { type: 'button', class: 'cr-boto-petit', onclick: () => { d.dx = 0; d.dy = 0; d.gir = 0; tocat(o); } }, 'Torna\'l al seu lloc'),
           h('button', { type: 'button', class: 'cr-boto-petit', onclick: () => { Object.assign(d, dadaBuida(), { text: d.text }); canvia(); panellPassos(); } }, 'Treu tots els ajustos')));
       ajustos.addEventListener('toggle', () => { if (ajustos.open) ajustosOberts.add(z.etiqueta); else ajustosOberts.delete(z.etiqueta); });
 
-      return h('div', { class: 'cr-text' },
+      const tria = () => seleccionaText(z.etiqueta);
+      return h('div', { class: 'cr-text' + (estat.textSel === z.etiqueta ? ' seleccionat' : ''), 'data-text': z.etiqueta, onfocusin: tria, onpointerdown: tria },
         h('label', { class: 'cr-etiqueta' }, z.etiqueta), window.Corrector ? Corrector.munta(area) : area,
         h('div', { class: 'cr-fila' }, destaca, lletra),
         h('div', { class: 'cr-fila cr-colors' }, color('color', 'Color'), color('color2', 'Destacat'),
@@ -1264,6 +1285,7 @@
         estat.textos = {};
         estat.adhesius = [];
         estat.adhesiuSel = null;
+        estat.textSel = null;
         estat.brut = false;
         canvas.classList.add('sense-foto');
         vesA(1);
