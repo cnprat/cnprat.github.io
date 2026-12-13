@@ -21,3 +21,4 @@ __pycache__/
 
 # Rècords: informe de revisió (es torna a crear cada vegada)
 records/revisio.txt
+records/*.xlsx

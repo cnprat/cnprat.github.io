@@ -12,6 +12,10 @@ La pàgina `records.html` (menú **Més · Rècords del club**, i botó a la cap
 3. Llegeix `records/revisio.txt`: hi surt el que convé revisar.
 4. Obre `records.html` per comprovar-ho i fes commit i push.
 
+## Excel consolidat (per al club)
+
+`python records/exportar_excel.py` crea `records/Records CN Prat.xlsx` amb tres pestanyes (Másters, Resto de categorías, Campeonatos másters), amb les dades ja corregides, en verd els rècords de la temporada i en groc el que cal confirmar (amb un comentari). Es fa a partir de `dades/records.js`, i `ACTUALITZAR-RECORDS.bat` el torna a crear sol cada vegada. No es puja al web (`.gitignore`).
+
 ## Com han de ser els Excel
 
 **Base i absoluts.** Una pestanya per sexe i piscina, amb "masculino"/"femenino" i "25"/"50" al nom de la pestanya. Les pestanyes amb altres noms (`Sheet1`...) no es llegeixen. A la columna A, la prova (`50 LIBRES`, `200 ESTILOS`, `4x50 libres`...). Una fila amb les categories (`9 AÑOS` … `18 AÑOS`, `ABSOLUTO`). Per a cada prova: noms (una fila, o quatre en els relleus), temps, lloc i data.
