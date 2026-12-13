@@ -37,6 +37,91 @@ media:
     rename: safe
 
 content:
+  - name: pagines
+    label: Pàgines de la web
+    type: file
+    path: dades/pagines.json
+    format: json
+    # L'aplica js/pagines.js. Per afegir-hi una pàgina: aquí, a PAGINES (js/pagines.js) i a dades/pagines.json.
+    fields:
+      - name: noticies
+        label: "Notícies"
+        description: "Notícies del club: la llista i cada notícia sencera. S'hi entra des del menú (Notícies), la portada (botó «Últimes notícies» i secció Notícies, que també s'amaga) i les fotos de la galeria que vénen d'una notícia. Adreça: cnprat.github.io/noticies.html"
+        type: select
+        required: true
+        default: activa
+        options:
+          values:
+            - { value: activa, label: "Activa (es veu a la web i s'hi pot entrar)" }
+            - { value: invisible, label: "Invisible (no es veu enlloc, però s'hi pot entrar amb l'adreça)" }
+            - { value: desactivada, label: "Desactivada (no es veu ni s'hi pot entrar)" }
+      - name: galeria
+        label: "Galeria"
+        description: "Mosaic de fotos i vídeos del club, ordenats per mes. S'hi entra des del menú (Més → Galeria). Si la desactives, tampoc no funciona el mode neteja (galeria.html?edita). Adreça: cnprat.github.io/galeria.html"
+        type: select
+        required: true
+        default: activa
+        options:
+          values:
+            - { value: activa, label: "Activa (es veu a la web i s'hi pot entrar)" }
+            - { value: invisible, label: "Invisible (no es veu enlloc, però s'hi pot entrar amb l'adreça)" }
+            - { value: desactivada, label: "Desactivada (no es veu ni s'hi pot entrar)" }
+      - name: casal
+        label: "Casal d'estiu"
+        description: "Informació del Casal SwimPrat, el casal d'estiu per a nens i nenes de 3 a 16 anys. S'hi entra des del menú (Més → Casal d'estiu) i la portada (targeta Casal d'estiu). Adreça: cnprat.github.io/casal.html"
+        type: select
+        required: true
+        default: activa
+        options:
+          values:
+            - { value: activa, label: "Activa (es veu a la web i s'hi pot entrar)" }
+            - { value: invisible, label: "Invisible (no es veu enlloc, però s'hi pot entrar amb l'adreça)" }
+            - { value: desactivada, label: "Desactivada (no es veu ni s'hi pot entrar)" }
+      - name: tarifes
+        label: "Tarifes"
+        description: "Matrícula i quotes de la temporada. S'hi entra des del menú (Més → Tarifes), la portada (targeta Tarifes), La piscina (botó del final) i Categories (nota dels horaris de màster). Adreça: cnprat.github.io/tarifes.html"
+        type: select
+        required: true
+        default: activa
+        options:
+          values:
+            - { value: activa, label: "Activa (es veu a la web i s'hi pot entrar)" }
+            - { value: invisible, label: "Invisible (no es veu enlloc, però s'hi pot entrar amb l'adreça)" }
+            - { value: desactivada, label: "Desactivada (no es veu ni s'hi pot entrar)" }
+      - name: documentacio
+        label: "Documentació"
+        description: "Documents del club en PDF per consultar i descarregar. S'hi entra des del menú (Més → Documentació). Adreça: cnprat.github.io/documentacio.html"
+        type: select
+        required: true
+        default: activa
+        options:
+          values:
+            - { value: activa, label: "Activa (es veu a la web i s'hi pot entrar)" }
+            - { value: invisible, label: "Invisible (no es veu enlloc, però s'hi pot entrar amb l'adreça)" }
+            - { value: desactivada, label: "Desactivada (no es veu ni s'hi pot entrar)" }
+      - name: marques
+        label: "Marques dels nedadors"
+        description: "Cercador de les marques dels nedadors i nedadores a les competicions de la Federació Catalana. No surt mai al menú: si està activa, s'hi entra amb el botó de dalt de Categories. Desactivar-la amaga la pàgina, però no protegeix les dades. Adreça: cnprat.github.io/marques/web_publicar/"
+        type: select
+        required: true
+        default: invisible
+        options:
+          values:
+            - { value: activa, label: "Activa (es veu a la web i s'hi pot entrar)" }
+            - { value: invisible, label: "Invisible (no es veu enlloc, però s'hi pot entrar amb l'adreça)" }
+            - { value: desactivada, label: "Desactivada (no es veu ni s'hi pot entrar)" }
+      - name: creador
+        label: "Creador de publicacions"
+        description: "Eina interna per fer les imatges d'Instagram del club amb plantilles. Normalment és invisible i s'hi entra amb l'adreça directa; si l'actives, surt al menú (Més). Si la desactives, tampoc no funciona el mode disseny. Adreça: cnprat.github.io/creador.html"
+        type: select
+        required: true
+        default: invisible
+        options:
+          values:
+            - { value: activa, label: "Activa (es veu a la web i s'hi pot entrar)" }
+            - { value: invisible, label: "Invisible (no es veu enlloc, però s'hi pot entrar amb l'adreça)" }
+            - { value: desactivada, label: "Desactivada (no es veu ni s'hi pot entrar)" }
+
   - name: nadal
     label: Tema de Nadal
     type: file

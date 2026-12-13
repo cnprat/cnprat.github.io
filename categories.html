@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/tipografies.css">
 <link rel="stylesheet" href="css/estil.css">
 <script src="js/idioma.js"></script>
+<script src="js/pagines.js"></script>
 </head>
 <body>
 <script src="js/config.js"></script>
@@ -26,9 +27,8 @@
       <p lang="es">De la escuela, para los más pequeños, a los equipos de competición y máster.</p>
       <p lang="en">From our swim school for the youngest to our competition and masters teams.</p>
       <a class="boto boto-blanc cap-boto" href="records.html"><span lang="ca">Consulta els rècords del club</span><span lang="es">Consulta los récords del club</span><span lang="en">See the club records</span> →</a>
-      <!-- Botó de les marques AMAGAT de moment (s'està revisant la pàgina abans de publicar-la). Per tornar-lo a posar, treu el comentari:
+      <!-- Només es veu si la pàgina de marques està activa: Pages CMS → "Pàgines de la web" -->
       <a class="boto boto-blanc cap-boto" href="marques/web_publicar/index.html"><span lang="ca">Accedeix a les marques dels nedadors del club</span><span lang="es">Acceder a las marcas de los nadadores del club</span><span lang="en">See the club swimmers' times</span> →</a>
-      -->
     </div>
     <div class="onada" aria-hidden="true"></div>
   </header>
@@ -76,6 +76,11 @@
   };
   // Notes: [text](pàgina.html) es converteix en un enllaç
   const ambEnllacos = t => esc(t).replace(/\[([^\]]+)\]\(([\w./#?=-]+)\)/g, '<a href="$2">$1</a>');
+  // Una frase amb un enllaç a una pàgina no activa s'amaga sencera (js/pagines.js)
+  const ambFrases = t => t.replace(/\.\s+/g, '.\n').split('\n').map(f => {
+    const clau = window.clauPagina((/\]\(([^)]+)\)/.exec(f) || [])[1] || '');
+    return clau ? `<span data-pagina="${clau}">${ambEnllacos(f)}</span>` : ambEnllacos(f);
+  }).join(' ');
   const hora = h => esc(h).replace('-', '–');
   const fila = f => `<tr><td>${f.grup ? `<span class="horari-grup">${esc(typeof f.grup === 'object' ? tr(f.grup) : f.grup)}</span> ` : ''}${esc(dies(f.dies || []))}</td><td>${hora(f.hora)}</td></tr>`;
   function taulaHoraris(horaris, text, nota) {
@@ -90,7 +95,7 @@
       <table><tbody>${sec.map(fila).join('')}</tbody></table>` : ''}
       ${lliure.length ? `<h4>${tr({ca: 'Accés lliure a la instal·lació', es: 'Acceso libre a la instalación', en: 'Open pool access'})}</h4>
       <table><tbody>${lliure.map(fila).join('')}</tbody></table>` : ''}
-      ${nota ? `<p class="horaris-nota">${ambEnllacos(nota)}</p>` : ''}
+      ${nota ? `<p class="horaris-nota">${ambFrases(nota)}</p>` : ''}
     </div>`;
   }
   const salts = document.getElementById('salts');

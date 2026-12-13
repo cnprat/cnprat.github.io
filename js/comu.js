@@ -3,7 +3,9 @@
    S'insereixen a totes les pàgines; així el menú només s'edita aquí.
    Per afegir una pàgina al menú, afegeix-la a MENU (amb el text en
    català, castellà i anglès).
-   Cal carregar abans js/idioma.js i js/config.js.
+   Les pàgines que es poden amagar (Pages CMS → "Pàgines de la web") també
+   són en aquesta llista: js/pagines.js n'amaga les que no estan actives.
+   Cal carregar abans js/idioma.js, js/pagines.js i js/config.js.
    ===================================================================== */
 (function () {
   // Arrel de la web, calculada a partir d'on és aquest fitxer (js/comu.js).
@@ -23,7 +25,7 @@
     [{ ca: 'Notícies', es: 'Noticias', en: 'News' }, 'noticies.html'],
     // futur=1: amaga les competicions passades · filtres=0: sense panell de filtres
     [{ ca: 'Calendari', es: 'Calendario', en: 'Calendar' }, 'calendari/index.html?futur=1&filtres=0'],
-    // Marques no surt al menú: s'hi entra des de la pàgina de Categories (i llavors Categories surt marcat)
+    // Marques no surt mai al menú: s'hi entra des de la pàgina de Categories (i llavors Categories surt marcat)
     [{ ca: 'Categories', es: 'Categorías', en: 'Age groups' }, 'categories.html', ['marques/web_publicar/index.html']],
     [{ ca: 'Botiga', es: 'Tienda', en: 'Shop' }, 'botiga.html'],
     [{ ca: 'Més', es: 'Más', en: 'More' }, [
@@ -32,6 +34,7 @@
       [{ ca: "Casal d'estiu", es: 'Casal de verano', en: 'Summer camp' }, 'casal.html'],
       [{ ca: 'Tarifes', es: 'Tarifas', en: 'Fees' }, 'tarifes.html'],
       [{ ca: 'Documentació', es: 'Documentación', en: 'Documents' }, 'documentacio.html'],
+      [{ ca: 'Creador de publicacions', es: 'Creador de publicaciones', en: 'Post creator' }, 'creador.html'],
       [{ ca: 'Avís legal', es: 'Aviso legal', en: 'Legal notice' }, 'avis-legal.html'],
     ]],
   ];
@@ -75,10 +78,13 @@
   const idiomes = `<div class="idiomes" role="group" aria-label="${tr(T.idioma)}">${(window.IDIOMES || ['ca', 'es', 'en']).map(k =>
     `<a href="${esc(window.urlIdioma ? window.urlIdioma(k) : '?lang=' + k)}" hreflang="${k}" title="${NOMS_IDIOMA[k]}" aria-label="${NOMS_IDIOMA[k]}"${k === L ? ' aria-current="true"' : ''}>${k.toUpperCase()}</a>`).join('')}</div>`;
 
+  // Marca els elements del menú que js/pagines.js pot amagar
+  const marca = p => { const k = window.clauPagina && window.clauPagina(p); return k ? ` data-pagina="${k}"` : ''; };
+
   // [text, pàgina, subpàgines opcionals que també marquen l'enllaç com a actiu]
   function enllac([text, p, sub]) {
     const actual = esActual(p) ? ' aria-current="page"' : (sub || []).some(esActual) ? ' aria-current="true"' : '';
-    return `<li><a href="${url(p)}"${actual}>${esc(tr(text))}</a></li>`;
+    return `<li${marca(p)}><a href="${url(p)}"${actual}>${esc(tr(text))}</a></li>`;
   }
 
   // Un element amb una llista en lloc d'una pàgina és un desplegable ("El club", "Més")
@@ -146,7 +152,7 @@
     ].filter(Boolean).join('');
     const totes = MENU.flatMap(i => Array.isArray(i[1]) ? i[1] : [i]);
     const meitat = Math.ceil(totes.length / 2);
-    const llista = arr => arr.map(([t, p]) => `<li><a href="${url(p)}">${esc(tr(t))}</a></li>`).join('');
+    const llista = arr => arr.map(([t, p]) => `<li${marca(p)}><a href="${url(p)}">${esc(tr(t))}</a></li>`).join('');
     // Patrocinadors (js/config.js): franja de logos a sobre del peu
     const patro = (C.patrocinadors || []).filter(p => p && p.logo).map(p => {
       const img = `<img src="${url(p.logo)}" alt="${esc(p.nom)}" loading="lazy">`;

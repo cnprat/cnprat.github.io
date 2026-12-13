@@ -36,6 +36,8 @@ js/goatcounter.js     Estadística de visites sense galetes → tauler a https:/
 js/idioma.js          Idioma actiu (català, castellà, anglès)
 js/config.js          Xarxes socials, vídeo de YouTube i contacte
 js/comu.js            Menú, selector d'idioma i peu de pàgina (comuns a totes les pàgines)
+js/pagines.js         Amaga o tanca les pàgines no actives (dades/pagines.json)
+404.html              Pàgina no disponible: adreces que no existeixen i pàgines desactivades
 js/noticies.js        Lectura de les notícies
 js/galeria.js         Mosaic de la galeria
 js/visor.js           Visor de fotos i vídeos ampliats (a totes les pàgines)
@@ -55,6 +57,7 @@ imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), hi
 | Actualitzar els rècords del club | Copiar l'Excel nou a `records/excel/` i executar `records/ACTUALITZAR-RECORDS.bat` (vegeu `records/COM-ACTUALITZAR.md`) |
 | Afegir un article a la botiga | `dades/botiga.js` + `imatges/botiga/` |
 | Afegir una pàgina al menú | `js/comu.js` (llista `MENU`) |
+| Activar, amagar o desactivar una pàgina (Notícies, Galeria, Casal, Tarifes, Documentació, Marques, Creador) | Pages CMS → **Pàgines de la web**, que desa `dades/pagines.json`. *Activa*: es veu i s'hi pot entrar. *Invisible*: s'amaguen el menú i els enllaços, però s'hi entra amb l'adreça. *Desactivada*: tampoc s'hi pot entrar (porta a `404.html`). No protegeix dades confidencials: els fitxers continuen publicats |
 | Tema de Nadal (gorro al logo, neu, llums i felicitació): dates o activar/desactivar | Pages CMS → **Tema de Nadal** (Activat / Desactivat / Automàtic entre dues dates), que desa `dades/nadal.json`. Estils a `css/nadal.css` i `js/nadal.js`. Per provar-lo sense activar-lo: `?nadal=1` a l'adreça |
 | Fer una imatge per a Instagram | https://cnprat.github.io/creador.html (vegeu "Creador de publicacions") |
 | Afegir, treure o descriure plantilles d'Instagram | Pages CMS → Media → **Plantilles d'Instagram** (PNG) i **Plantilles d'Instagram** (noms, descripcions, ordre). Posició dels textos: `creador.html?disseny` |
@@ -66,7 +69,7 @@ Els requadres taronges amb vora discontínua ("Contingut d'exemple") marquen el 
 
 ## Marques
 
-La pàgina de **Marques** no surt al menú: s'hi entra amb el botó de la capçalera de Categories. Obre `marques/web_publicar/index.html`, que genera el procés de `marques/`:
+La pàgina de **Marques** no surt al menú: s'hi entra amb el botó de la capçalera de Categories, que només es veu si la pàgina està activa (Pages CMS → **Pàgines de la web**). Obre `marques/web_publicar/index.html`, que genera el procés de `marques/`:
 
 1. `marques/actualizar.bat` descarrega els resultats nous, els processa i executa `publicar_web.py`.
 2. `publicar_web.py` **esborra i torna a crear** `marques/web_publicar/`: copia la plantilla `marques/web/index.html` i hi desa les dades a `dades/`.
