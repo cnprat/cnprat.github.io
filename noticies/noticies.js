@@ -1,5 +1,19 @@
 /* FITXER GENERAT AUTOMATICAMENT per ACTUALITZAR-NOTICIES.bat. No l'editis: edita els .json. */
 window.NOTICIES = [
+  { fitxer: '20261214-dissabte-12-de-desembre-els-nostres-prebenjamins-i.json', dades: {
+  "titulo": "Dissabte 12 de desembre els nostres prebenjamins i benjamins van competir a Viladecans en…",
+  "fecha": "14/12/2026",
+  "a_la_galeria": false,
+  "imagen_miniatura": "",
+  "imagen": "/imatges/noticies/instagram/20261214-dissabte-12-de-desembre-els-nostres-prebenjamins-i-1.jpg",
+  "galeria": [
+    "/imatges/noticies/instagram/20261214-dissabte-12-de-desembre-els-nostres-prebenjamins-i-2.jpg",
+    "/imatges/noticies/instagram/20261214-dissabte-12-de-desembre-els-nostres-prebenjamins-i-3.jpg",
+    "/imatges/noticies/instagram/20261214-dissabte-12-de-desembre-els-nostres-prebenjamins-i-4.jpg"
+  ],
+  "contenido": "<p>Dissabte 12 de desembre els nostres prebenjamins i benjamins van competir a Viladecans en la 3a jornada de lliga… i quina manera de competir! 🏊‍♀️🏊‍♂️</p><p>Aquestes van ser les proves:</p><p>🔹 Prebenjamí<br>• 2019: 25 braça<br>• 2018: 50 esquena i 50 papallona<br>• Relleu 4x25 peus simultanis</p><p>🔸 Benjamí<br>• 2016 i 2017: 50 lliure<br>• 2017: 100 braça<br>• 2016: 50 esquena<br>• Relleu 4x50 braça</p><p>Ens van fer posar la pell de gallina cantant la cançó del club 🎶 (amb més força que mai, ho confirmem!), i des del banc no van parar d'animar els companys ni un segon 📣. Les cares d'alegria ho deien tot: un equip feliç, unit i amb moltes ganes de nedar 😄</p><p>Bon ambient, molta energia i un munt de somriures. Estem molt orgullosos del vostre esforç, campions! 💙🧡</p><p>Gràcies a les famílies pel suport i als entrenadors per la feina de cada dia. Seguim! 💪</p><p>Gràcies als nostres patrocinadors!! 🙌<br>coopagricoladelprat · ariasclinicadental · llamarada_prat</p>",
+  "instagram": "https://www.instagram.com/p/Dg7GF50kUti/"
+} },
   { fitxer: '20261204-campionat-de-catalunya-infantil-d-hivern.json', dades: {
   "titulo": "CAMPIONAT DE CATALUNYA INFANTIL D’HIVERN",
   "fecha": "04/12/2026",
