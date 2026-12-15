@@ -57,6 +57,16 @@ piscina:'Per determinar', → piscina:'Igualada',
 - `piscina:'Prat'` afegeix l'etiqueta "A casa" i fa que surti amb el filtre "Només a la piscina del Prat".
 - Dins de `proves`, si el títol d'un bloc és el nom d'una categoria (`'Benjamí'`, `'Aleví'`…), aquell bloc s'amaga quan es filtra per una altra categoria. Altres títols (`'Dv 4/12'`, `'Relleus'`, `'2016'`…) es mostren sempre.
 
+## Enllaços a Google Maps
+
+El nom de la piscina surt com a enllaç a Google Maps si apareix a la llista `piscines` de `dades.js`. A l'esquerra hi va el text que poses a `piscina` (majúscules i accents no compten); a la dreta, el que es busca a Google Maps (millor el nom de la instal·lació o l'adreça):
+
+```js
+'Vallirana': 'Piscina Municipal de Vallirana',
+```
+
+Si fas servir una piscina nova i no l'afegeixes, surt sense enllaç, i `?revisa=1` t'avisa.
+
 ## Normatives
 
 A l'inici de `dades.js` hi ha la llista `normatives`. Per enllaçar-ne una a una competició: `normatives:['NT03'],`.

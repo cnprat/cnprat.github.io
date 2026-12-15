@@ -114,6 +114,9 @@ col.c-date{width:130px} col.c-cat{width:180px} col.c-pool{width:170px} col.c-par
 .cp{border:1.5px solid var(--navy);color:var(--navy);border-radius:999px;font-size:.8rem;font-weight:700;padding:1px 9px;background:#fff}
 .cp.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .pool{font-weight:600}
+a.pool{color:var(--navy);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+a.pool:hover,a.pool:focus-visible{text-decoration-color:currentColor}
+a.pool svg{width:.9em;height:.9em;margin-right:3px;vertical-align:-1px;fill:var(--orange)}
 .tbdtxt{color:var(--muted);font-style:italic;font-weight:500}
 .part{color:var(--muted);font-size:.95rem}
 .proves{margin-top:6px}
@@ -291,6 +294,7 @@ const TXT = {
   propera: I('Propera', 'Próxima', 'Next'),
   diaConfirmar: I('Dia per confirmar', 'Día por confirmar', 'Day to be confirmed'),
   aCasa: I('A casa', 'En casa', 'Home'),
+  mapa: I('Veure a Google Maps', 'Ver en Google Maps', 'See on Google Maps'),
   thData: I('Data', 'Fecha', 'Date'), thCat: I('Categoria', 'Categoría', 'Age group'), thComp: I('Competició', 'Competición', 'Competition'),
   thPiscina: I('Piscina', 'Piscina', 'Pool'), thPart: I('Participants', 'Participantes', 'Participants'),
   comp1: I('competició', 'competición', 'competition'), compN: I('competicions', 'competiciones', 'competitions'),
@@ -329,6 +333,10 @@ const wday = iso => { const [y,m,d] = iso.split('-').map(Number); return WD[new 
 /* ===== LECTURA I VALIDACIÓ DE dades.js ===== */
 const AVISOS = [];
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v||'');
+// Piscina -> cerca de Google Maps (llista "piscines" de dades.js)
+const MAPA = Object.fromEntries(Object.entries(CAL.piscines||{}).map(([k,v]) => [norm(k), v]));
+const mapURL = p => MAPA[norm(p)] ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(MAPA[norm(p)]) : '';
+const SENSE_MAPA = new Set();
 const DATA = CAL.competicions.map((c,i) => {
   const lloc = `Competició ${i+1} ("${c.nom||'sense nom'}")`;
   const r = {s:c.data||null, e:c.fins||c.data||null, m:c.mes||(c.data||'').slice(0,7), alt:!!c.dataOpcional,
@@ -340,6 +348,7 @@ const DATA = CAL.competicions.map((c,i) => {
   if (!c.data && !/^\d{4}-\d{2}$/.test(c.mes||'')) AVISOS.push(`${lloc}: sense data cal posar mes:'AAAA-MM'`);
   if (!TYPES[c.tipus]) AVISOS.push(`${lloc}: tipus desconegut "${c.tipus}" (lliga, catalunya, espanya o internacional)`);
   if (!MONTHS.includes(r.m)) AVISOS.push(`${lloc}: el mes ${r.m} és fora del període primerMes-darrerMes`);
+  if (r.p && norm(r.p) !== norm(PD) && !mapURL(r.p) && !SENSE_MAPA.has(r.p)) { SENSE_MAPA.add(r.p); AVISOS.push(`Piscina "${r.p}" sense enllaç a Google Maps (afegeix-la a "piscines")`); }
   r.pr = Object.entries(c.proves||{}).map(([titol, llista]) => ({titol, k:CAT_BY_LABEL[titol]||null, l:Array.isArray(llista)?llista:[String(llista)]}));
   r.nts = (c.normatives||[]).map(codi => CAL.normatives[codi] || (AVISOS.push(`${lloc}: normativa "${codi}" no definida a "normatives"`), null)).filter(Boolean);
   r.key = (r.s || r.m+'-99') + '-' + pad(i);
@@ -427,7 +436,11 @@ function row(r){
   const past = r.s ? r.e < TODAY : r.m < THIS_MONTH;
   const cats = r.c.map(k => `<span class="cp${state.cat.has(k)?' on':''}">${CATS[k]}</span>`).join('');
   const tags = (r===NEXT ? `<span class="tag next">${TXT.propera}</span>` : '') + (r.alt ? `<span class="tag note">${TXT.diaConfirmar}</span>` : '');
-  const pool = !r.p ? '' : norm(r.p)===norm(PD) ? `<span class="tbdtxt">${TXT.pd}</span>` : `<span class="pool">${esc(r.p)}</span>${norm(r.p)==='prat'?`<span class="tag home">${TXT.aCasa}</span>`:''}`;
+  const url = mapURL(r.p);
+  const poolName = url
+    ? `<a class="pool" href="${esc(url)}" target="_blank" rel="noopener" title="${TXT.mapa}" aria-label="${esc(r.p)}: ${TXT.mapa}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${esc(r.p)}</a>`
+    : `<span class="pool">${esc(r.p)}</span>`;
+  const pool = !r.p ? '' : norm(r.p)===norm(PD) ? `<span class="tbdtxt">${TXT.pd}</span>` : `${poolName}${norm(r.p)==='prat'?`<span class="tag home">${TXT.aCasa}</span>`:''}`;
   const dateTxt = r.s ? (r.s===r.e ? r.s : `${r.s} ${TXT.a} ${r.e}`) : TXT.dataPD;
   return `<tr class="t-${r.t}${past?' past':''}" aria-label="${esc(r.n)}, ${dateTxt}">
     <td class="c-date">${dateCell(r)}</td>

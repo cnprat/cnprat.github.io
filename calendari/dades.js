@@ -19,7 +19,8 @@
      categories    una o més de: prebenjami, benjami, alevi, infantil, junior, absolut, master
      nom           nom de la competició
      tipus         lliga | catalunya | espanya | internacional
-     piscina       'Prat' marca la competició com "A casa". 'Per determinar' si no se sap
+     piscina       'Prat' marca la competició com "A casa". 'Per determinar' si no se sap.
+                   Surt amb enllaç a Google Maps si és a la llista "piscines"
      participants  clubs o criteri de participació
      proves        (opcional) { 'Títol': ['línia', 'línia', ...], ... }
                    Si el títol és el nom d'una categoria (Benjamí, Aleví...)
@@ -70,6 +71,56 @@ window.CALENDARI = {
     NT22: { nom:"CC Júnior d'Estiu", fitxer:22532 },
     NT23: { nom:'Final de Relleus', fitxer:22533 },
     NT24: { nom:'CC Open Absolut', fitxer:22534 },
+  },
+
+  /* -------------------------------------------------------------------
+     PISCINES · enllaç a Google Maps
+     A l'esquerra, el text exacte que poses a "piscina" a les competicions
+     (majúscules i accents no compten). A la dreta, el que es busca a
+     Google Maps: com més concret (nom de la instal·lació, adreça), millor.
+     Si una piscina no és en aquesta llista, surt sense enllaç
+     (?revisa=1 avisa de quines són).
+     ------------------------------------------------------------------- */
+  piscines: {
+    'Prat':                  "CEM Fondo d'en Peixo, El Prat de Llobregat",
+    'Sant Feliu':            'Club Natació Sant Feliu de Llobregat',
+    'Viladecans':            'Club Natació Viladecans',
+    'Cornellà':              'Club Natació Cornellà',
+    "L'Hospitalet":          "Club Natació L'Hospitalet",
+    'Esplugues':             'Club Natació Esplugues',
+    'Vallirana':             'Piscina Municipal de Vallirana',
+    'Molins':                'Club Natació Molins de Rei',
+    'Sabadell':              'Club Natació Sabadell',
+    'CN Barcelona':          'Club Natació Barcelona',
+    'Igualada':              'Club Natació Igualada',
+    'Terrassa':              'Club Natació Terrassa',
+    'Reus':                  'Club Natació Reus Ploms',
+    'Mataró':                'Club Natació Mataró',
+    'Lleida':                'Club Natació Lleida',
+    // Màster
+    'CN Atlètic-Barceloneta':        'Club Natació Atlètic-Barceloneta, Barcelona',
+    'CN Tarraco':                    'Club Natació Tarraco, Tarragona',
+    'UE Horta':                      'Unió Esportiva Horta, Barcelona',
+    'CN Sabadell':                   'Club Natació Sabadell',
+    'CN Granollers':                 'Club Natació Granollers',
+    'CN Sant Feliu':                 'Club Natació Sant Feliu de Llobregat',
+    'GEIEG (Girona)':                'GEIEG Sant Ponç, Girona',
+    'CN Catalunya':                  'Club Natació Catalunya, Barcelona',
+    "CN L'Escala":                   "Club Natació L'Escala",
+    'CE INEF Lleida':                'INEF Lleida',
+    'CN Swimfaster Salt (Girona)':   'Club Natació Swimfaster Salt',
+    'Encamp (Andorra)':              'Piscina Encamp, Andorra',
+    'CN Sant Andreu':                'Club Natació Sant Andreu, Barcelona',
+    'CN Sant Adrià':                 'Club Natació Sant Adrià',
+    'CN Esplugues':                  'Club Natació Esplugues',
+    'CN Cornellà':                   'Club Natació Cornellà',
+    'CE Mediterrani':                'Club Esportiu Mediterrani, Barcelona',
+    'Piscina Sant Jordi (Barcelona)':'Piscina Sant Jordi, Barcelona',
+    'Castelló':                      'Piscina Olímpica Municipal, Castelló de la Plana',
+    'Oviedo':                        'Piscina Municipal Parque del Oeste, Oviedo',
+    'Ciudad Real':                   'Piscina Polideportivo Rey Juan Carlos I, Ciudad Real',
+    'Santa Eulària (Eivissa)':       'CNSE Sailing Club Santa Eulària',
+    'Budapest':                      'Lágymányosi-öböl, Budapest',
   },
 
   /* -------------------------------------------------------------------
@@ -230,7 +281,7 @@ window.CALENDARI = {
       categories:['junior'],
       nom:"Campionat de Catalunya d'Hivern Júnior",
       tipus:'catalunya',
-      piscina:'Barcelona',
+      piscina:'CN Barcelona',
       participants:'Nedadors amb marques mínimes FCN',
       proves: {
         'Dj 10/12': [
@@ -252,7 +303,6 @@ window.CALENDARI = {
       },
       normatives:['NT10'],
       nota:'Proves per a nois i noies. Amb marques mínimes. Màxim 8 proves. Finals A (2009-2011), B (2009-2010) i C (2011). Piscina de 50 m.',
-      avis:'Seu segons la FCN: CN Barcelona.',
     },
     {
       data:'2026-12-12',
@@ -298,11 +348,19 @@ window.CALENDARI = {
 
     // ===== GENER 2027 =====
     {
-      data:'2027-01-02',
+      data:'2027-01-03',
+      categories:['benjami'],
+      nom:'Nedador Complert',
+      tipus:'catalunya',
+      piscina:'Igualada',
+      participants:'80 millors marques 100 lliure',
+    },
+    {
+      data:'2027-01-04',
       categories:['alevi'],
       nom:'Nedador Complert',
       tipus:'catalunya',
-      piscina:'Per determinar',
+      piscina:'Igualada',
       participants:'80 millors marques 200 estils',
       proves: {
         'Aleví': [
@@ -312,7 +370,6 @@ window.CALENDARI = {
       },
       normatives:['NT11'],
       nota:'Hi van els 80 millors del rànquing de 200 estils (1a i 3a jornada de lliga).',
-      avis:'La normativa FCN fixa la competició el dilluns 4/1/2027 al CN Igualada.',
     },
     {
       data:'2027-01-16',
@@ -355,8 +412,8 @@ window.CALENDARI = {
       normatives:['NT04'],
     },
     {
-      data:'2027-01-29',
-      fins:'2027-01-31',
+      data:'2027-02-05',
+      fins:'2027-02-07',
       categories:['alevi'],
       nom:'Campionat de Catalunya',
       tipus:'catalunya',
@@ -377,7 +434,6 @@ window.CALENDARI = {
       },
       normatives:['NT13'],
       nota:'Hi van els 120 millors del rànquing de 200 estils per edat. Classifica la suma de temps.',
-      avis:'La normativa FCN fixa el campionat del 5 al 7/2/2027 al CN Sabadell.',
     },
 
     // ===== FEBRER 2027 =====
@@ -598,8 +654,8 @@ window.CALENDARI = {
       nota:'Màxim 2 proves. Serveix per millorar marques per al rànquing de la Final Territorial.',
     },
     {
-      data:null,
-      mes:'2027-04',
+      data:'2027-03-19',
+      fins:'2027-03-21',
       categories:['absolut'],
       nom:'Campionat de Catalunya Open',
       tipus:'catalunya',
@@ -620,32 +676,34 @@ window.CALENDARI = {
         ],
       },
       normatives:['NT24'],
-      nota:'Proves per a nois i noies. Hi poden anar absoluts i menors FCN (nascuts 2007-2013) amb marques mínimes. Màxim 8 proves. Piscina de 50 m.',
-      avis:"La normativa FCN fixa l'Open del 19 al 21/3/2027 al CN Terrassa (no a l'abril).",
-    },
+      nota:'Proves per a nois i noies. Hi poden anar absoluts i menors FCN (nascuts 2007-2013) amb marques mínimes. Màxim 8 proves. Piscina de 50 m.',    },
 
     // ===== MAIG 2027 =====
+    {
+      data:'2027-05-09',
+      categories:['benjami', 'alevi', 'infantil'],
+      nom:'Final Delegacions',
+      tipus:'catalunya',
+      piscina:'Per determinar',
+      participants:'Selecció Baix Llobregat',
+    },
     {
       data:'2027-05-22',
       fins:'2027-05-23',
       dataOpcional:true,
-      categories:['alevi', 'infantil'],
+      categories:['alevi'],
       nom:'Copa Catalana',
       tipus:'catalunya',
       piscina:'Per determinar',
       participants:'Clubs enquadrats al mateix grup',
       proves: {
-        'Infantil': [
-          'Sessió 1: 400 lliure · 50 papallona · 200 braça · 100 lliure · 200 papallona · 50 braça · 200 estils · 100 esquena · 50 lliure · 800 lliure noies · relleu 8x50 lliure mixt',
-          'Sessió 2: 200 lliure · 50 esquena · 100 braça · 100 papallona · 400 estils · eliminació 50 combinada · 200 esquena · 1500 lliure nois · relleu 4x100 estils mixt',
-        ],
         'Aleví': [
           'Sessió 1: 400 lliure · 50 papallona · 200 braça · 100 lliure · 200 papallona · 50 braça · 200 estils · 100 esquena · 50 lliure · 800 lliure noies · relleu 8x50 lliure mixt',
           'Sessió 2: 200 lliure · 50 esquena · 100 braça · 100 papallona · 400 estils · eliminació 50 combinada · 200 esquena · 800 lliure nois · relleu 4x100 estils mixt',
         ],
       },
-      normatives:['NT16', 'NT17'],
-      nota:'Competició per clubs: màxim 4 proves individuals + relleus; puntuen 2 nedadors per club i prova. Grup A (10 millors clubs de lliga) a Terrassa: infantil dissabte 22, aleví diumenge 23. La resta de grups, a clubs el 22 o 23 de maig, poden adaptar el programa.',
+      normatives:['NT17'],
+      nota:'Competició per clubs: màxim 4 proves individuals + relleus; puntuen 2 nedadors per club i prova. Grup A (10 millors clubs de lliga) a Terrassa el diumenge 23. La resta de grups, a clubs el 22 o 23 de maig, poden adaptar el programa.',
     },
 
     // ===== JUNY 2027 =====
@@ -676,14 +734,13 @@ window.CALENDARI = {
       },
       normatives:['NT19'],
       nota:"Hi van els 120 millors del rànquing (lliga, CC d'Hivern i Copa Catalana). Màxim 4 proves individuals. Contrarellotge per edats. Piscina de 50 m.",
-      avis:'Seu segons la FCN: CN Reus Ploms.',
     },
     {
       data:'2027-06-18',
       categories:['prebenjami'],
       nom:'Final Territorial (nascuts 2018)',
       tipus:'catalunya',
-      piscina:'Per determinar',
+      piscina:'Reus',
       participants:'64 millors suma de marques',
       proves: {
         'Nascuts 2018': [
@@ -698,7 +755,7 @@ window.CALENDARI = {
       categories:['benjami'],
       nom:'Final Territorial (nascuts 2017)',
       tipus:'catalunya',
-      piscina:'Per determinar',
+      piscina:'Reus',
       participants:'64 millors suma de marques',
       proves: {
         'Nascuts 2017': [
@@ -714,7 +771,7 @@ window.CALENDARI = {
       categories:['benjami'],
       nom:'Final Territorial (nascuts 2016)',
       tipus:'catalunya',
-      piscina:'Per determinar',
+      piscina:'Reus',
       participants:'64 millors suma de marques',
       proves: {
         'Nascuts 2016': [
@@ -783,7 +840,6 @@ window.CALENDARI = {
       },
       normatives:['NT22'],
       nota:'Amb marques mínimes júnior. Màxim 8 proves. Es neda conjuntament amb el Circuit absolut; finals A, B (2009-2010) i C (2011). Piscina de 50 m.',
-      avis:"Data i seu segons la FCN: de l'1 al 4/7/2027 al CN Mataró.",
     },
     {
       data:'2027-07-08',
