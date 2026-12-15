@@ -15,13 +15,12 @@
      dades/plantilles-ig.json  Llista de plantilles i zones de text de cada una.
                                Pages CMS → "Plantilles d'Instagram"; les noves s'hi
                                afegeixen soles (.github/workflows/plantilles-ig.yml).
-
-   ENTRADA: demana un token de GitHub d'un compte amb permís d'escriptura al repositori
-   (el mateix que el mode neteja de la galeria: n'hi ha prou de posar-lo un cop). No és
-   seguretat de veritat per al creador (la web és estàtica): només evita curiosos.
+     dades/creador-clau.json   Contrasenya d'entrada (PBKDF2). No és seguretat de
+                               veritat (la web és estàtica): només evita curiosos.
 
    MODE DISSENY (creador.html?disseny): per moure i ajustar les zones de text de
-   cada plantilla. Desa a GitHub amb el mateix token.
+   cada plantilla i canviar la contrasenya. Desa a GitHub amb un token d'un compte
+   amb permís d'escriptura al repositori (el mateix que el mode neteja de la galeria).
 
    Els emojis es dibuixen amb Twemoji (CC-BY 4.0) perquè surtin iguals a tots els
    dispositius; si no es poden carregar, es fan servir els del sistema.
@@ -36,7 +35,9 @@
   const COLORS_CLUB = ['#003179', '#E85406', '#FFFFFF', '#00245C', '#FD6F02', '#01AFFC', '#000000'];
   const DISSENY = new URLSearchParams(location.search).has('disseny');
   const FITXER_PLANTILLES = 'dades/plantilles-ig.json';
+  const FITXER_CLAU = 'dades/creador-clau.json';
   const CARPETA_MINIS = 'imatges/plantilles-ig-mini/';
+  const CLAU_ACCES = 'creador-acces';
   const TWEMOJI = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/';
   const FOTO_MAX = 2200;   // px del costat llarg de la foto amb què es treballa
 
@@ -1096,6 +1097,44 @@
       h('p', { class: 'cr-error' }, e.message || String(e)), h('p', {}, 'Torna a carregar la pàgina. Si continua passant, avisa qui porta la web.')));
   }
 
+  /* ---------- Entrada amb contrasenya ---------- */
+  async function hashDe(contrasenya, { sal, iteracions }) {
+    if (!(window.crypto && crypto.subtle)) throw new Error('Cal obrir la pàgina amb https://');
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(contrasenya), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: deB64(sal), iterations: iteracions, hash: 'SHA-256' }, base, 256);
+    return aB64(new Uint8Array(bits));
+  }
+  async function comprovaAcces() {
+    let clau = null;
+    try {
+      const r = await fetch(FITXER_CLAU, { cache: 'no-cache' });
+      if (r.ok) clau = await r.json();
+    } catch { /* sense fitxer: obert */ }
+    if (!clau || !clau.hash) return;
+    if (localStorage.getItem(CLAU_ACCES) === clau.hash) return;
+    await new Promise(resol => {
+      const camp = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Contrasenya', 'aria-label': 'Contrasenya', required: true });
+      const boto = h('button', { type: 'submit', class: 'boto boto-primari' }, 'Entra');
+      const error = h('p', { class: 'cr-error', hidden: true });
+      const form = h('form', {
+        onsubmit: async e => {
+          e.preventDefault();
+          boto.disabled = true;
+          try {
+            if (await hashDe(camp.value, clau) === clau.hash) { localStorage.setItem(CLAU_ACCES, clau.hash); resol(); return; }
+            error.textContent = 'Contrasenya incorrecta.';
+          } catch (err) { error.textContent = err.message; }
+          error.hidden = false;
+          boto.disabled = false;
+          camp.select();
+        },
+      }, camp, boto);
+      app.replaceChildren(h('div', { class: 'cr-porta' }, h('h2', {}, 'Creador de publicacions'),
+        h('p', {}, "Eina del club per fer les imatges d'Instagram. Escriu la contrasenya (la demana la junta)."), form, error));
+      camp.focus();
+    });
+  }
+
   /* =====================================================================
      MODE NORMAL: cinc passos
      ===================================================================== */
@@ -1458,12 +1497,11 @@
       h('div', { class: 'cr-final' }, descarrega, comparteix, estatDesa),
       h('hr', { class: 'cr-separador' }),
       nova,
-      h('p', { class: 'cr-ajuda', style: 'margin-top:16px' }, ...peuSessio()),
     ];
   }
 
   async function iniciaNormal() {
-    await connectaGitHub();
+    await comprovaAcces();
     app.replaceChildren(h('p', { class: 'cr-carregant' }, 'Carregant les plantilles…'));
     const r = await fetch(FITXER_PLANTILLES, { cache: 'no-cache' });
     if (!r.ok) throw new Error("No s'han pogut carregar les plantilles (" + r.status + ')');
@@ -1480,7 +1518,7 @@
   }
 
   /* =====================================================================
-     GITHUB: entrada amb token (creador i mode disseny) i lectura i escriptura de fitxers
+     MODE DISSENY (creador.html?disseny)
      ===================================================================== */
   let token = null, sessio = null;
   async function gh(cami, opc = {}) {
@@ -1511,18 +1549,18 @@
         "<b>Generate token</b>, copia el codi (comença per <code>github_pat_</code>) i enganxa'l aquí.",
       ];
       app.replaceChildren(h('div', { class: 'cr-porta' },
-        h('h2', {}, DISSENY ? 'Mode disseny' : 'Creador de publicacions'),
-        h('p', {}, (DISSENY ? 'Per canviar les zones de text de les plantilles' : "Eina del club per fer les imatges d'Instagram. Per entrar-hi") + " cal un compte de GitHub amb permís per modificar la web. Enganxa-hi el teu token (només es guarda en aquest navegador). És el mateix per al creador, el mode disseny i el mode neteja de la galeria."),
+        h('h2', {}, 'Mode disseny'),
+        h('p', {}, "Per canviar les zones de text de les plantilles cal un compte de GitHub amb permís per modificar la web. Enganxa-hi el teu token (només es guarda en aquest navegador). Si ja el vas posar al mode neteja de la galeria, serveix el mateix."),
         h('form', { onsubmit: e => { e.preventDefault(); resol(camp.value.trim()); } }, camp, h('button', { type: 'submit', class: 'boto boto-primari' }, 'Entra')),
         missatge ? h('p', { class: 'cr-error' }, missatge) : null,
         h('details', {}, h('summary', {}, 'Com es crea el token (només el primer cop)'), h('ol', { html: passos.map(p => `<li>${p}</li>`).join('') })),
-        DISSENY ? h('p', {}, h('a', { href: 'creador.html' }, '← Torna al creador')) : null));
+        h('p', {}, h('a', { href: 'creador.html' }, '← Torna al creador'))));
       camp.focus();
     });
   }
 
-  // Fa servir el token guardat o el demana fins que és d'un compte amb permís per modificar la web
-  async function connectaGitHub() {
+  async function iniciaDisseny() {
+    $('#etiqueta-mode').hidden = false;
     token = localStorage.getItem(CLAU_TOKEN);
     let error = null;
     for (;;) {
@@ -1546,16 +1584,6 @@
       }
     }
     localStorage.setItem(CLAU_TOKEN, token);
-  }
-  const peuSessio = () => [`Connectat com a ${sessio.login} · `,
-    h('a', { href: '#', onclick: e => { e.preventDefault(); localStorage.removeItem(CLAU_TOKEN); location.reload(); } }, 'Desconnecta')];
-
-  /* =====================================================================
-     MODE DISSENY (creador.html?disseny)
-     ===================================================================== */
-  async function iniciaDisseny() {
-    $('#etiqueta-mode').hidden = false;
-    await connectaGitHub();
     // Es llegeix de GitHub (i no de la web publicada) per veure els últims canvis desats
     const { text } = await llegeixFitxer(FITXER_PLANTILLES);
     estat.plantilles = ordenaPlantilles((JSON.parse(text).plantilles || []).map(normalitzaPlantilla).filter(p => p.imatge));
@@ -1817,7 +1845,10 @@
       botoDesa, estatDesa,
       h('p', { class: 'cr-ajuda', style: 'margin-top:8px' }, 'Els canvis surten al creador en un o dos minuts. Per afegir o treure plantilles: Pages CMS → Plantilles d\'Instagram.'),
       h('hr', { class: 'cr-separador' }),
-      h('p', { class: 'cr-ajuda' }, ...peuSessio(),
+      panellContrasenya(),
+      h('hr', { class: 'cr-separador' }),
+      h('p', { class: 'cr-ajuda' }, `Connectat com a ${sessio.login} · `,
+        h('a', { href: '#', onclick: e => { e.preventDefault(); localStorage.removeItem(CLAU_TOKEN); location.reload(); } }, 'Desconnecta'),
         ' · ', h('a', { href: 'creador.html' }, 'Obre el creador')));
     posaPista();
     pinta();
@@ -1864,6 +1895,44 @@
       estatDesa.className = 'cr-estat cr-error';
       estatDesa.textContent = "No s'ha pogut desar: " + e.message;
     }
+  }
+
+  function panellContrasenya() {
+    const nova = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Contrasenya nova' });
+    const repeteix = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Repeteix-la' });
+    const missatge = h('p', { class: 'cr-estat' });
+    const boto = h('button', { type: 'submit', class: 'cr-boto-petit' }, 'Canvia la contrasenya');
+    const form = h('form', {
+      onsubmit: async e => {
+        e.preventDefault();
+        missatge.className = 'cr-estat cr-error';
+        if (nova.value.length < 6) { missatge.textContent = 'Ha de tenir 6 caràcters o més.'; return; }
+        if (nova.value !== repeteix.value) { missatge.textContent = 'Les dues contrasenyes no coincideixen.'; return; }
+        boto.disabled = true;
+        missatge.className = 'cr-estat';
+        missatge.textContent = 'Desant…';
+        try {
+          const sal = aB64(crypto.getRandomValues(new Uint8Array(16))), iteracions = 150000;
+          const dades = {
+            _nota: 'Contrasenya del creador de publicacions (creador.html). Es canvia des del mode disseny (creador.html?disseny).',
+            sal, iteracions, hash: await hashDe(nova.value, { sal, iteracions }),
+          };
+          let sha = null;
+          try { sha = (await llegeixFitxer(FITXER_CLAU)).sha; } catch (err) { if (err.status !== 404) throw err; }
+          await escriuFitxer(FITXER_CLAU, JSON.stringify(dades, null, 2) + '\n', sha, 'Creador de publicacions: canvia la contrasenya');
+          nova.value = repeteix.value = '';
+          missatge.className = 'cr-estat cr-ok';
+          missatge.textContent = 'Fet. La contrasenya nova funciona d\'aquí a un o dos minuts; tothom l\'haurà de tornar a escriure.';
+        } catch (err) {
+          missatge.className = 'cr-estat cr-error';
+          missatge.textContent = "No s'ha pogut canviar: " + err.message;
+        }
+        boto.disabled = false;
+      },
+    }, h('div', { class: 'cr-graella' }, nova, repeteix), h('div', { style: 'margin-top:8px' }, boto));
+    return h('div', {}, h('h3', { style: 'margin-top:0' }, "Contrasenya d'entrada al creador"),
+      h('p', { class: 'cr-ajuda' }, 'La demana el creador (no el mode disseny). Evita que hi entri qualsevol, però no és una protecció forta.'),
+      form, missatge);
   }
 
   /* ---------- Inici ---------- */
