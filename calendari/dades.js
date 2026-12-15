@@ -97,6 +97,7 @@ window.CALENDARI = {
     'Reus':                  'Club Natació Reus Ploms',
     'Mataró':                'Club Natació Mataró',
     'Lleida':                'Club Natació Lleida',
+    'Manresa':               'Club Natació Manresa',
     // Màster
     'CN Atlètic-Barceloneta':        'Club Natació Atlètic-Barceloneta, Barcelona',
     'CN Tarraco':                    'Club Natació Tarraco, Tarragona',
@@ -952,12 +953,12 @@ window.CALENDARI = {
       participants:'',
     },
     {
-      data:null,
-      mes:'2027-01',
+      data:'2027-01-16',
+      fins:'2027-01-17',
       categories:['master'],
       nom:"Campionat de Catalunya Màster d'Hivern (P-25m)",
       tipus:'catalunya',
-      piscina:'Per determinar',
+      piscina:'Manresa',
       participants:'',
     },
     {
