@@ -1,5 +1,18 @@
 /* FITXER GENERAT AUTOMATICAMENT per ACTUALITZAR-NOTICIES.bat. No l'editis: edita els .json. */
 window.NOTICIES = [
+  { fitxer: '20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a.json', dades: {
+  "titulo": "El passat 12 de decembre els nostres alevins van nedar a casa la 3a jornada de lliga, i…",
+  "fecha": "15/12/2026",
+  "a_la_galeria": false,
+  "imagen_miniatura": "",
+  "imagen": "/imatges/noticies/instagram/20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-1.jpg",
+  "galeria": [
+    "/imatges/noticies/instagram/20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-2.jpg",
+    "/imatges/noticies/instagram/20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-3.jpg"
+  ],
+  "contenido": "<p>🏊‍♀️ El passat 12 de decembre els nostres alevins van nedar a casa la 3a jornada de lliga, i ho van petar! 💙🧡</p><p>Proves del dia:<br>🔹 200 estils<br>🔹 400 lliure<br>🔹 50 esquena<br>🔹 Relleu 4x100 lliure</p><p>Ambient de 10, concentració màxima i un nivell que ens va deixar a la grada cridant més que a una final 📣</p><p>Diuen que nedar a casa dona avantatge… nosaltres creiem que l'aigua ja els coneix 😄🌊</p><p>Gràcies a les famílies per l'escalfor des de la grada i als entrenadors per la feina de cada dia. Seguim! 💪</p><p>I gràcies als nostres patrocinadors per fer-ho possible 🙌 coopagricoladelprat ariasclinicadental llamarada_prat</p>",
+  "instagram": "https://www.instagram.com/p/Dg9qkaVEcB8/"
+} },
   { fitxer: '20261214-dissabte-12-de-desembre-els-nostres-prebenjamins-i.json', dades: {
   "titulo": "Dissabte 12 de desembre els nostres prebenjamins i benjamins van competir a Viladecans en…",
   "fecha": "14/12/2026",
