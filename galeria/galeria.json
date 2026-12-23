@@ -1,5 +1,27 @@
 [
  {
+  "src": "imatges/noticies/instagram/20261223-bon-nadal-familia-2.jpg",
+  "mini": "noticies/instagram-20261223-bon-nadal-familia-2.webp",
+  "tipus": "foto",
+  "w": 1080,
+  "h": 1440,
+  "seccio": "noticia",
+  "n": "20261223-bon-nadal-familia",
+  "data": "2026-12-23T12:00:00",
+  "bytes": 318993
+ },
+ {
+  "src": "imatges/noticies/instagram/20261223-bon-nadal-familia-1.jpg",
+  "mini": "noticies/instagram-20261223-bon-nadal-familia-1.webp",
+  "tipus": "foto",
+  "w": 1080,
+  "h": 1440,
+  "seccio": "noticia",
+  "n": "20261223-bon-nadal-familia",
+  "data": "2026-12-23T12:00:00",
+  "bytes": 238118
+ },
+ {
   "src": "imatges/noticies/instagram/20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-3.jpg",
   "mini": "noticies/instagram-20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-3.webp",
   "tipus": "foto",
@@ -493,17 +515,6 @@
   "n": "20261030-avui-hem-canviat-el-ritme-habitual-dentrenament-per-una-tard",
   "data": "2026-10-30T12:00:00",
   "bytes": 194295
- },
- {
-  "src": "imatges/noticies/instagram/20261028-el-cnprat-vol-expressar-el-seu-mes-sentit-condol-a-les-famil-1.jpg",
-  "mini": "noticies/instagram-20261028-el-cnprat-vol-expressar-el-seu-mes-sentit-condol-a-les-famil-1.webp",
-  "tipus": "foto",
-  "w": 960,
-  "h": 1280,
-  "seccio": "noticia",
-  "n": "20261028-el-cnprat-vol-expressar-el-seu-mes-sentit-condol-a-les-famil",
-  "data": "2026-10-28T12:00:00",
-  "bytes": 58721
  },
  {
   "src": "imatges/noticies/instagram/20261025-orgullosos-dels-nostres-nedadors-1.jpg",
