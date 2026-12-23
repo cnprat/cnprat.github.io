@@ -1,5 +1,38 @@
 [
  {
+  "src": "imatges/noticies/instagram/20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-3.jpg",
+  "mini": "noticies/instagram-20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-3.webp",
+  "tipus": "foto",
+  "w": 1080,
+  "h": 1440,
+  "seccio": "noticia",
+  "n": "20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a",
+  "data": "2026-12-15T12:00:00",
+  "bytes": 382864
+ },
+ {
+  "src": "imatges/noticies/instagram/20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-2.jpg",
+  "mini": "noticies/instagram-20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-2.webp",
+  "tipus": "foto",
+  "w": 1080,
+  "h": 1440,
+  "seccio": "noticia",
+  "n": "20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a",
+  "data": "2026-12-15T12:00:00",
+  "bytes": 375142
+ },
+ {
+  "src": "imatges/noticies/instagram/20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-1.jpg",
+  "mini": "noticies/instagram-20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a-1.webp",
+  "tipus": "foto",
+  "w": 1080,
+  "h": 1440,
+  "seccio": "noticia",
+  "n": "20261215-el-passat-12-de-decembre-els-nostres-alevins-van-nedar-a",
+  "data": "2026-12-15T12:00:00",
+  "bytes": 327489
+ },
+ {
   "fitxer": "dsc-0154.jpg",
   "mini": "dsc-0154.webp",
   "tipus": "foto",
