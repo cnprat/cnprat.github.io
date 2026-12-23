@@ -102,8 +102,11 @@
   function targeta(n) {
     const img = rutaImatge(n.imagen_miniatura || n.imagen);
     const media = img
-      ? `<img class="targeta-img" src="${esc(img)}" alt="" loading="lazy">`
-      : `<div class="sense-img" aria-hidden="true">${tr(T.club)}</div>`;
+      // Recuadre 3:4 (1080×1440, format d'Instagram). Si la foto té una proporció prou diferent (quadrada,
+      // horitzontal...), es mostra sencera damunt d'un fons difuminat de la mateixa foto.
+      ? `<div class="noticia-miniatura" style="--img:url(&quot;${esc(new URL(img, location.href).href)}&quot;)"><img src="${esc(img)}" alt="" loading="lazy"
+          onload="this.parentNode.classList.toggle('ajusta',Math.abs(this.naturalWidth/this.naturalHeight-.75)>.1)"></div>`
+      : `<div class="sense-img noticia-reserva" aria-hidden="true">${tr(T.club)}</div>`;
     return `<a class="targeta" href="${ARREL}noticies.html?n=${encodeURIComponent(n.id)}">
       ${media}
       <div class="targeta-cos">
