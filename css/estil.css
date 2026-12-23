@@ -752,6 +752,35 @@ html[lang="en"] body [lang]:not([lang="en"]){display:none!important}
 .rec-nom:hover{color:var(--taronja-text);text-decoration-color:currentColor}
 .rec-sep{color:var(--gris)}
 .rec-on{display:block;font-size:.85rem;color:var(--gris)}
+.rec-on .rec-nom{font-weight:600;color:var(--gris)}
+/* Registre de canvis dels rècords (records-canvis.html) */
+.cv-nota{margin:-6px 0 14px;font-size:1rem;color:var(--tinta)}
+.cv-canvi{padding:12px 18px;border-top:1px solid var(--aigua)}
+.cv-canvi:first-child{border-top:0}
+.cv-cap{display:flex;align-items:baseline;gap:12px}
+.cv-prova{font-family:var(--font-titol);font-size:1.05rem;color:var(--blau-fosc)}
+.cv-prova strong{font-weight:600}
+.cv-prova .rec-context{display:block;font-family:var(--font-text);font-size:.85rem;color:var(--gris)}
+.cv-tipus{flex:none;width:8rem;box-sizing:border-box;text-align:center;font-family:var(--font-titol);font-weight:600;font-size:.72rem;line-height:1.6;text-transform:uppercase;letter-spacing:.05em;padding:0 8px;border-radius:999px;background:var(--aigua);color:var(--blau-fosc)}
+.cv-tipus.cv-nou,.cv-tipus.cv-afegit{background:var(--taronja-boto);color:#fff}
+.cv-tipus.cv-eliminat{background:#f3d6d6;color:#8a1c1c}
+.cv-qui{margin:6px 0 0 calc(8rem + 12px);font-weight:700;font-size:.95rem}
+.cv-camps{margin:6px 0 0 calc(8rem + 12px);display:grid;gap:2px}
+.cv-camp{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;font-size:.92rem}
+.cv-camp dt{color:var(--gris)}
+.cv-camp dd{margin:0}
+.cv-camp del{color:var(--gris)}
+.cv-camp ins{text-decoration:none;font-weight:700}
+.cv-fletxa{color:var(--gris)}
+@media (max-width:640px){
+  .cv-cap{flex-direction:column;gap:4px}
+  .cv-tipus{width:auto}
+  .cv-qui,.cv-camps{margin-left:0}
+}
+/* Rècord compartit: cada persona amb el seu lloc i la seva data */
+.rec-compartit{display:block;font-family:var(--font-titol);font-weight:600;font-size:.72rem;line-height:1.5;text-transform:uppercase;letter-spacing:.05em;color:var(--gris);margin-bottom:2px;cursor:help}
+.rec-persona{display:block}
+.rec-persona+.rec-persona{margin-top:4px}
 .rec-nou{display:inline-block;vertical-align:1px;margin-left:4px;font-family:var(--font-titol);font-weight:600;font-size:.72rem;line-height:1.5;text-transform:uppercase;letter-spacing:.05em;padding:0 8px;border-radius:999px;background:var(--taronja-boto);color:#fff}
 /* Resultats de la cerca: una llista per persona, una fila per rècord */
 .rec-llista-cerca .rec-fila:first-child{border-top:0}

@@ -1,8 +1,10 @@
 """Exporta els rècords del club (dades/records.js, ja corregits) a un Excel consolidat.
 
 Tres pestanyes: Másters, Resto de categorías i Campeonatos másters.
-Ús:  python records/exportar_excel.py [fitxer.xlsx]
+Ús:  python records/exportar_excel.py [fitxer.xlsx] [--sobreescriu]
 Per defecte desa records/Records CN Prat.xlsx (no es puja al web: vegeu .gitignore).
+Aquest Excel és la font de la web (importar_excel.py): si ja existeix, no el
+trepitja si no s'hi posa --sobreescriu.
 """
 import json
 import sys
@@ -15,7 +17,8 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 ARREL = Path(__file__).resolve().parent.parent
-SORTIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else ARREL / 'records' / 'Records CN Prat.xlsx'
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+SORTIDA = Path(ARGS[0]) if ARGS else ARREL / 'records' / 'Records CN Prat.xlsx'
 
 # Colors de la web (css/estil.css)
 BLAU_NIT, BLAU, TARONJA, TINTA, GRIS = '00245C', '0049AB', 'FD6F02', '0F1E3A', '55657E'
@@ -146,8 +149,15 @@ def full_records(ws, records, grup, fonts):
             quan = date.fromisoformat(r['data']) if r.get('data') else r.get('dataText')
             nou = isinstance(quan, date) and quan >= inici
 
+        lloc = r.get('lloc', '')
+        if r.get('compartit'):
+            # Rècord compartit: lloc i data de cada persona, separats per " / " (així el llegeix importar_excel.py)
+            cp = r['compartit']
+            lloc = ' / '.join(p.get('lloc', '') for p in cp)
+            quan = ' / '.join('/'.join(reversed(p['data'].split('-'))) if p.get('data') else p.get('dataText', '') for p in cp)
+            nou = any(p.get('data', '') >= inici.isoformat() for p in cp)
         valors = [SEXES[r['sexe']], f'{r["piscina"]} m', nom_prova(r), nom_cat(r), r['seg'] / 86400,
-                  r.get('nota', ''), ', '.join(r['noms']), r.get('lloc', ''), quan]
+                  r.get('nota', ''), ', '.join(r['noms']), lloc, quan]
         for col, v in enumerate(valors, 1):
             c = ws.cell(fila, col, v if v != '' else None)
             c.font = Font(name=FONT, size=10, color=TINTA)
@@ -236,6 +246,10 @@ def configura_impressio(ws, n):
 
 
 def main():
+    # L'Excel consolidat és ara la font dels rècords (importar_excel.py): no es trepitja sense voler
+    if SORTIDA.exists() and '--sobreescriu' not in sys.argv:
+        sys.exit(f'{SORTIDA} ja existeix i pot tenir correccions fetes a mà.\n'
+                 f'Per tornar-lo a crear igualment:  python records/exportar_excel.py --sobreescriu')
     d = carrega()
     wb = Workbook()
     ws = wb.active

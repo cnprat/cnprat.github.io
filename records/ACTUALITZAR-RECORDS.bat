@@ -1,9 +1,12 @@
 @echo off
-rem Genera dades\records.js a partir dels Excel de records\excel\ (vegeu COM-ACTUALITZAR.md)
-python -c "import xlrd" 2>nul || python -m pip install --quiet xlrd
-python "%~dp0generar_records.py"
-python -c "import openpyxl" 2>nul || python -m pip install --quiet openpyxl
-python "%~dp0exportar_excel.py"
+rem Genera dades\records.js a partir de records\Records CN Prat.xlsx (vegeu COM-ACTUALITZAR.md)
+set PY=python
+where py >nul 2>nul && set PY=py
+%PY% -c "import openpyxl" 2>nul || %PY% -m pip install --quiet openpyxl
+echo Que has canviat? (sortira al registre de canvis; Intro per deixar-ho en blanc)
+set NOTA=
+set /p NOTA=^>
+%PY% "%~dp0importar_excel.py" --nota "%NOTA%"
 echo.
-echo Revisa records\revisio.txt i, si tot va be, fes commit i push.
+echo Obre records.html per comprovar-ho i, si tot va be, fes commit i push.
 pause

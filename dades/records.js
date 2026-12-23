@@ -1,11 +1,11 @@
 /* =====================================================================
    RÈCORDS DEL CLUB · FITXER GENERAT: no l'editis a mà.
-   Es crea amb records/generar_records.py a partir dels Excel de
-   records/excel/ (vegeu records/COM-ACTUALITZAR.md).
+   Es crea amb records/importar_excel.py a partir de
+   records/Records CN Prat.xlsx (vegeu records/COM-ACTUALITZAR.md).
    ===================================================================== */
 window.RECORDS = {
 "fonts":{"base": {"fitxer": "TABLA DE RECORDS4 15-11-2026.xls", "data": "2026-11-15"}, "master": {"fitxer": "Records 29-11-26.xls", "data": "2026-11-29"}},
-"equip":[{"camp": "esp-hivern", "pos": 57, "punts": 200, "lloc": "Pontevedra", "any": 2011}, {"camp": "esp-estiu", "pos": 76, "punts": 118, "lloc": "Zaragoza", "any": 2015}, {"camp": "cat-estiu", "pos": 12, "or": 8, "plata": 8, "bronze": 7, "lloc": "Sabadell", "any": 2016}, {"camp": "cat-hivern", "pos": 21, "or": 6, "plata": 9, "bronze": 5, "lloc": "Horta", "any": 2019}, {"camp": "esp-ao", "pos": 8, "punts": 54, "lloc": "Banyoles", "any": 2016}, {"camp": "esp-fons", "pos": 34, "punts": 54, "lloc": "Mendizorrotza", "any": 2019}, {"camp": "cat-fons", "pos": 5, "or": 1, "lloc": "El Prat", "any": 2019}, {"camp": "cat-ao", "pos": 4, "plata": 2, "bronze": 3, "lloc": "Amposta", "any": 2026}],
+"equip":[{"camp": "esp-hivern", "pos": 57, "punts": 200, "lloc": "Pontevedra", "any": 2011}, {"camp": "esp-estiu", "pos": 76, "punts": 118, "lloc": "Zaragoza", "any": 2015}, {"camp": "cat-hivern", "pos": 21, "or": 6, "plata": 9, "bronze": 5, "lloc": "Horta", "any": 2019}, {"camp": "cat-estiu", "pos": 12, "or": 8, "plata": 8, "bronze": 7, "lloc": "Sabadell", "any": 2016}, {"camp": "esp-ao", "pos": 8, "punts": 54, "lloc": "Banyoles", "any": 2016}, {"camp": "cat-ao", "pos": 4, "plata": 2, "bronze": 3, "lloc": "Amposta", "any": 2026}, {"camp": "esp-fons", "pos": 34, "punts": 54, "lloc": "Mendizorrotza", "any": 2019}, {"camp": "cat-fons", "pos": 5, "or": 1, "lloc": "El Prat", "any": 2019}],
 "records":[
 {"grup":"base","sexe":"F","piscina":25,"estil":"lliure","dist":50,"cat":"9","noms":["Marta Pérez"],"temps":"37.08","seg":37.08,"lloc":"Viladecans","data":"2008-12-20"},
 {"grup":"base","sexe":"F","piscina":25,"estil":"lliure","dist":50,"cat":"10","noms":["Alba Pérez"],"temps":"34.40","seg":34.4,"lloc":"El Prat","data":"2004-11-20"},
@@ -84,7 +84,7 @@ window.RECORDS = {
 {"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"11","noms":["Montse Torres"],"temps":"1:21.59","seg":81.59,"data":"1996-11-30"},
 {"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"12","noms":["Alba Pérez"],"temps":"1:15.57","seg":75.57,"lloc":"Sant Boi","data":"2006-12-16"},
 {"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"13","noms":["Alba Martín Martín"],"temps":"1:11.20","seg":71.2,"lloc":"Igualada","data":"2016-06-18"},
-{"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"14","noms":["Leyre Molina Martín"],"temps":"1:10.30","seg":70.3,"lloc":"Viladecans","data":"1986-06-08"},
+{"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"14","noms":["Leyre Molina Martín"],"temps":"1:10.30","seg":70.3,"lloc":"Viladecans","data":"2024-06-08"},
 {"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"15","noms":["Leyre Chueca"],"temps":"1:10.45","seg":70.45,"lloc":"Sabadell","data":"1999-11-30"},
 {"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"16","noms":["Adriana Quintanilla"],"temps":"1:16.52","seg":76.52,"lloc":"El Prat","data":"2006-01-21"},
 {"grup":"base","sexe":"F","piscina":25,"estil":"esquena","dist":100,"cat":"17","noms":["Alejandra Manzanas Garrido"],"temps":"1:16.65","seg":76.65,"lloc":"Esplugues","data":"2022-04-30"},
@@ -257,7 +257,7 @@ window.RECORDS = {
 {"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"9","noms":["Ester Godall"],"temps":"1:39.29","seg":99.29,"data":"1996-11-18"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"10","noms":["Marta Pérez"],"temps":"1:32.21","seg":92.21,"lloc":"Barcelona","data":"2009-06-27"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"11","noms":["Vinyet Villena Ruiz"],"temps":"1:22.63","seg":82.63,"lloc":"Cornellà","data":"2026-06-06"},
-{"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"12","noms":["Leyre Chueca"],"temps":"1:16.93","seg":76.93,"lloc":"Cornellà","data":"2000-06-03"},
+{"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"12","noms":["Leyre Chueca"],"temps":"1:16.93","seg":76.93,"lloc":"Cornellà","data":"1996-06-03"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"13","noms":["Alba Martín Martín"],"temps":"1:13.51","seg":73.51,"lloc":"Barcelona","data":"2016-07-07"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"14","noms":["Leyre Molina Martín"],"temps":"1:14.28","seg":74.28,"lloc":"Terrassa","data":"2024-07-26"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"esquena","dist":100,"cat":"15","noms":["Leyre Chueca"],"temps":"1:10.45","seg":70.45,"lloc":"Sabadell","data":"1999-11-30"},
@@ -315,7 +315,7 @@ window.RECORDS = {
 {"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":100,"cat":"13","noms":["Alba Martín Martín"],"temps":"1:18.47","seg":78.47,"lloc":"Reus","data":"2016-06-12"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":100,"cat":"14","noms":["María Zazo"],"temps":"1:12.34","seg":72.34,"lloc":"Sabadell","data":"1999-05-30"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":100,"cat":"15","noms":["Irene Sola Calleja"],"temps":"1:12.54","seg":72.54,"lloc":"Tarragona","data":"2026-06-26"},
-{"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":100,"cat":"16","noms":["Daniela Barquero de la Iglesia"],"temps":"1:32.97","seg":92.97,"lloc":"Barcelona","dataText":"01/02024"},
+{"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":100,"cat":"16","noms":["Daniela Barquero de la Iglesia"],"temps":"1:32.97","seg":92.97,"lloc":"Barcelona","data":"2024-02-01"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":100,"cat":"abs","noms":["María Zazo"],"temps":"1:12.34","seg":72.34,"lloc":"Sabadell","data":"1999-05-30"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":200,"cat":"11","noms":["Irene Sola Calleja"],"temps":"3:34.63","seg":214.63,"lloc":"Reus","data":"2022-06-18"},
 {"grup":"base","sexe":"F","piscina":50,"estil":"papallona","dist":200,"cat":"12","noms":["Irene Sola Calleja"],"temps":"3:12.64","seg":192.64,"lloc":"Picornell","data":"2023-06-17"},
@@ -477,7 +477,7 @@ window.RECORDS = {
 {"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":100,"cat":"15","noms":["Alejandro Pascual Fuentes"],"temps":"1:02.55","seg":62.55,"lloc":"Barcelona","data":"2025-06-01"},
 {"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":100,"cat":"16","noms":["Alejandro Pascual Fuentes"],"temps":"1:01.57","seg":61.57,"lloc":"Lloret de Mar","data":"2026-05-09"},
 {"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":100,"cat":"17","noms":["Adrián Blanco Alba"],"temps":"1:02.85","seg":62.85,"lloc":"Igualada","data":"2016-06-18"},
-{"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":100,"cat":"18","noms":["Pau Martí Prieto","Guzmán Castilla Estrada"],"temps":"1:05.43","seg":65.43,"lloc":"Viladecans / Eivissa","dataText":"06-2022 /04-2023"},
+{"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":100,"cat":"18","noms":["Pau Martí Prieto","Guzmán Castilla Estrada"],"temps":"1:05.43","seg":65.43,"compartit":[{"nom":"Pau Martí Prieto","lloc":"Viladecans","data":"2022-06"},{"nom":"Guzmán Castilla Estrada","lloc":"Eivissa","data":"2023-04"}]},
 {"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":100,"cat":"abs","noms":["Fidel Gonfaus"],"temps":"58.70","seg":58.7,"lloc":"El Prat","data":"2006-11-04"},
 {"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":200,"cat":"12","noms":["Alan Bartoli"],"temps":"3:08.18","seg":188.18,"data":"1994-04-16"},
 {"grup":"base","sexe":"M","piscina":25,"estil":"papallona","dist":200,"cat":"13","noms":["Jan Paulet Martínez"],"temps":"2:37.94","seg":157.94,"lloc":"L'Hospitalet","data":"2014-04-08"},
@@ -623,7 +623,7 @@ window.RECORDS = {
 {"grup":"base","sexe":"M","piscina":50,"estil":"braca","dist":200,"cat":"15","noms":["Joan Sánchez Marchán"],"temps":"2:43.03","seg":163.03,"lloc":"Tarragona","data":"2024-06-26"},
 {"grup":"base","sexe":"M","piscina":50,"estil":"braca","dist":200,"cat":"16","noms":["Guzmán Castilla Estrada"],"temps":"2:53.46","seg":173.46,"lloc":"Tarragona","data":"2021-07-01"},
 {"grup":"base","sexe":"M","piscina":50,"estil":"braca","dist":200,"cat":"17","noms":["Martín Ferrer Cedillo"],"temps":"2:48.85","seg":168.85,"lloc":"CN Barcelona","data":"2023-06-18"},
-{"grup":"base","sexe":"M","piscina":50,"estil":"braca","dist":200,"cat":"18","noms":["Martín Ferrer Cedillo"],"temps":"1:41.99","seg":101.99,"lloc":"Mataró","data":"2024-06-05"},
+{"grup":"base","sexe":"M","piscina":50,"estil":"braca","dist":200,"cat":"18","noms":["Martín Ferrer Cedillo"],"temps":"2:41.99","seg":161.99,"lloc":"Mataró","data":"2024-06-05"},
 {"grup":"base","sexe":"M","piscina":50,"estil":"braca","dist":200,"cat":"abs","noms":["Miguel Ángel Caicedo Cajiao"],"temps":"2:30.45","seg":150.45,"lloc":"Mataró","data":"2026-07-02"},
 {"grup":"base","sexe":"M","piscina":50,"estil":"papallona","dist":50,"cat":"9","noms":["Adrián Burgueño Rubio"],"temps":"47.11","seg":47.11,"lloc":"Reus Ploms","data":"2025-06-13"},
 {"grup":"base","sexe":"M","piscina":50,"estil":"papallona","dist":50,"cat":"10","noms":["David Rubio Rodríguez"],"temps":"40.62","seg":40.62,"lloc":"Tarragona","data":"2022-06-26"},
@@ -856,8 +856,8 @@ window.RECORDS = {
 {"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":1500,"cat":"60","noms":["Susana Bria"],"temps":"30:50.00","seg":1850.0,"lloc":"Mataró","any":2019},
 {"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"25","noms":["Alba de la Rocha"],"temps":"40:31.54","seg":2431.54,"lloc":"Mataró","any":2016},
 {"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"30","noms":["Alba de la Rocha"],"temps":"41:46.45","seg":2506.45,"lloc":"Mendizorrotza","any":2019},
-{"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"35","noms":["Lidia Joaquín"],"temps":"59:25.4","seg":3565.4,"lloc":"Amposta","any":2026},
-{"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"40","noms":["Marta Torredemer"],"temps":"1:03:20.4","seg":3800.4},
+{"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"35","noms":["Lidia Joaquín"],"temps":"59:25.40","seg":3565.4,"lloc":"Amposta","any":2026},
+{"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"40","noms":["Marta Torredemer"],"temps":"1:03:20.40","seg":3800.4},
 {"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"45","noms":["Marta Galbas"],"temps":"50:25.70","seg":3025.7,"lloc":"Banyoles","any":2016},
 {"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"50","noms":["Isabel Martín"],"temps":"1:09:09.70","seg":4149.7,"lloc":"Banyoles","any":2017},
 {"grup":"master","sexe":"F","piscina":50,"estil":"lliure","dist":3000,"cat":"55","noms":["Susana Bria"],"temps":"1:09:19.50","seg":4159.5,"lloc":"Banyoles","any":2017},
@@ -1136,12 +1136,12 @@ window.RECORDS = {
 {"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":1500,"cat":"50","noms":["Jordi Burgueño"],"temps":"21:34.43","seg":1294.43,"lloc":"Mataró","any":2022},
 {"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":1500,"cat":"60","noms":["Jesús Horas"],"temps":"28:06.24","seg":1686.24,"lloc":"Mataró","any":2019},
 {"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"25","noms":["Daniel Gómez"],"temps":"47:45.00","seg":2865.0,"lloc":"Banyoles","any":2017},
-{"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"30","noms":["Pedro Campos"],"temps":"45:25","seg":2725,"lloc":"Banyoles","any":2014},
+{"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"30","noms":["Pedro Campos"],"temps":"45:25.00","seg":2725.0,"lloc":"Banyoles","any":2014},
 {"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"35","noms":["Pedro Campos"],"temps":"49:21.60","seg":2961.6,"lloc":"Banyoles","any":2016},
 {"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"40","noms":["Jordi Carrillo"],"temps":"44:55.50","seg":2695.5,"lloc":"Banyoles","any":2017},
-{"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"45","noms":["José A. Álvarez"],"temps":"47:12.6","seg":2832.6,"lloc":"Banyoles","any":2022},
+{"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"45","noms":["José A. Álvarez"],"temps":"47:12.60","seg":2832.6,"lloc":"Banyoles","any":2022},
 {"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"50","noms":["Jordi Burgueño"],"temps":"44:28.59","seg":2668.59,"lloc":"Mataró","any":2022},
-{"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"55","noms":["Javier J. Sieiro"],"temps":"50:04.7","seg":3004.7,"lloc":"Amposta","any":2026},
+{"grup":"master","sexe":"M","piscina":50,"estil":"lliure","dist":3000,"cat":"55","noms":["Javier J. Sieiro"],"temps":"50:04.70","seg":3004.7,"lloc":"Amposta","any":2026},
 {"grup":"master","sexe":"M","piscina":50,"estil":"esquena","dist":50,"cat":"pre","noms":["Rubén Martínez"],"temps":"32.48","seg":32.48,"lloc":"Santa Cruz de Tenerife","any":2008},
 {"grup":"master","sexe":"M","piscina":50,"estil":"esquena","dist":50,"cat":"25","noms":["Adrià Martínez"],"temps":"31.32","seg":31.32,"lloc":"Sant Jordi","any":2010},
 {"grup":"master","sexe":"M","piscina":50,"estil":"esquena","dist":50,"cat":"30","noms":["Rubén Martínez"],"temps":"33.67","seg":33.67,"lloc":"Terrassa","any":2018},

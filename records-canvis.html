@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ca"
+  data-titol-es="Récords del club: registro de cambios | Club Natació Prat" data-titol-en="Club records: changelog | Club Natació Prat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Rècords del club: registre de canvis | Club Natació Prat</title>
+<meta name="theme-color" content="#003179">
+<link rel="icon" href="imatges/logo/favicon.png">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tipografies.css">
+<link rel="stylesheet" href="css/estil.css">
+<script src="js/idioma.js"></script>
+<script src="js/pagines.js"></script>
+</head>
+<body>
+<script src="js/config.js"></script>
+<script src="js/comu.js"></script>
+
+<!-- Pàgina sense enllaços al menú (només amb l'adreça directa). Les dades són a dades/records-canvis.js,
+     que escriu records/importar_excel.py cada vegada que es publiquen els rècords (vegeu records/COM-ACTUALITZAR.md) -->
+<main id="contingut">
+  <header class="cap-pagina">
+    <div class="contenidor">
+      <p class="molla"><a href="records.html"><span lang="ca">Rècords del club</span><span lang="es">Récords del club</span><span lang="en">Club records</span></a></p>
+      <h1 lang="ca">Registre de canvis</h1><h1 lang="es">Registro de cambios</h1><h1 lang="en">Changelog</h1>
+      <p lang="ca">Què ha canviat cada vegada que s'han publicat els rècords del club.</p>
+      <p lang="es">Qué ha cambiado cada vez que se han publicado los récords del club.</p>
+      <p lang="en">What changed each time the club records were published.</p>
+    </div>
+    <div class="onada" aria-hidden="true"></div>
+  </header>
+
+  <section class="seccio">
+    <div class="contenidor" id="canvis"></div>
+  </section>
+</main>
+
+<script src="dades/records-canvis.js"></script>
+<script>
+(function () {
+  const tr = window.tr;
+  const esc = s => (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const I = (ca, es, en) => ({ca, es, en});
+  const ENTRADES = window.RECORDS_CANVIS || [];
+
+  const T = {
+    cap: I('Encara no hi ha cap canvi registrat.', 'Todavía no hay ningún cambio registrado.', 'No changes recorded yet.'),
+    canvis: n => tr(n === 1 ? I('1 canvi', '1 cambio', '1 change') : I(`${n} canvis`, `${n} cambios`, `${n} changes`)),
+    nou: I('Rècord nou', 'Récord nuevo', 'New record'),
+    afegit: I('Afegit', 'Añadido', 'Added'),
+    corregit: I('Corregit', 'Corregido', 'Corrected'),
+    eliminat: I('Eliminat', 'Eliminado', 'Removed'),
+    abans: I('Abans', 'Antes', 'Before'),
+    temps: I('Temps', 'Tiempo', 'Time'),
+    noms: I('Nedador/a', 'Nadador/a', 'Swimmer'),
+    lloc: I('Lloc', 'Lugar', 'Place'),
+    data: I('Data', 'Fecha', 'Date'),
+    nota: I('Anotació', 'Anotación', 'Note'),
+    base: I('Base i absoluts', 'Base y absolutos', 'Age group & open'),
+    master: I('Màsters', 'Másters', 'Masters'),
+    M: I('Masculí', 'Masculino', 'Men'), F: I('Femení', 'Femenino', 'Women'), X: I('Mixt', 'Mixto', 'Mixed'),
+    equip: I('Classificació per equips', 'Clasificación por equipos', 'Team result'),
+    pos: I('Posició', 'Puesto', 'Place'), punts: I('Punts', 'Puntos', 'Points'),
+    or: I('Or', 'Oro', 'Gold'), plata: I('Plata', 'Plata', 'Silver'), bronze: I('Bronze', 'Bronce', 'Bronze'),
+    any: I('Any', 'Año', 'Year'),
+  };
+  const NOM_ESTIL = {
+    lliure: I('lliure', 'libre', 'freestyle'), esquena: I('esquena', 'espalda', 'backstroke'),
+    braca: I('braça', 'braza', 'breaststroke'), papallona: I('papallona', 'mariposa', 'butterfly'),
+    estils: I('estils', 'estilos', 'IM'),
+  };
+  const CAMPIONATS = {
+    'esp-hivern': I("Campionat d'Espanya d'hivern", 'Campeonato de España de invierno', 'Spanish Winter Championships'),
+    'esp-estiu': I("Campionat d'Espanya d'estiu", 'Campeonato de España de verano', 'Spanish Summer Championships'),
+    'cat-hivern': I("Campionat de Catalunya d'hivern", 'Campeonato de Cataluña de invierno', 'Catalan Winter Championships'),
+    'cat-estiu': I("Campionat de Catalunya d'estiu", 'Campeonato de Cataluña de verano', 'Catalan Summer Championships'),
+    'esp-ao': I("Campionat d'Espanya d'aigües obertes", 'Campeonato de España de aguas abiertas', 'Spanish Open Water Championships'),
+    'cat-ao': I("Campionat de Catalunya d'aigües obertes", 'Campeonato de Cataluña de aguas abiertas', 'Catalan Open Water Championships'),
+    'esp-fons': I("Campionat d'Espanya de fons", 'Campeonato de España de fondo', 'Spanish Long Distance Championships'),
+    'cat-fons': I('Campionat de Catalunya de fons', 'Campeonato de Cataluña de fondo', 'Catalan Long Distance Championships'),
+  };
+
+  const dataText = r => r.data ? r.data.split('-').reverse().join('/') : (r.dataText || (r.any ? String(r.any) : ''));
+  const nomCat = c => c.grup === 'master'
+    ? (c.cat === 'pre' ? tr(I('Pre-màster', 'Pre-máster', 'Pre-masters')) : '+' + c.cat)
+    : (c.cat === 'abs' ? tr(I('Absolut', 'Absoluto', 'Open')) : tr(I(`${c.cat} anys`, `${c.cat} años`, `Age ${c.cat}`)));
+  const nomProva = c => `${c.relleu ? '4×' : ''}${c.dist} m ${tr(NOM_ESTIL[c.estil])}`;
+
+  // Camps que es mostren d'un rècord (els rècords compartits, amb el lloc i la data de cada persona)
+  function camps(r) {
+    if (!r) return {};
+    const cp = r.compartit;
+    return {
+      temps: r.temps,
+      noms: (cp ? cp.map(p => p.nom) : r.noms || []).join(', '),
+      lloc: cp ? cp.map(p => p.lloc || '').join(' / ') : (r.lloc || ''),
+      data: cp ? cp.map(dataText).join(' / ') : dataText(r),
+      nota: r.nota || '',
+    };
+  }
+  const campsEquip = e => !e ? {} : Object.fromEntries(['pos', 'punts', 'or', 'plata', 'bronze', 'lloc', 'any']
+    .map(k => [k, e[k] == null ? '' : String(e[k])]));
+
+  // Rècord nou: temps més ràpid i data posterior. La resta de canvis d'un rècord que ja hi era, correccions.
+  function tipus(c) {
+    if (!c.abans) return c.equip ? 'afegit' : 'nou';
+    if (!c.ara) return 'eliminat';
+    const s = r => r.compartit ? r.compartit.map(p => p.data || '').sort().pop() : (r.data || String(r.any || ''));
+    return !c.equip && segons(c.ara.temps) < segons(c.abans.temps) && s(c.ara) > s(c.abans) ? 'nou' : 'corregit';
+  }
+  const segons = t => String(t || '').split(':').reduce((acc, x) => acc * 60 + parseFloat(x), 0);
+
+  function canvi(c) {
+    const t = tipus(c);
+    const titol = c.equip
+      ? `${esc(tr(T.equip))} · ${esc(CAMPIONATS[c.equip] ? tr(CAMPIONATS[c.equip]) : c.equip)}`
+      : `<strong>${esc(nomProva(c))}</strong> · ${esc(nomCat(c))}`;
+    const context = c.equip ? tr(T.master) : [tr(T[c.grup]), tr(T[c.sexe]), `${c.piscina} m`].join(' · ');
+    const a = c.equip ? campsEquip(c.abans) : camps(c.abans);
+    const n = c.equip ? campsEquip(c.ara) : camps(c.ara);
+    const claus = [...new Set([...Object.keys(n), ...Object.keys(a)])];
+    // Del que ha canviat: abans → ara. D'un rècord afegit o eliminat: tot el que té.
+    const files = claus.filter(k => t === 'nou' && !c.abans || t === 'afegit' || t === 'eliminat' ? (n[k] || a[k]) : a[k] !== n[k]).map(k => {
+      const nomCamp = tr(T[k]);
+      if (t === 'eliminat') return `<div class="cv-camp"><dt>${esc(nomCamp)}</dt><dd><del>${esc(a[k])}</del></dd></div>`;
+      if (!c.abans) return `<div class="cv-camp"><dt>${esc(nomCamp)}</dt><dd><ins>${esc(n[k])}</ins></dd></div>`;
+      return `<div class="cv-camp"><dt>${esc(nomCamp)}</dt><dd>${a[k] ? `<del title="${esc(tr(T.abans))}">${esc(a[k])}</del> <span class="cv-fletxa" aria-hidden="true">→</span> ` : ''}<ins>${esc(n[k]) || '—'}</ins></dd></div>`;
+    }).join('');
+    // Perquè se sàpiga de qui és el rècord si no ha canviat el nom
+    const qui = !c.equip && c.abans && c.ara && a.noms === n.noms ? `<p class="cv-qui">${esc(n.noms)}</p>` : '';
+    return `<li class="cv-canvi">
+      <div class="cv-cap"><span class="cv-tipus cv-${t}">${esc(tr(T[t]))}</span>
+        <span class="cv-prova">${titol}<span class="rec-context">${esc(context)}</span></span></div>
+      ${qui}<dl class="cv-camps">${files}</dl>
+    </li>`;
+  }
+
+  const dataLlarga = d => new Date(d + 'T12:00:00').toLocaleDateString({ca: 'ca-ES', es: 'es-ES', en: 'en-GB'}[document.documentElement.lang] || 'ca-ES', {day: 'numeric', month: 'long', year: 'numeric'});
+  const contenidor = document.getElementById('canvis');
+  contenidor.innerHTML = !ENTRADES.length ? `<p class="rec-resum">${esc(tr(T.cap))}</p>` : ENTRADES.map(e => `
+    <section class="rec-estil cv-entrada">
+      <h2>${esc(dataLlarga(e.data))} <small>${esc(T.canvis(e.canvis.length))}</small></h2>
+      ${e.nota ? `<p class="cv-nota">${esc(e.nota)}</p>` : ''}
+      <div class="rec-prova"><ol class="rec-files cv-llista">${e.canvis.map(canvi).join('')}</ol></div>
+    </section>`).join('');
+})();
+</script>
+</body>
+</html>

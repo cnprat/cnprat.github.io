@@ -19,7 +19,7 @@
 <script src="js/config.js"></script>
 <script src="js/comu.js"></script>
 
-<!-- Les dades són a dades/records.js, que es genera a partir dels Excel (vegeu records/COM-ACTUALITZAR.md) -->
+<!-- Les dades són a dades/records.js, que es genera a partir de l'Excel consolidat (vegeu records/COM-ACTUALITZAR.md) -->
 <main id="contingut">
   <header class="cap-pagina">
     <div class="contenidor">
@@ -85,6 +85,9 @@
     or: I('or', 'oro', 'gold'), plata: I('plata', 'plata', 'silver'), bronze: I('bronze', 'bronce', 'bronze'),
     actualitzat: (b, m) => tr(I(`Dades actualitzades el ${b} (base i absoluts) i el ${m} (màsters).`, `Datos actualizados el ${b} (base y absolutos) y el ${m} (másters).`, `Updated on ${b} (age group and open) and ${m} (masters).`)),
     relleu: I('Relleu', 'Relevo', 'Relay'),
+    compartit: I('Rècord compartit', 'Récord compartido', 'Shared record'),
+    compartitTitol: I('El mateix temps, fet per cada persona en un lloc i una data diferents', 'El mismo tiempo, hecho por cada persona en un lugar y una fecha distintos', 'The same time, swum by each person at a different place and date'),
+    compartitAmb: I('Compartit amb', 'Compartido con', 'Shared with'),
   };
   const ESTILS = ['lliure', 'esquena', 'braca', 'papallona', 'estils', 'relleus'];
   const TITOL_ESTIL = {
@@ -238,12 +241,23 @@
   const temps = r => `<span class="rec-temps">${esc(r.temps)}${r.nota ? ` <abbr class="rec-anot" title="${esc(tr(T.anotacio))}">${esc(r.nota)}</abbr>` : ''}</span>`;
   const onQuan = r => [r.lloc, dataText(r)].filter(Boolean).map(esc).join(' · ');
   const nou = r => esNou(r) ? ` <span class="rec-nou" title="${esc(tr(T.nouTitol))}">${esc(tr(T.nou))}</span>` : '';
+  // Rècord compartit: el mateix temps fet per dues o més persones, cadascuna amb el seu lloc i la seva data
+  const ambGrup = (r, p) => ({...p, grup: r.grup});
+  const etiquetaCompartit = `<span class="rec-compartit" title="${esc(tr(T.compartitTitol))}">${esc(tr(T.compartit))}</span>`;
+  const quiCompartit = r => `${etiquetaCompartit}${r.compartit.map(p => `<span class="rec-persona">
+      <span class="rec-noms">${botoNom(p.nom)}</span>${nou(ambGrup(r, p))}<span class="rec-on">${onQuan(p)}</span></span>`).join('')}`;
+  // A la cerca, la persona buscada: el seu lloc i la seva data, i amb qui el comparteix
+  const quiCompartitDe = (r, nom) => {
+    const p = r.compartit.find(x => x.nom === nom) || r.compartit[0];
+    const altres = r.compartit.filter(x => x !== p).map(x => botoNom(x.nom)).join('<span class="rec-sep">, </span>');
+    return `${nou(ambGrup(r, p))}<span class="rec-on">${onQuan(p)}</span><span class="rec-on">${esc(tr(T.compartitAmb))} ${altres}</span>`;
+  };
 
   function fila(r) {
     return `<li class="rec-fila">
       <span class="rec-cat">${esc(nomCat(r.grup, r.cat))}</span>
       ${temps(r)}
-      <span class="rec-qui">${noms(r)}${nou(r)}<span class="rec-on">${onQuan(r)}</span></span>
+      <span class="rec-qui">${r.compartit ? quiCompartit(r) : `${noms(r)}${nou(r)}<span class="rec-on">${onQuan(r)}</span>`}</span>
     </li>`;
   }
   function targetaProva(recs) {
@@ -302,7 +316,7 @@
         <div class="rec-prova rec-llista-cerca"><ol class="rec-files">${recs.map(r => `<li class="rec-fila rec-fila-cerca">
           <span class="rec-prova-nom"><strong>${esc(nomProva(r))}</strong><span class="rec-context">${esc(context(r))}</span></span>
           ${temps(r)}
-          <span class="rec-qui">${r.relleu ? noms(r) : ''}${nou(r)}<span class="rec-on">${onQuan(r)}</span></span>
+          <span class="rec-qui">${r.compartit ? quiCompartitDe(r, nom) : `${r.relleu ? noms(r) : ''}${nou(r)}<span class="rec-on">${onQuan(r)}</span>`}</span>
         </li>`).join('')}</ol></div>
       </section>`;
     }).join('');
