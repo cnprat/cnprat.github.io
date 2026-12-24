@@ -120,14 +120,16 @@ s'importen per cap de les dues no es toquen.
 |---|---|
 | `#cnpratnoticiesgaleria` | Crea la notícia i les fotos surten també a la **Galeria**. |
 | `#cnpratnoticies` | Només crea la notícia (les fotos no surten a la Galeria). |
+| `#cnpratgaleria` | No crea cap notícia: porta les fotos i els vídeos a la **Galeria** (vegeu `galeria/COM-PUBLICAR.md`, punt 1). |
 
-Si en porta totes dues, guanya `#cnpratnoticies`. Majúscules o minúscules, igual.
+Si porta les dues de notícies, guanya `#cnpratnoticies`. Si en porta una de notícies i `#cnpratgaleria`, guanya la de notícies. Majúscules o minúscules, igual.
 
 **B. Amb l'enllaç, després** (per a publicacions que ja hi són, sense etiqueta):
 
 1. A Instagram, a la publicació: **⋯ → Copia l'enllaç** (al navegador, l'adreça de la publicació).
 2. A Pages CMS (https://app.pagescms.org → **cnprat.github.io**), **Importar d'Instagram**.
-3. **Add an entry**, enganxa l'enllaç a **Enllaç de la publicació** i marca o desmarca **Fotos a la galeria**.
+3. **Add an entry**, enganxa l'enllaç a **Enllaç de la publicació** i tria **On ha d'anar**:
+   *Notícia i galeria*, *Només notícia* o *Només galeria (fotos i vídeos)*.
    Se'n poden posar diverses alhora.
 4. **Save**. En 2-3 minuts la notícia surt a la web i la línia desapareix de la llista.
    Si la línia es queda amb un missatge a **Resultat** (per exemple, que no s'ha trobat), corregeix l'enllaç i

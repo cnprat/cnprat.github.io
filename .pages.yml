@@ -260,8 +260,8 @@ content:
     format: json
     fields:
       - name: publicacions
-        label: Publicacions per convertir en notícia
-        description: Enganxa l'enllaç de la publicació (Instagram → ⋯ → Copia l'enllaç) i desa. En 2-3 minuts surt a Notícies i la línia desapareix d'aquí. Si es queda amb un missatge a "Resultat", no s'ha pogut importar.
+        label: Publicacions per importar
+        description: Enganxa l'enllaç de la publicació (Instagram → ⋯ → Copia l'enllaç), tria on ha d'anar i desa. En uns minuts surt a la web i la línia desapareix d'aquí. Si es queda amb un missatge a "Resultat", no s'ha pogut importar.
         type: object
         list: true
         fields:
@@ -269,11 +269,17 @@ content:
             label: Enllaç de la publicació
             type: string
             required: true
-          - name: galeria
-            label: Fotos a la galeria
-            description: Marcat, les fotos surten també a la pàgina Galeria.
-            type: boolean
-            default: true
+          - name: desti
+            label: On ha d'anar
+            description: "«Només galeria» no crea cap notícia: porta totes les fotos i els vídeos sencers de la publicació a la pàgina Galeria."
+            type: select
+            required: true
+            default: noticia-galeria
+            options:
+              values:
+                - { value: noticia-galeria, label: "Notícia i galeria" }
+                - { value: noticia, label: "Només notícia" }
+                - { value: galeria, label: "Només galeria (fotos i vídeos)" }
           - name: resultat
             label: Resultat
             description: S'omple sol si la publicació no s'ha pogut importar. Esborra la línia quan l'hagis vist.

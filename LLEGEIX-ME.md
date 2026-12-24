@@ -25,7 +25,7 @@ calendari/            Calendari de competicions (instruccions a calendari/EDITAR
 marques/              Marques dels nedadors (vegeu "Marques" més avall)
 records/              Rècords del club: Excel, correccions i el programa que genera dades/records.js (instruccions a records/COM-ACTUALITZAR.md)
 noticies/             Una notícia = un fitxer JSON + noticies.js generat (instruccions a noticies/COM-PUBLICAR.md)
-instagram/            Importar publicacions com a notícies: etiquetes (config.json), enllaços pendents (importar.json) i les ja importades
+instagram/            Importar publicacions com a notícies o a la galeria: etiquetes (config.json), enllaços pendents (importar.json) i les ja importades
 galeria/              Dates de la galeria (galeria.json), correccions i galeria.js generat
 .pages.yml            Configuració de Pages CMS (panell per publicar notícies i fotos de la galeria)
 .github/              GitHub Actions que optimitzen les fotos i regeneren noticies/noticies.js i galeria/galeria.js
@@ -50,6 +50,7 @@ imatges/              logo/, noticies/, galeria/ (+ galeria-mini/, generada), hi
 |---|---|
 | Canviar l'Instagram, el Facebook, el vídeo o el contacte | `js/config.js` |
 | Publicar una notícia | https://app.pagescms.org (vegeu `noticies/COM-PUBLICAR.md`) |
+| Portar a la galeria les fotos i vídeos d'una publicació d'Instagram, sense notícia | Etiqueta `#cnpratgaleria` al text, o Pages CMS → *Importar d'Instagram* → **Només galeria** (vegeu `galeria/COM-PUBLICAR.md`, punt 1) |
 | Convertir una publicació d'Instagram en notícia | Etiqueta `#cnpratnoticiesgaleria` (amb galeria) o `#cnpratnoticies` (sense) al text de la publicació, o enganxar-ne l'enllaç a Pages CMS → *Importar d'Instagram* (vegeu `noticies/COM-PUBLICAR.md`, punt 6) |
 | Afegir fotos o vídeos a la galeria, o corregir-ne la data | https://app.pagescms.org (vegeu `galeria/COM-PUBLICAR.md`) |
 | Canviar competicions | `calendari/dades.js` |

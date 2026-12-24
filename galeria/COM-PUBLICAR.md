@@ -41,6 +41,21 @@ Bo de saber:
   d'imatge signada.
 - El nom del fitxer canvia sol en desar (minúscules, sense espais). És normal.
 
+### Des d'una publicació d'Instagram
+
+Les fotos i els vídeos d'una publicació de @c.n.prat es poden portar a la galeria sense crear cap notícia:
+
+- **Amb l'enllaç**: a Pages CMS, **Importar d'Instagram** → **Add an entry** → enganxa l'enllaç i, a
+  **On ha d'anar**, tria **Només galeria (fotos i vídeos)** → **Save**. Ha de ser de les 500 publicacions més recents.
+- **Amb l'etiqueta** `#cnpratgaleria` al text de la publicació: GitHub ho mira cada mitja hora (les 30 més recents).
+
+Bo de saber:
+- S'importa el carrusel sencer. Per treure'n alguna foto: punt 4.
+- La data és la de la publicació. Si no és la bona: punt 2.
+- Si Instagram no deixa descarregar un vídeo (passa amb música amb drets d'autor), la línia es queda amb un
+  missatge a **Resultat**: puja el vídeo a mà i esborra la línia. Per etiqueta, l'avís només surt a **Actions**.
+- Si la publicació ja és una notícia amb les fotos a la galeria, només s'hi afegeixen els vídeos.
+
 ## 2. Corregir la data d'una foto
 
 Si una foto surt en un mes que no toca:

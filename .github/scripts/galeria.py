@@ -132,6 +132,11 @@ def data_nom(nom):
     return None
 
 
+def data_instagram(nom):
+    """Importades d'Instagram (instagram.py): mana la data de publicació, que és al nom."""
+    return data_nom(nom) if re.match(r'ig-20\d{2}-\d{2}-\d{2}-', nom) else None
+
+
 def data_pujada(ruta):
     """Dia que el fitxer es va pujar al repositori (a GitHub) o, si no, la data del fitxer."""
     try:
@@ -210,8 +215,9 @@ def processa_foto(nom, previ):
     with Image.open(ruta) as im:
         data, origen = (previ.get('data'), previ.get('origen')) if previ else (None, None)
         if not data:
-            d = data_exif(im)
-            origen = 'exif'
+            d, origen = data_instagram(nom), 'nom'
+            if not d:
+                d, origen = data_exif(im), 'exif'
             if not d:
                 d, origen = data_nom(nom), 'nom'
             if not d:
@@ -237,6 +243,8 @@ def processa_video(nom, previ, ffmpeg):
     data, origen = (previ.get('data'), previ.get('origen')) if previ else (None, None)
     if not data:
         origen = 'video'
+        if data_instagram(nom):
+            d, origen = data_instagram(nom), 'nom'
         if not d:
             d, origen = data_nom(nom), 'nom'
         if not d:

@@ -1,10 +1,11 @@
-# Converteix publicacions d'Instagram del club en notícies:
+# Converteix publicacions d'Instagram del club en notícies, o en porta les fotos i vídeos a la galeria:
 #   - les enganxades a "Importar d'Instagram" de Pages CMS (instagram/importar.json), en desar-les;
 #   - cada mitja hora, les recents que porten una de les etiquetes de instagram/config.json:
 #       #cnpratnoticiesgaleria  notícia + fotos a la Galeria
 #       #cnpratnoticies         només notícia
+#       #cnpratgaleria          només fotos i vídeos a la Galeria, sense notícia
 # Després llança "Actualitzar notícies" (que optimitza les fotos i regenera noticies.js),
-# i aquest, en acabar, "Actualitzar galeria".
+# i aquest, en acabar, "Actualitzar galeria". Si només hi ha coses per a la galeria, llança aquest directament.
 # Necessita el secret INSTAGRAM_TOKEN. Instruccions: noticies/COM-PUBLICAR.md, punt 6.
 name: Importar d'Instagram
 
@@ -18,7 +19,7 @@ on:
 
 permissions:
   contents: write
-  actions: write   # per llançar "Actualitzar notícies"
+  actions: write   # per llançar "Actualitzar notícies" i "Actualitzar galeria"
 
 concurrency:
   group: instagram
@@ -40,16 +41,16 @@ jobs:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
         run: python .github/scripts/instagram.py
 
-      - name: Desa les notícies noves
+      - name: Desa les notícies, fotos i vídeos nous
         run: |
-          git add -A noticies instagram imatges/noticies
+          git add -A noticies instagram imatges/noticies imatges/galeria
           if git diff --cached --quiet; then
             echo "No hi ha res a desar."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Notícies importades d'Instagram"
+          git commit -m "Publicacions importades d'Instagram"
           git pull --rebase origin main
           git push origin HEAD:main
 
@@ -59,3 +60,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run noticies.yml --ref main
+
+      - name: Actualitza la galeria
+        if: steps.importa.outputs.noves == '0' && steps.importa.outputs.noves_galeria != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run galeria.yml --ref main
