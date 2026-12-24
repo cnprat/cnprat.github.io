@@ -192,15 +192,6 @@ window.NOTICIES = [
   ],
   "contenido": "<p>Avui hem canviat el ritme habitual d’entrenament per una tarda plena de misteri, riures i molta diversió. Els nostres nedadors i nedadores s’han posat les seves millors disfresses per saltar a la piscina amb un estil ben original! 🏊‍♂️🎃🕷️<br>Una manera terroríficament divertida de gaudir del nostre esport preferit.</p>"
 } },
-  { fitxer: '20261028-el-cnprat-vol-expressar-el-seu-mes-sentit-condol-a-les-famil.json', dades: {
-  "titulo": "El CNPrat vol expressar el seu més sentit condol a les famílies de les víctimes…",
-  "fecha": "28/10/2026",
-  "nomes_any": false,
-  "a_la_galeria": false,
-  "imagen_miniatura": "/imatges/noticies/instagram/20261028-el-cnprat-vol-expressar-el-seu-mes-sentit-condol-a-les-famil-mini.jpg",
-  "imagen": "/imatges/noticies/instagram/20261028-el-cnprat-vol-expressar-el-seu-mes-sentit-condol-a-les-famil-1.jpg",
-  "contenido": "<p>El CNPrat vol expressar el seu més sentit condol a les famílies de les víctimes del tràgic accident ocorregut a Toledo. Us enviem tot el nostre suport i afecte en aquests moments tan difícils.</p><p>També desitgem una ràpida i completa recuperació a totes les persones ferides.</p>"
-} },
   { fitxer: '20261025-orgullosos-dels-nostres-nedadors.json', dades: {
   "titulo": "Orgullosos dels nostres nedadors!",
   "fecha": "25/10/2026",
